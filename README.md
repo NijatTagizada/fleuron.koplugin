@@ -4,4 +4,6 @@ A KOReader plugin that adds printer's ornaments to books: a headpiece at the sta
 
 ## Night mode
 
-In night mode KOReader inverts images by default, and shows the ornaments inside a white box. To see them like the text, turn image inversion off: in night mode, tap the bottom of the screen, open the gear tab and set **Invert Images** to **off**. Note that this also shows the book's own pictures inverted.
+In night mode KOReader inverts images by default, so the ornaments appear inside a white box. To show them like the text, turn image inversion off while night mode is on: tap the bottom of the screen and go to `Bottom menu → ⚙ (gear tab) → Invert Images → off`.
+
+The option only appears in night mode. It also shows the book's own pictures inverted.
