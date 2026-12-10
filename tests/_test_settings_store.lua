@@ -1,0 +1,95 @@
+-- Usage: cd into the plugin dir, then `lua tests/_test_settings_store.lua`.
+local SettingsStore = dofile("fleuron/settings_store.lua")
+
+local passed_count, failed_count = 0, 0
+local function runTest(test_name, test_body)
+    local succeeded, error_message = pcall(test_body)
+    if succeeded then
+        passed_count = passed_count + 1
+    else
+        failed_count = failed_count + 1
+        io.stderr:write("FAIL  " .. test_name .. "\n  " .. tostring(error_message) .. "\n")
+    end
+end
+local function assertEqual(actual_value, expected_value, context)
+    if actual_value ~= expected_value then
+        error((context or "")
+            .. " expected=" .. string.format("%q", tostring(expected_value))
+            .. " got=" .. string.format("%q", tostring(actual_value)), 2)
+    end
+end
+
+-- Mimics KOReader's LuaSettings/DocSettings: readSetting, saveSetting, delSetting on a plain table.
+local function buildFakeSettings(initial_values)
+    local stored_values = initial_values or {}
+    return {
+        stored_values = stored_values,
+        readSetting = function(_settings, key) return stored_values[key] end,
+        saveSetting = function(_settings, key, value) stored_values[key] = value end,
+        delSetting = function(_settings, key) stored_values[key] = nil end,
+    }
+end
+
+runTest("fresh install has no choices and no custom profiles", function()
+    local store = SettingsStore.new(buildFakeSettings(), buildFakeSettings())
+    assertEqual(store:readAllBooksProfileId(), nil)
+    assertEqual(store:readBookProfileId(), nil)
+    assertEqual(next(store:readCustomProfiles()), nil)
+end)
+
+runTest("all books choice is saved in the global settings", function()
+    local global_settings = buildFakeSettings()
+    local book_settings = buildFakeSettings()
+    SettingsStore.new(global_settings, book_settings):saveAllBooksProfileId("modern")
+    assertEqual(SettingsStore.new(global_settings, buildFakeSettings()):readAllBooksProfileId(), "modern")
+    assertEqual(next(book_settings.stored_values), nil)
+end)
+
+runTest("book choice is saved only in the book settings", function()
+    local global_settings = buildFakeSettings()
+    local first_book_settings = buildFakeSettings()
+    SettingsStore.new(global_settings, first_book_settings):saveBookProfileId("off")
+    assertEqual(SettingsStore.new(global_settings, first_book_settings):readBookProfileId(), "off")
+    assertEqual(SettingsStore.new(global_settings, buildFakeSettings()):readBookProfileId(), nil)
+    assertEqual(next(global_settings.stored_values), nil)
+end)
+
+runTest("same as all books removes the book entry", function()
+    local book_settings = buildFakeSettings()
+    local store = SettingsStore.new(buildFakeSettings(), book_settings)
+    store:saveBookProfileId("poetry")
+    store:saveBookProfileId(nil)
+    assertEqual(store:readBookProfileId(), nil)
+    assertEqual(next(book_settings.stored_values), nil)
+end)
+
+runTest("custom profiles and all books choice do not overwrite each other", function()
+    local store = SettingsStore.new(buildFakeSettings(), buildFakeSettings())
+    store:saveCustomProfiles({ my_profile = { name = "My profile" } })
+    store:saveAllBooksProfileId("my_profile")
+    assertEqual(store:readCustomProfiles().my_profile.name, "My profile")
+    store:saveCustomProfiles({})
+    assertEqual(store:readAllBooksProfileId(), "my_profile")
+end)
+
+runTest("broken stored values read as empty", function()
+    local store = SettingsStore.new(buildFakeSettings({ fleuron = "broken" }), buildFakeSettings())
+    assertEqual(store:readAllBooksProfileId(), nil)
+    assertEqual(next(store:readCustomProfiles()), nil)
+    local store_with_bad_profiles = SettingsStore.new(buildFakeSettings({ fleuron = { custom_profiles = 5 } }), buildFakeSettings())
+    assertEqual(next(store_with_bad_profiles:readCustomProfiles()), nil)
+end)
+
+runTest("chapter list is kept per book; unscanned and broken read as nil", function()
+    local book_settings = buildFakeSettings()
+    local store = SettingsStore.new(buildFakeSettings(), book_settings)
+    assertEqual(store:readBookChapters(), nil)
+    store:saveBookChapters({ { start_selector = "DocFragment:nth-of-type(2) > body", fragment_index = 2 } })
+    assertEqual(store:readBookChapters()[1].fragment_index, 2)
+    store:saveBookChapters({})
+    assertEqual(#store:readBookChapters(), 0)
+    assertEqual(SettingsStore.new(buildFakeSettings(), buildFakeSettings({ fleuron_chapters = "broken" })):readBookChapters(), nil)
+end)
+
+print(passed_count .. " passed, " .. failed_count .. " failed")
+os.exit(failed_count == 0 and 0 or 1)
