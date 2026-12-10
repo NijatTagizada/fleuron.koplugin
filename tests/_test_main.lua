@@ -1,0 +1,170 @@
+-- Usage: cd into the plugin dir, then `lua tests/_test_main.lua`.
+-- Runs main.lua with the real fleuron/ modules against a fake reader.
+package.loaded["logger"] = { dbg = function() end, info = function() end, warn = function() end, err = function() end }
+package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+package.loaded["ffi/util"] = { template = function(template_text) return template_text end }
+package.loaded["ui/event"] = { new = function(_event_class, handler_name) return { handler = handler_name } end }
+package.loaded["ui/uimanager"] = { nextTick = function(_uimanager, scheduled_function) scheduled_function() end }
+
+local WidgetContainer = {}
+function WidgetContainer:extend(subclass)
+    subclass.__index = subclass
+    return setmetatable(subclass, { __index = self })
+end
+function WidgetContainer:new(instance)
+    setmetatable(instance, self)
+    if instance.init then
+        instance:init()
+    end
+    return instance
+end
+package.loaded["ui/widget/container/widgetcontainer"] = WidgetContainer
+
+local function buildFakeSettings()
+    local stored_values = {}
+    return {
+        stored_values = stored_values,
+        readSetting = function(_settings, key) return stored_values[key] end,
+        saveSetting = function(_settings, key, value) stored_values[key] = value end,
+        delSetting = function(_settings, key) stored_values[key] = nil end,
+    }
+end
+
+G_reader_settings = buildFakeSettings()
+
+local Fleuron = dofile("main.lua")
+
+local passed_count, failed_count = 0, 0
+local function runTest(test_name, test_body)
+    local succeeded, error_message = pcall(test_body)
+    if succeeded then
+        passed_count = passed_count + 1
+    else
+        failed_count = failed_count + 1
+        io.stderr:write("FAIL  " .. test_name .. "\n  " .. tostring(error_message) .. "\n")
+    end
+end
+local function assertEqual(actual_value, expected_value, context)
+    if actual_value ~= expected_value then
+        error((context or "")
+            .. " expected=" .. string.format("%q", tostring(expected_value))
+            .. " got=" .. string.format("%q", tostring(actual_value)), 2)
+    end
+end
+
+-- A reader with one rolling book whose TOC has two chapters, each in its own file.
+local function buildFakeUi(doc_settings)
+    local fake_ui = {
+        rolling = {},
+        doc_settings = doc_settings,
+        handled_events = {},
+        registered_menus = 0,
+        toc_scan_count = 0,
+        styletweak = { getCssText = function() return "p {}" end },
+        document = {
+            getNextVisibleWordStart = function(_document, xpointer)
+                return xpointer .. "/body/h2/text().0"
+            end,
+        },
+    }
+    fake_ui.toc = {
+        fillToc = function(toc_module)
+            fake_ui.toc_scan_count = fake_ui.toc_scan_count + 1
+            toc_module.toc = { { xpointer = "/body/DocFragment[2]" }, { xpointer = "/body/DocFragment[3]" } }
+        end,
+    }
+    fake_ui.menu = { registerToMainMenu = function() fake_ui.registered_menus = fake_ui.registered_menus + 1 end }
+    fake_ui.handleEvent = function(_ui, event) table.insert(fake_ui.handled_events, event.handler) end
+    return fake_ui
+end
+
+local function openBook(doc_settings)
+    local fake_ui = buildFakeUi(doc_settings)
+    local plugin = Fleuron:new{ ui = fake_ui }
+    return plugin, fake_ui
+end
+
+local function hasOrnaments(fake_ui)
+    return fake_ui.styletweak:getCssText():find("::before", 1, true) ~= nil
+end
+
+local function resetGlobalSettings()
+    G_reader_settings = buildFakeSettings()
+end
+
+runTest("page-based documents are left alone", function()
+    resetGlobalSettings()
+    local fake_ui = buildFakeUi(buildFakeSettings())
+    fake_ui.rolling = nil
+    local plugin = Fleuron:new{ ui = fake_ui }
+    plugin:onReaderReady()
+    assertEqual(fake_ui.registered_menus, 0)
+    assertEqual(fake_ui.styletweak:getCssText(), "p {}")
+    assertEqual(#fake_ui.handled_events, 0)
+end)
+
+runTest("fresh install shows no ornaments and does not scan the book", function()
+    resetGlobalSettings()
+    local plugin, fake_ui = openBook(buildFakeSettings())
+    plugin:onReaderReady()
+    assertEqual(fake_ui.registered_menus, 1)
+    assertEqual(fake_ui.styletweak:getCssText(), "p {}")
+    assertEqual(fake_ui.toc_scan_count, 0)
+    assertEqual(#fake_ui.handled_events, 0)
+end)
+
+runTest("first open with a profile scans once and re-renders once", function()
+    resetGlobalSettings()
+    G_reader_settings:saveSetting("fleuron", { all_books_profile_id = "classic" })
+    local doc_settings = buildFakeSettings()
+    local plugin, fake_ui = openBook(doc_settings)
+    assertEqual(hasOrnaments(fake_ui), false)
+    plugin:onReaderReady()
+    assertEqual(fake_ui.toc_scan_count, 1)
+    assertEqual(#doc_settings.stored_values.fleuron_chapters, 2)
+    assertEqual(#fake_ui.handled_events, 1)
+    assertEqual(fake_ui.handled_events[1], "ApplyStyleSheet")
+    assertEqual(hasOrnaments(fake_ui), true)
+end)
+
+runTest("reopening a scanned book has ornaments from the start and no re-render", function()
+    resetGlobalSettings()
+    G_reader_settings:saveSetting("fleuron", { all_books_profile_id = "classic" })
+    local doc_settings = buildFakeSettings()
+    openBook(doc_settings):onReaderReady()
+    local reopened_plugin, reopened_ui = openBook(doc_settings)
+    assertEqual(hasOrnaments(reopened_ui), true)
+    reopened_plugin:onReaderReady()
+    assertEqual(reopened_ui.toc_scan_count, 0)
+    assertEqual(#reopened_ui.handled_events, 0)
+end)
+
+runTest("turning ornaments off for this book re-renders without them", function()
+    resetGlobalSettings()
+    G_reader_settings:saveSetting("fleuron", { all_books_profile_id = "classic" })
+    local doc_settings = buildFakeSettings()
+    local plugin, fake_ui = openBook(doc_settings)
+    plugin:onReaderReady()
+    local menu_items = {}
+    plugin:addToMainMenu(menu_items)
+    local book_items = menu_items.fleuron.sub_item_table[2].sub_item_table
+    book_items[2].callback()
+    assertEqual(doc_settings.stored_values.fleuron_profile_id, "off")
+    assertEqual(hasOrnaments(fake_ui), false)
+    assertEqual(#fake_ui.handled_events, 2)
+end)
+
+runTest("choosing a profile for all books scans the book and shows ornaments", function()
+    resetGlobalSettings()
+    local plugin, fake_ui = openBook(buildFakeSettings())
+    plugin:onReaderReady()
+    local menu_items = {}
+    plugin:addToMainMenu(menu_items)
+    menu_items.fleuron.sub_item_table[1].sub_item_table[2].callback()
+    assertEqual(G_reader_settings.stored_values.fleuron.all_books_profile_id, "classic")
+    assertEqual(fake_ui.toc_scan_count, 1)
+    assertEqual(hasOrnaments(fake_ui), true)
+end)
+
+print(passed_count .. " passed, " .. failed_count .. " failed")
+os.exit(failed_count == 0 and 0 or 1)
