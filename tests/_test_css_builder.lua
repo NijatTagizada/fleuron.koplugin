@@ -124,5 +124,16 @@ runTest("nothing to decorate gives empty css", function()
     assertEqual(CssBuilder.buildCss({ headpiece = buildHeadpiece("above") }), "")
 end)
 
+runTest("incomplete ornament is skipped instead of failing", function()
+    local css_text = CssBuilder.buildCss({
+        chapters = CHAPTERS,
+        headpiece = { height_in_em = 3, position = "above" },
+        tailpiece = TAILPIECE,
+    })
+    assertEqual(css_text:find("::before", 1, true), nil)
+    assertContains(css_text, "TAILPNG")
+    assertEqual(CssBuilder.buildCss({ chapters = CHAPTERS, headpiece = { png_base64 = "HEADPNG" } }), "")
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

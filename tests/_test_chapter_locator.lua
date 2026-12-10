@@ -96,5 +96,18 @@ runTest("locateChapters reads the TOC and survives a failing first word lookup",
     assertEqual(warning_count, 1)
 end)
 
+runTest("locateChapters treats an empty first word pointer as not found", function()
+    local fake_ui = {
+        toc = {
+            fillToc = function(toc_module)
+                toc_module.toc = { { xpointer = "/body/DocFragment[3]" } }
+            end,
+        },
+        document = { getNextVisibleWordStart = function() return "" end },
+    }
+    local chapters = ChapterLocator.locateChapters(fake_ui)
+    assertEqual(chapters[1].start_selector, "DocFragment:nth-of-type(3) > body")
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

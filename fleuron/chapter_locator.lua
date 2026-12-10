@@ -1,3 +1,10 @@
+-- Finds where chapters start, using the book's table of contents.
+--
+-- A TOC entry often points at the start of a file rather than at the heading, so each entry is moved to the
+-- chapter's first visible word and then to its block element. An entry whose first word lies in a later file
+-- is an image-only page (a cover, an illustration) and is skipped.
+--
+-- Result: a list of { start_selector, fragment_index }, one per distinct chapter start, in TOC order.
 local XPointerSelector = require("fleuron/xpointer_selector")
 local logger = require("logger")
 
@@ -12,14 +19,12 @@ local function resolveStartXPointer(toc_xpointer, findFirstWordXPointer)
         return toc_xpointer
     end
     if XPointerSelector.readFragmentIndex(first_word_xpointer) ~= XPointerSelector.readFragmentIndex(toc_xpointer) then
-        -- The first word lies in a later file: this entry is an image-only page such as a cover.
         return nil
     end
     return first_word_xpointer
 end
 
--- findFirstWordXPointer(xpointer) moves a TOC pointer to the chapter's first visible word; it may be nil.
--- Returns a list of { start_selector, fragment_index }, one per distinct chapter start, in TOC order.
+-- Builds the chapter list; findFirstWordXPointer is optional.
 function ChapterLocator.buildChapters(toc_entries, findFirstWordXPointer)
     local chapters = {}
     local seen_selectors = {}
@@ -37,6 +42,7 @@ function ChapterLocator.buildChapters(toc_entries, findFirstWordXPointer)
     return chapters
 end
 
+-- Reads the open book's TOC and builds its chapter list.
 function ChapterLocator.locateChapters(ui)
     if not ui.toc then
         return {}
@@ -47,6 +53,9 @@ function ChapterLocator.locateChapters(ui)
         local has_succeeded, first_word_xpointer = pcall(document.getNextVisibleWordStart, document, xpointer)
         if not has_succeeded then
             logger.warn("Fleuron: cannot find the first word of", xpointer, first_word_xpointer)
+            return nil
+        end
+        if type(first_word_xpointer) ~= "string" or first_word_xpointer == "" then
             return nil
         end
         return first_word_xpointer

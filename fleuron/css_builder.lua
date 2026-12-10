@@ -1,3 +1,13 @@
+-- Builds the ornament CSS: a headpiece at each chapter start and a tailpiece at the end of each chapter file.
+--
+-- Input:
+--   chapters:  list of { start_selector, fragment_index } from ChapterLocator
+--   headpiece: { png_base64, height_in_em, space_above_in_em, space_below_in_em, position = "above"|"below"|"both" }
+--   tailpiece: { png_base64, height_in_em, space_above_in_em, space_below_in_em }
+--
+-- Each ornament becomes one rule listing all its targets, so its PNG is embedded only once.
+-- The ornament box holds a single line (a no-break space) whose line-height gives the ornament height:
+-- crengine never splits a single line across pages, while an empty box with a height can be split.
 local CssBuilder = {}
 
 local NO_BREAK_SPACE = "\194\160"
@@ -7,8 +17,6 @@ local function isWholeFragmentSelector(selector)
     return selector:sub(-#WHOLE_FRAGMENT_SUFFIX) == WHOLE_FRAGMENT_SUFFIX
 end
 
--- The ornament box holds one line (a no-break space) whose line-height gives the ornament height:
--- crengine never splits a single line across pages, while an empty box with a height can be split.
 local function buildOrnamentDeclarations(ornament_style, keep_with_declaration)
     return string.format(
         'content: "%s"; display: block; line-height: %sem; page-break-inside: avoid; %s '
@@ -16,16 +24,21 @@ local function buildOrnamentDeclarations(ornament_style, keep_with_declaration)
         .. 'background-image: url("data:image/png;base64,%s"); background-repeat: no-repeat; '
         .. "background-position: center center; background-size: contain;",
         NO_BREAK_SPACE, tostring(ornament_style.height_in_em), keep_with_declaration,
-        tostring(ornament_style.space_above_in_em or 0), tostring(ornament_style.space_below_in_em or 0),
+        tostring(tonumber(ornament_style.space_above_in_em) or 0), tostring(tonumber(ornament_style.space_below_in_em) or 0),
         ornament_style.png_base64)
+end
+
+-- Missing image or height would break the reader's style code, so such an ornament is skipped.
+local function isUsableOrnament(ornament_style)
+    return type(ornament_style) == "table" and type(ornament_style.png_base64) == "string"
+        and type(ornament_style.height_in_em) == "number"
 end
 
 local function buildRule(target_selectors, declarations)
     return table.concat(target_selectors, ",\n") .. " {\n    " .. declarations .. "\n}"
 end
 
--- A whole-fragment selector targets the file's body, whose ::after is the end of the file,
--- so a headpiece below such a chapter start goes above it instead.
+-- A whole-file start's ::after is the end of the file, so "below" goes above it instead.
 local function collectHeadpieceTargets(chapters, position)
     local before_targets = {}
     local after_targets = {}
@@ -43,6 +56,7 @@ local function collectHeadpieceTargets(chapters, position)
     return before_targets, after_targets
 end
 
+-- One target per chapter file, after its last element.
 local function collectTailpieceTargets(chapters)
     local targets = {}
     local seen_fragment_indexes = {}
@@ -56,14 +70,12 @@ local function collectTailpieceTargets(chapters)
     return targets
 end
 
--- options.chapters: list of { start_selector, fragment_index } from ChapterLocator.
--- options.headpiece: { png_base64, height_in_em, space_above_in_em, space_below_in_em, position = "above"|"below"|"both" } or nil.
--- options.tailpiece: { png_base64, height_in_em, space_above_in_em, space_below_in_em } or nil.
+-- Returns the CSS text, or "" when there is nothing to decorate.
 function CssBuilder.buildCss(options)
     local chapters = options.chapters or {}
     local css_rules = {}
     local headpiece = options.headpiece
-    if headpiece then
+    if isUsableOrnament(headpiece) then
         local before_targets, after_targets = collectHeadpieceTargets(chapters, headpiece.position or "above")
         if #before_targets > 0 then
             table.insert(css_rules, buildRule(before_targets,
@@ -75,7 +87,7 @@ function CssBuilder.buildCss(options)
         end
     end
     local tailpiece = options.tailpiece
-    if tailpiece then
+    if isUsableOrnament(tailpiece) then
         local tailpiece_targets = collectTailpieceTargets(chapters)
         if #tailpiece_targets > 0 then
             table.insert(css_rules, buildRule(tailpiece_targets,

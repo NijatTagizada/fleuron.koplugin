@@ -1,7 +1,17 @@
+-- Converts KOReader xpointers (positions in the book's DOM) into crengine CSS selectors,
+-- so an ornament can be attached to the element a chapter starts at.
+--
+-- crengine rules the selectors follow:
+-- - A selector starting at the root "body >" never matches, so selectors start at "DocFragment:nth-of-type(N)"
+--   (every EPUB HTML file is wrapped in a DocFragment).
+-- - DocFragment itself draws no ::before, so a pointer to a whole file targets its inner body.
+-- - ::before/::after must sit on a block element, so pointers into inline or unknown elements
+--   (span, a, Word's "st", ...) move up to the nearest block element.
+--
+-- Example: "/body/DocFragment[3]/body/div/h1/text().0"
+--       -> "DocFragment:nth-of-type(3) > body:nth-of-type(1) > div:nth-of-type(1) > h1:nth-of-type(1)"
 local XPointerSelector = {}
 
--- A block ::before needs a block element, so a pointer into inline or unknown elements (span, a, Word's "st", ...)
--- is moved up to the nearest known block element.
 local BLOCK_ELEMENT_NAMES = {
     article = true, aside = true, blockquote = true, body = true, center = true, div = true, figure = true,
     h1 = true, h2 = true, h3 = true, h4 = true, h5 = true, h6 = true, header = true, li = true, p = true,
@@ -23,6 +33,7 @@ local function convertPathStepToSelector(path_step)
     return nil
 end
 
+-- Element steps only: stops at the text node and drops character offsets like ".0".
 local function splitIntoPathSteps(xpointer)
     local path_steps = {}
     for path_step in xpointer:gmatch("[^/]+") do
@@ -34,9 +45,7 @@ local function splitIntoPathSteps(xpointer)
     return path_steps
 end
 
--- crengine never matches a selector that starts with the root "body >", and draws no ::before on DocFragment
--- itself, so selectors start at "DocFragment:nth-of-type(N)" and a bare fragment targets its inner body.
--- "/body/DocFragment[3]/body/div/h1/text().0" -> "DocFragment:nth-of-type(3) > body:nth-of-type(1) > div:nth-of-type(1) > h1:nth-of-type(1)"
+-- Returns the selector, or nil when the xpointer is not inside a DocFragment.
 function XPointerSelector.convertToSelector(xpointer)
     if type(xpointer) ~= "string" or xpointer:sub(1, 1) ~= "/" then
         return nil
@@ -65,6 +74,7 @@ function XPointerSelector.convertToSelector(xpointer)
     return table.concat(selector_parts, " > ")
 end
 
+-- Number of the book file (DocFragment) the xpointer is in, or nil.
 function XPointerSelector.readFragmentIndex(xpointer)
     if type(xpointer) ~= "string" then
         return nil
