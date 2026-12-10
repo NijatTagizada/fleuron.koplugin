@@ -4,6 +4,7 @@ package.loaded["logger"] = { dbg = function() end, info = function() end, warn =
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 package.loaded["ffi/util"] = { template = function(template_text) return template_text end }
 package.loaded["ui/event"] = { new = function(_event_class, handler_name) return { handler = handler_name } end }
+package.loaded["ffi/sha2"] = { bin_to_base64 = function(binary_string) return "PNG" .. #binary_string end }
 package.loaded["ui/uimanager"] = { nextTick = function(_uimanager, scheduled_function) scheduled_function() end }
 
 local WidgetContainer = {}

@@ -1,5 +1,6 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_builtin_profiles.lua`.
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+package.loaded["ffi/sha2"] = { bin_to_base64 = function(binary_string) return "PNG" .. #binary_string end }
 local OrnamentCatalog = dofile("fleuron/ornament_catalog.lua")
 local BuiltinProfiles = dofile("fleuron/builtin_profiles.lua")
 

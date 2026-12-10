@@ -17,11 +17,11 @@ BuiltinProfiles.PROFILES = {
         id = "classic",
         name = _("Classic"),
         headpiece = {
-            ornament_id = "test_headpiece", height_in_em = 3,
+            ornament_id = "vd_36", height_in_em = 3,
             space_above_in_em = 0, space_below_in_em = 0.8, position = "above",
         },
         tailpiece = {
-            ornament_id = "test_tailpiece", height_in_em = 2.2,
+            ornament_id = "vd_47", height_in_em = 2.2,
             space_above_in_em = 1, space_below_in_em = 0,
         },
     },
