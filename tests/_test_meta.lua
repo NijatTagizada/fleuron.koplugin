@@ -1,4 +1,5 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_meta.lua`.
+local ValueTypes = require("fleuron/value_types")
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 
 local plugin_meta = dofile("_meta.lua")
@@ -27,11 +28,11 @@ end)
 
 runTest("meta: fullname and description are set", function()
     assertEqual(plugin_meta.fullname, "Fleuron")
-    assertEqual(type(plugin_meta.description), "string")
+    assertEqual(ValueTypes.isString(plugin_meta.description), true)
 end)
 
 runTest("meta: version is semver", function()
-    assertEqual(type(plugin_meta.version), "string")
+    assertEqual(ValueTypes.isString(plugin_meta.version), true)
     assertEqual(plugin_meta.version:match("^%d+%.%d+%.%d+$") ~= nil, true, "version " .. tostring(plugin_meta.version))
 end)
 

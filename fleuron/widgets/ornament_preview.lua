@@ -3,7 +3,8 @@
 -- only that ornament's place, larger. Text is drawn as gray lines filling the space that is left; when the
 -- ornaments and title would not fit, the whole page is drawn smaller.
 -- ornament_settings: { headpiece = {...}, tailpiece = {...} }, each with ornament_id, height_in_em,
--- space_above_in_em, space_below_in_em (and position for the headpiece); a missing ornament is not drawn.
+-- space_above_in_em, space_below_in_em (and position for the headpiece), all present and inside OrnamentLimits;
+-- a missing ornament is not drawn.
 local Blitbuffer = require("ffi/blitbuffer")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
@@ -33,10 +34,9 @@ local TEXT_LINE_THICKNESS_IN_EM = 0.4
 local TEXT_LINE_PITCH_IN_EM = 1.5
 
 function OrnamentPreview:init()
-    local font_size = self.focus_role and UiMetrics.FOCUSED_PREVIEW_FONT_SIZE or UiMetrics.PREVIEW_FONT_SIZE
-    self.font_size = font_size
-    self.em = Screen:scaleBySize(font_size)
-    local frame_inset = UiMetrics.PREVIEW_BORDER + UiMetrics.CONTENT_PADDING
+    self.font_size = self.focus_role and UiMetrics.FOCUSED_PREVIEW_FONT_SIZE or UiMetrics.PREVIEW_FONT_SIZE
+    self.em = Screen:scaleBySize(self.font_size)
+    local frame_inset = UiMetrics.BORDER + UiMetrics.CONTENT_PADDING
     self.inner_width = self.width - 2 * frame_inset
     local label_widget = TextWidget:new{
         text = _("Preview"),
@@ -44,18 +44,19 @@ function OrnamentPreview:init()
         bold = true,
         max_width = self.inner_width,
     }
+    local label_height = label_widget:getSize().h
     self.page = VerticalGroup:new{ align = "center" }
-    self.free_height = self.height - 2 * frame_inset - label_widget:getSize().h
+    self.free_height = self.height - 2 * frame_inset - label_height
     self:fitEmToHeight()
     self:buildPage()
     self[1] = FrameContainer:new{
         width = self.width,
         height = self.height,
-        bordersize = UiMetrics.PREVIEW_BORDER,
-        radius = UiMetrics.TILE_RADIUS,
+        bordersize = UiMetrics.BORDER,
+        radius = UiMetrics.CORNER_RADIUS,
         padding = UiMetrics.CONTENT_PADDING,
         VerticalGroup:new{
-            LeftContainer:new{ dimen = Geom:new{ w = self.inner_width, h = label_widget:getSize().h }, label_widget },
+            LeftContainer:new{ dimen = Geom:new{ w = self.inner_width, h = label_height }, label_widget },
             self.page,
         },
     }
@@ -107,7 +108,7 @@ function OrnamentPreview:fitEmToHeight()
     for _index, role in ipairs(OrnamentRole.ALL) do
         needed_in_em = needed_in_em + self:countShownCopies(role) * self:measureOrnamentInEm(role)
     end
-    local fitting_em = math.floor(self.free_height / needed_in_em)
+    local fitting_em = math.max(1, math.floor(self.free_height / needed_in_em))
     if fitting_em < self.em then
         self.font_size = self.font_size * fitting_em / self.em
         self.em = fitting_em

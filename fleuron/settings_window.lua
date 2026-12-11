@@ -59,7 +59,7 @@ function SettingsWindow:redraw()
 end
 
 function SettingsWindow:onClose()
-    UIManager:close(self, UiMetrics.REFRESH_MODE)
+    UIManager:close(self, UiMetrics.CLOSE_REFRESH_MODE)
     return true
 end
 

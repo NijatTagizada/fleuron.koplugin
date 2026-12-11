@@ -37,8 +37,13 @@ local function isUsableOrnament(ornament_style)
         and ValueTypes.isNumber(ornament_style.space_below_in_em)
 end
 
-local function buildRule(target_selectors, declarations)
-    return table.concat(target_selectors, ",\n") .. " {\n    " .. declarations .. "\n}"
+-- Adds one rule giving all targets the ornament; no targets, no rule.
+local function appendRule(css_rules, target_selectors, ornament_style, keep_with_declaration)
+    if #target_selectors == 0 then
+        return
+    end
+    table.insert(css_rules, table.concat(target_selectors, ",\n") .. " {\n    "
+        .. buildOrnamentDeclarations(ornament_style, keep_with_declaration) .. "\n}")
 end
 
 -- A whole-file start's ::after is the end of the file, so "below" goes above it instead.
@@ -81,22 +86,12 @@ function CssBuilder.buildCss(options)
     local headpiece = options.headpiece
     if isUsableOrnament(headpiece) then
         local before_targets, after_targets = collectHeadpieceTargets(chapters, headpiece.position)
-        if #before_targets > 0 then
-            table.insert(css_rules, buildRule(before_targets,
-                buildOrnamentDeclarations(headpiece, KEEP_WITH_NEXT)))
-        end
-        if #after_targets > 0 then
-            table.insert(css_rules, buildRule(after_targets,
-                buildOrnamentDeclarations(headpiece, KEEP_WITH_PREVIOUS)))
-        end
+        appendRule(css_rules, before_targets, headpiece, KEEP_WITH_NEXT)
+        appendRule(css_rules, after_targets, headpiece, KEEP_WITH_PREVIOUS)
     end
     local tailpiece = options.tailpiece
     if isUsableOrnament(tailpiece) then
-        local tailpiece_targets = collectTailpieceTargets(chapters)
-        if #tailpiece_targets > 0 then
-            table.insert(css_rules, buildRule(tailpiece_targets,
-                buildOrnamentDeclarations(tailpiece, KEEP_WITH_PREVIOUS)))
-        end
+        appendRule(css_rules, collectTailpieceTargets(chapters), tailpiece, KEEP_WITH_PREVIOUS)
     end
     return table.concat(css_rules, "\n")
 end

@@ -33,7 +33,7 @@ function OrnamentCatalog.findPngPath(ornament_id)
     return png_path
 end
 
--- All ornament ids, sorted.
+-- All ornament ids, sorted. The same list is returned every time: read it, never change it.
 function OrnamentCatalog.listOrnamentIds()
     if sorted_ornament_ids then
         return sorted_ornament_ids

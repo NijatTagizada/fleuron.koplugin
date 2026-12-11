@@ -40,7 +40,9 @@ runTest("custom profile cannot replace a built-in one", function()
 end)
 
 runTest("broken custom profiles are ignored", function()
-    local ordered_profiles = ProfileCatalog.collectProfiles({ { name = "No id" }, "broken", { id = 5 } })
+    local ordered_profiles = ProfileCatalog.collectProfiles({
+        { name = "No id" }, "broken", { id = 5, name = "Number id" }, { id = "no_name" }, { id = "table_name", name = {} },
+    })
     assertEqual(#ordered_profiles, 2)
     assertEqual(#ProfileCatalog.collectProfiles(nil), 2)
     assertEqual(#ProfileCatalog.collectProfiles("broken"), 2)

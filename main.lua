@@ -9,12 +9,10 @@
 -- Only reflowable books (EPUB, FB2, ...) are handled; the plugin stays silent for PDFs and other page-based files.
 local UIManager = require("ui/uimanager")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
-local BuiltinProfiles = require("fleuron/builtin_profiles")
+local ActiveChoice = require("fleuron/active_choice")
 local ChapterLocator = require("fleuron/chapter_locator")
 local MainMenu = require("fleuron/main_menu")
-local ProfileCatalog = require("fleuron/profile_catalog")
 local ProfileCss = require("fleuron/profile_css")
-local ProfileResolver = require("fleuron/profile_resolver")
 local SettingsStore = require("fleuron/settings_store")
 local SettingsWindow = require("fleuron/settings_window")
 local StyleInjector = require("fleuron/style_injector")
@@ -30,7 +28,7 @@ function Fleuron:init()
         return
     end
     self.settings_store = SettingsStore.new(G_reader_settings, self.ui.doc_settings)
-    self.ornament_css_text = self:buildOrnamentCss()
+    self.ornament_css_text = self:buildOrnamentCss(self:findActiveProfile())
     StyleInjector.install(self.ui, function() return self.ornament_css_text end)
     self.ui.menu:registerToMainMenu(self)
 end
@@ -43,25 +41,14 @@ function Fleuron:onReaderReady()
     UIManager:nextTick(function() self:refreshOrnaments() end)
 end
 
--- Returns ordered_profiles, profiles_by_id: built-in presets and the user's profiles.
-function Fleuron:collectProfiles()
-    return ProfileCatalog.collectProfiles(self.settings_store:readCustomProfiles())
-end
-
 -- The active profile for this book, or nil for no ornaments.
 function Fleuron:findActiveProfile()
-    local _ordered_profiles, profiles_by_id = self:collectProfiles()
-    return ProfileResolver.resolveActiveProfile({
-        book_profile_id = self.settings_store:readBookProfileId(),
-        all_books_profile_id = self.settings_store:readAllBooksProfileId(),
-        profiles_by_id = profiles_by_id,
-        default_profile_id = BuiltinProfiles.DEFAULT_PROFILE_ID,
-    })
+    local profile = ActiveChoice.resolve(self.settings_store)
+    return profile
 end
 
--- CSS for the current choice and the saved chapters, or nil when there is none.
-function Fleuron:buildOrnamentCss()
-    local profile = self:findActiveProfile()
+-- CSS for the profile and the saved chapters, or nil when there is none.
+function Fleuron:buildOrnamentCss(profile)
     local chapters = self.settings_store:readBookChapters()
     if not profile or not chapters then
         return nil
@@ -75,10 +62,11 @@ end
 
 -- Scans the book if needed and re-renders only when the CSS changed.
 function Fleuron:refreshOrnaments()
-    if self:findActiveProfile() and not self.settings_store:readBookChapters() then
+    local profile = self:findActiveProfile()
+    if profile and not self.settings_store:readBookChapters() then
         self.settings_store:saveBookChapters(ChapterLocator.locateChapters(self.ui))
     end
-    local css_text = self:buildOrnamentCss()
+    local css_text = self:buildOrnamentCss(profile)
     if css_text ~= self.ornament_css_text then
         self.ornament_css_text = css_text
         StyleInjector.reapply(self.ui)
@@ -98,9 +86,7 @@ end
 
 function Fleuron:addToMainMenu(menu_items)
     menu_items[self.name] = MainMenu.buildMenuItem(self.fullname, {
-        collectProfiles = function() return self:collectProfiles() end,
-        readAllBooksProfileId = function() return self.settings_store:readAllBooksProfileId() end,
-        readBookProfileId = function() return self.settings_store:readBookProfileId() end,
+        resolveActiveChoice = function() return ActiveChoice.resolve(self.settings_store) end,
         openSettingsWindow = function() UIManager:show(SettingsWindow:new{ title = self.fullname }) end,
     })
 end

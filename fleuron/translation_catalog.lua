@@ -13,7 +13,7 @@ function TranslationCatalog.listCandidateCodes(language)
     if not ValueTypes.isNonEmptyString(language) then
         return {}
     end
-    local full_code = language:gsub("-", "_")
+    local full_code = language:gsub("%-", "_")
     local base_code = full_code:match("^([%a]+)")
     if base_code and base_code ~= full_code then
         return { full_code, base_code }

@@ -26,8 +26,8 @@ local NO_ORNAMENT_MARK = "—"
 function OrnamentTile:init()
     self.dimen = Geom:new{ w = self.width, h = self.height }
     self.ges_events.TapSelect = { GestureRange:new{ ges = "tap", range = function() return self.dimen end } }
-    local border_size = self.is_selected and UiMetrics.SELECTED_TILE_BORDER or UiMetrics.TILE_BORDER
-    local padding = Size.padding.default + UiMetrics.SELECTED_TILE_BORDER - border_size
+    local border_size = self.is_selected and UiMetrics.SELECTED_LINE_THICKNESS or UiMetrics.BORDER
+    local padding = Size.padding.default + UiMetrics.SELECTED_LINE_THICKNESS - border_size
     local inner_width = self.width - 2 * (border_size + padding)
     local inner_height = self.height - 2 * (border_size + padding)
     local label_face = UiMetrics.getFace(UiMetrics.LABEL_FONT_SIZE)
@@ -52,7 +52,7 @@ function OrnamentTile:init()
         width = self.width,
         height = self.height,
         bordersize = border_size,
-        radius = UiMetrics.TILE_RADIUS,
+        radius = UiMetrics.CORNER_RADIUS,
         padding = padding,
         VerticalGroup:new{
             image_widget,

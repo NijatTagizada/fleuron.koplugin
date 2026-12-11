@@ -1,9 +1,11 @@
 -- A row of equally wide choices with exactly one chosen.
 -- Two looks: STYLE.TABS (chosen text bold and underlined, a gray line under the row) for the window's tabs, and
--- STYLE.SEGMENTED (framed buttons, the chosen one black) for options such as All books | This book.
--- When the choice changes the row redraws itself and calls on_choose(choice_index); the owner redraws the rest.
+-- STYLE.SEGMENTED (one frame split by thin lines, the chosen part black) for options such as All books | This book.
+-- A tap always redraws the row: KOReader's tap highlight clears the invert flag the chosen segment is drawn with.
+-- Only a changed choice calls on_choose(choice_index); the owner redraws the rest.
 local Blitbuffer = require("ffi/blitbuffer")
 local Button = require("ui/widget/button")
+local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local InputContainer = require("ui/widget/container/inputcontainer")
@@ -36,57 +38,76 @@ function ChoiceRow:init()
     self:buildRow()
 end
 
+function ChoiceRow:isTabStyle()
+    return self.style == ChoiceRow.STYLE.TABS
+end
+
+function ChoiceRow:isSelected(choice_index)
+    return choice_index == self.selected_index
+end
+
 function ChoiceRow:buildChoiceButton(choice_index, choice_width)
-    local is_selected = choice_index == self.selected_index
-    local is_tab = self.style == ChoiceRow.STYLE.TABS
     return Button:new{
         text = self.choice_texts[choice_index],
         width = choice_width,
         height = UiMetrics.TOUCH_TARGET_HEIGHT,
-        bordersize = is_tab and 0 or UiMetrics.TILE_BORDER,
+        bordersize = 0,
         radius = 0,
         text_font_size = UiMetrics.CONTROL_FONT_SIZE,
-        text_font_bold = is_selected,
-        preselect = is_selected and not is_tab,
+        text_font_bold = self:isSelected(choice_index),
+        preselect = self:isSelected(choice_index) and not self:isTabStyle(),
         show_parent = self.show_parent,
         callback = function() self:choose(choice_index) end,
     }
 end
 
-function ChoiceRow:buildRow()
-    local is_tab = self.style == ChoiceRow.STYLE.TABS
-    local choice_widths = LayoutMath.splitWidth(self.width, #self.choice_texts, 0)
-    local choice_group = HorizontalGroup:new{}
-    for choice_index, choice_width in ipairs(choice_widths) do
-        local choice_button = self:buildChoiceButton(choice_index, choice_width)
-        if is_tab then
-            local is_selected = choice_index == self.selected_index
-            choice_button = VerticalGroup:new{
-                choice_button,
-                buildLine(choice_width, UiMetrics.SELECTED_TAB_LINE_HEIGHT,
-                    is_selected and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_WHITE),
-            }
+-- Tabs: each choice above its underline (black when chosen), a gray line under the whole row.
+function ChoiceRow:buildTabs()
+    local tab_group = HorizontalGroup:new{}
+    for choice_index, choice_width in ipairs(LayoutMath.splitWidth(self.width, #self.choice_texts, 0)) do
+        table.insert(tab_group, VerticalGroup:new{
+            self:buildChoiceButton(choice_index, choice_width),
+            buildLine(choice_width, UiMetrics.SELECTED_LINE_THICKNESS,
+                self:isSelected(choice_index) and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_WHITE),
+        })
+    end
+    return VerticalGroup:new{
+        tab_group,
+        buildLine(self.width, UiMetrics.SEPARATOR_LINE_HEIGHT, Blitbuffer.COLOR_DARK_GRAY),
+    }
+end
+
+-- Segments: one frame around all choices, thin lines between them.
+function ChoiceRow:buildSegments()
+    local inner_width = self.width - 2 * UiMetrics.BORDER
+    local segment_group = HorizontalGroup:new{}
+    for choice_index, choice_width in ipairs(LayoutMath.splitWidth(inner_width, #self.choice_texts, UiMetrics.BORDER)) do
+        local segment_button = self:buildChoiceButton(choice_index, choice_width)
+        if choice_index > 1 then
+            table.insert(segment_group, buildLine(UiMetrics.BORDER, segment_button:getSize().h, Blitbuffer.COLOR_BLACK))
         end
-        table.insert(choice_group, choice_button)
+        table.insert(segment_group, segment_button)
     end
-    if is_tab then
-        self[1] = VerticalGroup:new{
-            choice_group,
-            buildLine(self.width, UiMetrics.SEPARATOR_LINE_HEIGHT, Blitbuffer.COLOR_DARK_GRAY),
-        }
-    else
-        self[1] = choice_group
-    end
+    return FrameContainer:new{
+        bordersize = UiMetrics.BORDER,
+        radius = 0,
+        padding = 0,
+        segment_group,
+    }
+end
+
+function ChoiceRow:buildRow()
+    self[1] = self:isTabStyle() and self:buildTabs() or self:buildSegments()
 end
 
 function ChoiceRow:choose(choice_index)
-    if choice_index == self.selected_index then
-        return
-    end
+    local is_changed = choice_index ~= self.selected_index
     self.selected_index = choice_index
     self:buildRow()
     UIManager:setDirty(self.show_parent, UiMetrics.REFRESH_MODE, self.dimen)
-    self.on_choose(choice_index)
+    if is_changed then
+        self.on_choose(choice_index)
+    end
 end
 
 return ChoiceRow

@@ -1,9 +1,8 @@
 -- Reads and saves Fleuron's settings; holds no rules about what they mean.
 --
--- Two places, like KOReader's own style tweaks:
--- - global (G_reader_settings["fleuron"]): the all-books profile choice and the user's custom profiles
--- - per book (the book's doc_settings): this book's profile choice ("fleuron_profile_id") and the chapter list
---   found in it ("fleuron_chapters"), kept so the ornaments are ready before the book is first rendered
+-- Two places, like KOReader's own style tweaks: the global settings hold the all-books choice and the user's
+-- custom profiles; the book's settings hold its own choice and the chapter list found in it, kept so the
+-- ornaments are ready before the book is first rendered.
 local ValueTypes = require("fleuron/value_types")
 
 local SettingsStore = {}

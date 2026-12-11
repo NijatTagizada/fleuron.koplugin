@@ -1,5 +1,5 @@
 -- Where a headpiece sits relative to the chapter start; profiles store these values.
--- A missing position means ABOVE.
+-- A missing or unknown position (a broken settings file) means ABOVE.
 local HeadpiecePosition = {
     ABOVE = "above",
     BELOW = "below",
@@ -7,7 +7,10 @@ local HeadpiecePosition = {
 }
 
 local function resolvePosition(position)
-    return position or HeadpiecePosition.ABOVE
+    if position == HeadpiecePosition.BELOW or position == HeadpiecePosition.BOTH then
+        return position
+    end
+    return HeadpiecePosition.ABOVE
 end
 
 function HeadpiecePosition.isAbove(position)

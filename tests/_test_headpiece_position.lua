@@ -28,9 +28,11 @@ runTest("each position is above, below or both", function()
     assertEqual(HeadpiecePosition.isBelow(HeadpiecePosition.BOTH), true)
 end)
 
-runTest("a missing position means above", function()
+runTest("a missing or unknown position means above", function()
     assertEqual(HeadpiecePosition.isAbove(nil), true)
     assertEqual(HeadpiecePosition.isBelow(nil), false)
+    assertEqual(HeadpiecePosition.isAbove("middle"), true)
+    assertEqual(HeadpiecePosition.isBelow("middle"), false)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")
