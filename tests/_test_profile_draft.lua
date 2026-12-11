@@ -4,7 +4,11 @@ local OrnamentLimits = require("fleuron/ornament_limits")
 local OrnamentRole = require("fleuron/ornament_role")
 local OFF_PROFILE_ID = require("fleuron/profile_resolver").OFF_PROFILE_ID
 local HEADPIECE, TAILPIECE = OrnamentRole.HEADPIECE, OrnamentRole.TAILPIECE
-local KNOWN_ORNAMENT_IDS = { head = true, tail = true, other = true }
+local HEADPIECE_ID, TAILPIECE_ID, OTHER_ORNAMENT_ID = "head", "tail", "other"
+local MISSING_ORNAMENT_ID = "missing"
+local UNKNOWN_POSITION = "middle"
+local PROFILE_ID = "mine"
+local KNOWN_ORNAMENT_IDS = { [HEADPIECE_ID] = true, [TAILPIECE_ID] = true, [OTHER_ORNAMENT_ID] = true }
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 package.loaded["fleuron/ornament_catalog"] = {
     findPngPath = function(ornament_id)
@@ -38,10 +42,10 @@ end
 
 local function buildProfile()
     return {
-        id = "mine",
+        id = PROFILE_ID,
         name = "Mine",
-        headpiece = { ornament_id = "head", height_in_em = 3, space_above_in_em = 0, space_below_in_em = 0.75, position = HeadpiecePosition.BOTH },
-        tailpiece = { ornament_id = "tail", height_in_em = 2, space_above_in_em = 1, space_below_in_em = 0 },
+        headpiece = { ornament_id = HEADPIECE_ID, height_in_em = 3, space_above_in_em = 0, space_below_in_em = 0.75, position = HeadpiecePosition.BOTH },
+        tailpiece = { ornament_id = TAILPIECE_ID, height_in_em = 2, space_above_in_em = 1, space_below_in_em = 0 },
     }
 end
 
@@ -49,8 +53,8 @@ runTest("draft copies the profile without sharing its tables", function()
     local profile = buildProfile()
     local draft = ProfileDraft.new(profile)
     local headpiece = draft:getOrnamentSettings()[HEADPIECE]
-    assertEqual(draft:getSourceProfileId(), "mine")
-    assertEqual(headpiece.ornament_id, "head")
+    assertEqual(draft:getSourceProfileId(), PROFILE_ID)
+    assertEqual(headpiece.ornament_id, HEADPIECE_ID)
     assertEqual(headpiece.position, HeadpiecePosition.BOTH)
     assertEqual(draft:getOrnamentSettings()[TAILPIECE].height_in_em, 2)
     assertEqual(draft:isModified(), false)
@@ -68,8 +72,8 @@ end)
 runTest("broken values are completed and clamped so the preview can draw them", function()
     local draft = ProfileDraft.new({
         id = "broken",
-        headpiece = { ornament_id = "head", height_in_em = 40, space_above_in_em = "x", position = "middle" },
-        tailpiece = { ornament_id = "tail", height_in_em = 2, position = HeadpiecePosition.BELOW },
+        headpiece = { ornament_id = HEADPIECE_ID, height_in_em = 40, space_above_in_em = "x", position = UNKNOWN_POSITION },
+        tailpiece = { ornament_id = TAILPIECE_ID, height_in_em = 2, position = HeadpiecePosition.BELOW },
     })
     local headpiece = draft:getOrnamentSettings()[HEADPIECE]
     assertEqual(headpiece.height_in_em, OrnamentLimits.HEIGHT_MAXIMUM_IN_EM)
@@ -82,8 +86,8 @@ end)
 runTest("ornament without height or image is left out", function()
     local draft = ProfileDraft.new({
         id = "partial",
-        headpiece = { ornament_id = "head" },
-        tailpiece = { ornament_id = "missing", height_in_em = 2 },
+        headpiece = { ornament_id = HEADPIECE_ID },
+        tailpiece = { ornament_id = MISSING_ORNAMENT_ID, height_in_em = 2 },
     })
     assertEqual(draft:getOrnamentSettings()[HEADPIECE], nil)
     assertEqual(draft:getOrnamentSettings()[TAILPIECE], nil)
@@ -119,7 +123,7 @@ runTest("headpiece position is checked; unknown means above", function()
     local draft = ProfileDraft.new(buildProfile())
     draft:setHeadpiecePosition(HeadpiecePosition.BELOW)
     assertEqual(draft:getOrnamentSettings()[HEADPIECE].position, HeadpiecePosition.BELOW)
-    draft:setHeadpiecePosition("middle")
+    draft:setHeadpiecePosition(UNKNOWN_POSITION)
     assertEqual(draft:getOrnamentSettings()[HEADPIECE].position, HeadpiecePosition.ABOVE)
 end)
 
@@ -133,9 +137,9 @@ end)
 
 runTest("choosing an ornament keeps the role's sizes", function()
     local draft = ProfileDraft.new(buildProfile())
-    draft:chooseOrnament(HEADPIECE, "other")
+    draft:chooseOrnament(HEADPIECE, OTHER_ORNAMENT_ID)
     local headpiece = draft:getOrnamentSettings()[HEADPIECE]
-    assertEqual(headpiece.ornament_id, "other")
+    assertEqual(headpiece.ornament_id, OTHER_ORNAMENT_ID)
     assertEqual(headpiece.height_in_em, 3)
     assertEqual(headpiece.position, HeadpiecePosition.BOTH)
     assertEqual(draft:isModified(), true)
@@ -143,10 +147,10 @@ end)
 
 runTest("choosing an ornament for an empty role uses the preset sizes", function()
     local draft = ProfileDraft.new(nil)
-    draft:chooseOrnament(TAILPIECE, "tail")
+    draft:chooseOrnament(TAILPIECE, TAILPIECE_ID)
     local tailpiece = draft:getOrnamentSettings()[TAILPIECE]
-    local preset_tailpiece = BuiltinProfiles.buildDefaultOrnament(TAILPIECE, "tail")
-    assertEqual(tailpiece.ornament_id, "tail")
+    local preset_tailpiece = BuiltinProfiles.buildDefaultOrnament(TAILPIECE, TAILPIECE_ID)
+    assertEqual(tailpiece.ornament_id, TAILPIECE_ID)
     assertEqual(tailpiece.height_in_em, preset_tailpiece.height_in_em)
     assertEqual(tailpiece.space_above_in_em, preset_tailpiece.space_above_in_em)
     assertEqual(draft:getSourceProfileId(), OFF_PROFILE_ID)
@@ -155,9 +159,9 @@ end)
 
 runTest("an ornament without an image or an unknown role is ignored", function()
     local draft = ProfileDraft.new(buildProfile())
-    draft:chooseOrnament(HEADPIECE, "missing")
-    draft:chooseOrnament("divider", "other")
-    assertEqual(draft:getOrnamentSettings()[HEADPIECE].ornament_id, "head")
+    draft:chooseOrnament(HEADPIECE, MISSING_ORNAMENT_ID)
+    draft:chooseOrnament("divider", OTHER_ORNAMENT_ID)
+    assertEqual(draft:getOrnamentSettings()[HEADPIECE].ornament_id, HEADPIECE_ID)
     assertEqual(draft:getOrnamentSettings().divider, nil)
     assertEqual(draft:isModified(), false)
 end)

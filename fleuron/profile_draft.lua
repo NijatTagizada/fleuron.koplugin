@@ -25,6 +25,13 @@ local function readOrnament(role, ornament_settings)
     return ornament
 end
 
+local function setOrnamentValue(draft, role, field_name, clamped_value)
+    local ornament = draft.ornaments[role]
+    if ornament and clamped_value ~= nil then
+        ornament[field_name] = clamped_value
+    end
+end
+
 local function readOrnaments(profile)
     local ornaments = {}
     local profile_settings = ValueTypes.readTable(profile) or {}
@@ -91,35 +98,27 @@ function ProfileDraft:chooseOrnament(role, ornament_id)
         return
     end
     local ornament = self.ornaments[role] or BuiltinProfiles.buildDefaultOrnament(role, ornament_id)
-    if not ornament then
-        return
-    end
-    ornament.ornament_id = ornament_id
-    self.ornaments[role] = readOrnament(role, ornament)
-end
-
-function ProfileDraft:setOrnamentValue(role, field_name, clamped_value)
-    local ornament = self.ornaments[role]
-    if ornament and clamped_value ~= nil then
-        ornament[field_name] = clamped_value
+    if ornament then
+        ornament.ornament_id = ornament_id
+        self.ornaments[role] = ornament
     end
 end
 
 -- The size setters keep the value inside OrnamentLimits; a role without an ornament is ignored.
 function ProfileDraft:setHeight(role, height_in_em)
-    self:setOrnamentValue(role, "height_in_em", OrnamentLimits.clampHeight(height_in_em))
+    setOrnamentValue(self, role, "height_in_em", OrnamentLimits.clampHeight(height_in_em))
 end
 
 function ProfileDraft:setSpaceAbove(role, space_in_em)
-    self:setOrnamentValue(role, "space_above_in_em", OrnamentLimits.clampSpace(space_in_em))
+    setOrnamentValue(self, role, "space_above_in_em", OrnamentLimits.clampSpace(space_in_em))
 end
 
 function ProfileDraft:setSpaceBelow(role, space_in_em)
-    self:setOrnamentValue(role, "space_below_in_em", OrnamentLimits.clampSpace(space_in_em))
+    setOrnamentValue(self, role, "space_below_in_em", OrnamentLimits.clampSpace(space_in_em))
 end
 
 function ProfileDraft:setHeadpiecePosition(position)
-    self:setOrnamentValue(OrnamentRole.HEADPIECE, "position", HeadpiecePosition.resolve(position))
+    setOrnamentValue(self, OrnamentRole.HEADPIECE, "position", HeadpiecePosition.resolve(position))
 end
 
 return ProfileDraft
