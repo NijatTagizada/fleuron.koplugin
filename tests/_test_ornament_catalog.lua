@@ -28,6 +28,9 @@ package.loaded["ffi/sha2"] = { bin_to_base64 = encodeBase64 }
 
 local OrnamentCatalog = dofile("fleuron/ornament_catalog.lua")
 
+local KNOWN_ORNAMENT_ID = "vd_36"
+local NOT_YET_READ_ORNAMENT_ID = "vo_01"
+
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
     local succeeded, error_message = pcall(test_body)
@@ -53,16 +56,15 @@ runTest("base64 helper matches the standard encoding", function()
 end)
 
 runTest("known ornament gives base64 png data", function()
-    local png_base64 = OrnamentCatalog.findPngBase64("vd_36")
-    assertEqual(type(png_base64), "string")
+    local png_base64 = assert(OrnamentCatalog.findPngBase64(KNOWN_ORNAMENT_ID), "known ornament has no data")
     assertEqual(png_base64:sub(1, 8), "iVBORw0K", "png signature")
     assertEqual(png_base64:find("[^%w%+/=]"), nil, "only base64 characters")
 end)
 
 runTest("an ornament file is read and encoded only once", function()
     encoded_file_count = 0
-    local first_png_base64 = OrnamentCatalog.findPngBase64("vo_01")
-    local second_png_base64 = OrnamentCatalog.findPngBase64("vo_01")
+    local first_png_base64 = OrnamentCatalog.findPngBase64(NOT_YET_READ_ORNAMENT_ID)
+    local second_png_base64 = OrnamentCatalog.findPngBase64(NOT_YET_READ_ORNAMENT_ID)
     assertEqual(first_png_base64, second_png_base64)
     assertEqual(encoded_file_count, 1)
 end)
@@ -71,7 +73,7 @@ runTest("unknown or unsafe ids give nil", function()
     assertEqual(OrnamentCatalog.findPngBase64("missing_ornament"), nil)
     assertEqual(OrnamentCatalog.findPngBase64(nil), nil)
     assertEqual(OrnamentCatalog.findPngBase64("../main"), nil)
-    assertEqual(OrnamentCatalog.findPngBase64("vd_36.png"), nil)
+    assertEqual(OrnamentCatalog.findPngBase64(KNOWN_ORNAMENT_ID .. ".png"), nil)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")
