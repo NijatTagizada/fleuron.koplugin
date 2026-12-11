@@ -12,6 +12,8 @@
 --       -> "DocFragment:nth-of-type(3) > body:nth-of-type(1) > div:nth-of-type(1) > h1:nth-of-type(1)"
 local XPointerSelector = {}
 
+local WHOLE_FRAGMENT_SUFFIX = " > body"
+
 local BLOCK_ELEMENT_NAMES = {
     article = true, aside = true, blockquote = true, body = true, center = true, div = true, figure = true,
     h1 = true, h2 = true, h3 = true, h4 = true, h5 = true, h6 = true, header = true, li = true, p = true,
@@ -69,9 +71,19 @@ function XPointerSelector.convertToSelector(xpointer)
         return nil
     end
     if #selector_parts == 1 then
-        table.insert(selector_parts, "body")
+        return selector_parts[1] .. WHOLE_FRAGMENT_SUFFIX
     end
     return table.concat(selector_parts, " > ")
+end
+
+-- Selector of the body of the book file with this DocFragment number.
+function XPointerSelector.buildFragmentBodySelector(fragment_index)
+    return "DocFragment:nth-of-type(" .. fragment_index .. ")" .. WHOLE_FRAGMENT_SUFFIX
+end
+
+-- True when the selector points at a whole book file rather than an element inside it.
+function XPointerSelector.isWholeFragmentSelector(selector)
+    return selector:sub(-#WHOLE_FRAGMENT_SUFFIX) == WHOLE_FRAGMENT_SUFFIX
 end
 
 -- Number of the book file (DocFragment) the xpointer is in, or nil.

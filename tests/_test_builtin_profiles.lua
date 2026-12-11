@@ -50,5 +50,29 @@ runTest("every built-in profile has an id, a name and known ornaments", function
     end
 end)
 
+runTest("built-in profiles come in menu order", function()
+    local profile_ids = {}
+    for _index, profile in ipairs(BuiltinProfiles.PROFILES) do
+        table.insert(profile_ids, profile.id)
+    end
+    assertEqual(table.concat(profile_ids, ","), "classic,antique,modern,poetry,fantasy")
+end)
+
+runTest("every size and space stays inside the allowed limits on 0.25 em steps", function()
+    local function assertAllowed(value, minimum, maximum, context)
+        assertEqual(value >= minimum and value <= maximum, true, context .. " out of range")
+        assertEqual((value * 4) % 1, 0, context .. " not on a 0.25 step")
+    end
+    for _index, profile in ipairs(BuiltinProfiles.PROFILES) do
+        for _role_index, role in ipairs({ "headpiece", "tailpiece" }) do
+            local ornament_settings = profile[role]
+            local context = profile.id .. " " .. role
+            assertAllowed(ornament_settings.height_in_em, 1, 6, context .. " height")
+            assertAllowed(ornament_settings.space_above_in_em, 0, 4, context .. " space above")
+            assertAllowed(ornament_settings.space_below_in_em, 0, 4, context .. " space below")
+        end
+    end
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

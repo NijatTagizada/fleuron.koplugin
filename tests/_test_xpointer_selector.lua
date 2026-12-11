@@ -65,5 +65,17 @@ runTest("fragment index is read as a number", function()
     assertEqual(XPointerSelector.readFragmentIndex(nil), nil)
 end)
 
+runTest("fragment body selector matches what a whole-file xpointer converts to", function()
+    local fragment_body_selector = XPointerSelector.buildFragmentBodySelector(3)
+    assertEqual(fragment_body_selector, "DocFragment:nth-of-type(3) > body")
+    assertEqual(XPointerSelector.convertToSelector("/body/DocFragment[3]"), fragment_body_selector)
+end)
+
+runTest("only a selector of a whole book file counts as whole fragment", function()
+    assertEqual(XPointerSelector.isWholeFragmentSelector("DocFragment:nth-of-type(3) > body"), true)
+    assertEqual(XPointerSelector.isWholeFragmentSelector(
+        "DocFragment:nth-of-type(3) > body:nth-of-type(1) > h1:nth-of-type(1)"), false)
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

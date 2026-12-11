@@ -9,6 +9,11 @@ local ProfileResolver = {}
 
 ProfileResolver.OFF_PROFILE_ID = "off"
 
+-- An all-books choice that was never made counts as off.
+function ProfileResolver.isAllBooksChoiceOff(all_books_profile_id)
+    return all_books_profile_id == nil or all_books_profile_id == ProfileResolver.OFF_PROFILE_ID
+end
+
 -- options: book_profile_id, all_books_profile_id, profiles_by_id, default_profile_id.
 -- Returns the profile, or nil for no ornaments.
 function ProfileResolver.resolveActiveProfile(options)
@@ -21,7 +26,7 @@ function ProfileResolver.resolveActiveProfile(options)
         return profiles_by_id[book_profile_id]
     end
     local all_books_profile_id = options.all_books_profile_id
-    if all_books_profile_id == nil or all_books_profile_id == ProfileResolver.OFF_PROFILE_ID then
+    if ProfileResolver.isAllBooksChoiceOff(all_books_profile_id) then
         return nil
     end
     if profiles_by_id[all_books_profile_id] then
