@@ -2,19 +2,23 @@
 --
 -- Input:
 --   chapters:  list of { start_selector, fragment_index } from ChapterLocator
---   headpiece: { png_base64, height_in_em, space_above_in_em, space_below_in_em, position = "above"|"below"|"both" }
+--   headpiece: { png_base64, height_in_em, space_above_in_em, space_below_in_em, position (HeadpiecePosition) }
 --   tailpiece: { png_base64, height_in_em, space_above_in_em, space_below_in_em }
 --
 -- Each ornament becomes one rule listing all its targets, so its PNG is embedded only once.
 -- The ornament box holds a single line (a no-break space) whose line-height gives the ornament height:
 -- crengine never splits a single line across pages, while an empty box with a height can be split.
+local HeadpiecePosition = require("fleuron/headpiece_position")
+local XPointerSelector = require("fleuron/xpointer_selector")
+
 local CssBuilder = {}
 
 local NO_BREAK_SPACE = "\194\160"
-local WHOLE_FRAGMENT_SUFFIX = " > body"
+local KEEP_WITH_NEXT = "page-break-after: avoid;"
+local KEEP_WITH_PREVIOUS = "page-break-before: avoid;"
 
-local function isWholeFragmentSelector(selector)
-    return selector:sub(-#WHOLE_FRAGMENT_SUFFIX) == WHOLE_FRAGMENT_SUFFIX
+local function formatSpaceInEm(space_in_em)
+    return tostring(tonumber(space_in_em) or 0)
 end
 
 local function buildOrnamentDeclarations(ornament_style, keep_with_declaration)
@@ -24,7 +28,7 @@ local function buildOrnamentDeclarations(ornament_style, keep_with_declaration)
         .. 'background-image: url("data:image/png;base64,%s"); background-repeat: no-repeat; '
         .. "background-position: center center; background-size: contain;",
         NO_BREAK_SPACE, tostring(ornament_style.height_in_em), keep_with_declaration,
-        tostring(tonumber(ornament_style.space_above_in_em) or 0), tostring(tonumber(ornament_style.space_below_in_em) or 0),
+        formatSpaceInEm(ornament_style.space_above_in_em), formatSpaceInEm(ornament_style.space_below_in_em),
         ornament_style.png_base64)
 end
 
@@ -42,14 +46,15 @@ end
 local function collectHeadpieceTargets(chapters, position)
     local before_targets = {}
     local after_targets = {}
-    local is_above = position == "above" or position == "both"
-    local is_below = position == "below" or position == "both"
+    local is_above = position == HeadpiecePosition.ABOVE or position == HeadpiecePosition.BOTH
+    local is_below = position == HeadpiecePosition.BELOW or position == HeadpiecePosition.BOTH
     for _index, chapter in ipairs(chapters) do
         local selector = chapter.start_selector
-        if is_above or (is_below and isWholeFragmentSelector(selector)) then
+        local is_whole_fragment = XPointerSelector.isWholeFragmentSelector(selector)
+        if is_above or (is_below and is_whole_fragment) then
             table.insert(before_targets, selector .. "::before")
         end
-        if is_below and not isWholeFragmentSelector(selector) then
+        if is_below and not is_whole_fragment then
             table.insert(after_targets, selector .. "::after")
         end
     end
@@ -64,7 +69,7 @@ local function collectTailpieceTargets(chapters)
         local fragment_index = chapter.fragment_index
         if fragment_index and not seen_fragment_indexes[fragment_index] then
             seen_fragment_indexes[fragment_index] = true
-            table.insert(targets, "DocFragment:nth-of-type(" .. fragment_index .. ") > body > *:last-child::after")
+            table.insert(targets, XPointerSelector.buildFragmentBodySelector(fragment_index) .. " > *:last-child::after")
         end
     end
     return targets
@@ -76,14 +81,14 @@ function CssBuilder.buildCss(options)
     local css_rules = {}
     local headpiece = options.headpiece
     if isUsableOrnament(headpiece) then
-        local before_targets, after_targets = collectHeadpieceTargets(chapters, headpiece.position or "above")
+        local before_targets, after_targets = collectHeadpieceTargets(chapters, headpiece.position or HeadpiecePosition.ABOVE)
         if #before_targets > 0 then
             table.insert(css_rules, buildRule(before_targets,
-                buildOrnamentDeclarations(headpiece, "page-break-after: avoid;")))
+                buildOrnamentDeclarations(headpiece, KEEP_WITH_NEXT)))
         end
         if #after_targets > 0 then
             table.insert(css_rules, buildRule(after_targets,
-                buildOrnamentDeclarations(headpiece, "page-break-before: avoid;")))
+                buildOrnamentDeclarations(headpiece, KEEP_WITH_PREVIOUS)))
         end
     end
     local tailpiece = options.tailpiece
@@ -91,7 +96,7 @@ function CssBuilder.buildCss(options)
         local tailpiece_targets = collectTailpieceTargets(chapters)
         if #tailpiece_targets > 0 then
             table.insert(css_rules, buildRule(tailpiece_targets,
-                buildOrnamentDeclarations(tailpiece, "page-break-before: avoid;")))
+                buildOrnamentDeclarations(tailpiece, KEEP_WITH_PREVIOUS)))
         end
     end
     return table.concat(css_rules, "\n")

@@ -63,5 +63,11 @@ runTest("missing default preset gives no ornaments instead of an error", functio
     assertEqual(ProfileResolver.resolveActiveProfile({ all_books_profile_id = "deleted_profile" }), nil)
 end)
 
+runTest("all-books choice is off when never made or set to off", function()
+    assertEqual(ProfileResolver.isAllBooksChoiceOff(nil), true)
+    assertEqual(ProfileResolver.isAllBooksChoiceOff(ProfileResolver.OFF_PROFILE_ID), true)
+    assertEqual(ProfileResolver.isAllBooksChoiceOff("classic"), false)
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

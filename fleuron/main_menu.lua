@@ -13,16 +13,18 @@ local _ = require("fleuron_i18n").gettext
 local T = require("ffi/util").template
 
 local OFF_PROFILE_ID = ProfileResolver.OFF_PROFILE_ID
+local OFF_TEXT = _("Off")
 
 local MainMenu = {}
 
 -- Name of the profile the all-books choice really uses.
 local function describeAllBooksChoice(all_books_profile_id, profiles_by_id)
-    if all_books_profile_id == nil or all_books_profile_id == OFF_PROFILE_ID then
-        return _("Off")
-    end
-    local profile = profiles_by_id[all_books_profile_id] or profiles_by_id[BuiltinProfiles.DEFAULT_PROFILE_ID]
-    return profile and profile.name or _("Off")
+    local profile = ProfileResolver.resolveActiveProfile({
+        all_books_profile_id = all_books_profile_id,
+        profiles_by_id = profiles_by_id,
+        default_profile_id = BuiltinProfiles.DEFAULT_PROFILE_ID,
+    })
+    return profile and profile.name or OFF_TEXT
 end
 
 -- True when the book follows the all-books choice, also when its own profile was deleted.
@@ -30,29 +32,32 @@ local function isSameAsAllBooks(book_profile_id, profiles_by_id)
     return book_profile_id == nil or (book_profile_id ~= OFF_PROFILE_ID and not profiles_by_id[book_profile_id])
 end
 
+local function appendProfileItems(items, ordered_profiles, readChosenProfileId, chooseProfile)
+    for _index, profile in ipairs(ordered_profiles) do
+        table.insert(items, {
+            text = profile.name,
+            radio = true,
+            checked_func = function() return readChosenProfileId() == profile.id end,
+            callback = function() chooseProfile(profile.id) end,
+        })
+    end
+    return items
+end
+
 local function buildAllBooksItems(menu_actions)
-    local ordered_profiles = menu_actions.collectProfiles()
     local items = {
         {
-            text = _("Off"),
+            text = OFF_TEXT,
             radio = true,
             checked_func = function()
-                local all_books_profile_id = menu_actions.readAllBooksProfileId()
-                return all_books_profile_id == nil or all_books_profile_id == OFF_PROFILE_ID
+                return ProfileResolver.isAllBooksChoiceOff(menu_actions.readAllBooksProfileId())
             end,
             callback = function() menu_actions.chooseAllBooksProfile(OFF_PROFILE_ID) end,
             separator = true,
         },
     }
-    for _index, profile in ipairs(ordered_profiles) do
-        table.insert(items, {
-            text = profile.name,
-            radio = true,
-            checked_func = function() return menu_actions.readAllBooksProfileId() == profile.id end,
-            callback = function() menu_actions.chooseAllBooksProfile(profile.id) end,
-        })
-    end
-    return items
+    return appendProfileItems(items, menu_actions.collectProfiles(),
+        menu_actions.readAllBooksProfileId, menu_actions.chooseAllBooksProfile)
 end
 
 local function buildBookItems(menu_actions)
@@ -68,22 +73,14 @@ local function buildBookItems(menu_actions)
             callback = function() menu_actions.chooseBookProfile(nil) end,
         },
         {
-            text = _("Off"),
+            text = OFF_TEXT,
             radio = true,
             checked_func = function() return menu_actions.readBookProfileId() == OFF_PROFILE_ID end,
             callback = function() menu_actions.chooseBookProfile(OFF_PROFILE_ID) end,
             separator = true,
         },
     }
-    for _index, profile in ipairs(ordered_profiles) do
-        table.insert(items, {
-            text = profile.name,
-            radio = true,
-            checked_func = function() return menu_actions.readBookProfileId() == profile.id end,
-            callback = function() menu_actions.chooseBookProfile(profile.id) end,
-        })
-    end
-    return items
+    return appendProfileItems(items, ordered_profiles, menu_actions.readBookProfileId, menu_actions.chooseBookProfile)
 end
 
 -- Returns the menu item to put into the main menu as menu_items.fleuron.
@@ -108,10 +105,9 @@ function MainMenu.buildMenuItem(menu_actions)
                         return T(_("This book: same as all books (%1)"),
                             describeAllBooksChoice(menu_actions.readAllBooksProfileId(), profiles_by_id))
                     end
-                    if book_profile_id == OFF_PROFILE_ID then
-                        return T(_("This book: %1"), _("Off"))
-                    end
-                    return T(_("This book: %1"), profiles_by_id[book_profile_id].name)
+                    local book_choice_text = book_profile_id == OFF_PROFILE_ID and OFF_TEXT
+                        or profiles_by_id[book_profile_id].name
+                    return T(_("This book: %1"), book_choice_text)
                 end,
                 sub_item_table = buildBookItems(menu_actions),
             },
