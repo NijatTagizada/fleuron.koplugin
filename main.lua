@@ -17,6 +17,7 @@ local ProfileCss = require("fleuron/profile_css")
 local ProfileResolver = require("fleuron/profile_resolver")
 local SettingsStore = require("fleuron/settings_store")
 local StyleInjector = require("fleuron/style_injector")
+local ValueTypes = require("fleuron/value_types")
 
 local Fleuron = WidgetContainer:extend{
     name = "fleuron",
@@ -41,9 +42,14 @@ function Fleuron:onReaderReady()
     UIManager:nextTick(function() self:refreshOrnaments() end)
 end
 
+-- Returns ordered_profiles, profiles_by_id: built-in presets and the user's profiles.
+function Fleuron:collectProfiles()
+    return ProfileCatalog.collectProfiles(self.settings_store:readCustomProfiles())
+end
+
 -- The active profile for this book, or nil for no ornaments.
 function Fleuron:findActiveProfile()
-    local _ordered_profiles, profiles_by_id = ProfileCatalog.collectProfiles(self.settings_store:readCustomProfiles())
+    local _ordered_profiles, profiles_by_id = self:collectProfiles()
     return ProfileResolver.resolveActiveProfile({
         book_profile_id = self.settings_store:readBookProfileId(),
         all_books_profile_id = self.settings_store:readAllBooksProfileId(),
@@ -60,7 +66,7 @@ function Fleuron:buildOrnamentCss()
         return nil
     end
     local css_text = ProfileCss.buildProfileCss(profile, chapters)
-    if css_text == "" then
+    if not ValueTypes.isNonEmptyString(css_text) then
         return nil
     end
     return css_text
@@ -79,10 +85,8 @@ function Fleuron:refreshOrnaments()
 end
 
 function Fleuron:addToMainMenu(menu_items)
-    menu_items.fleuron = MainMenu.buildMenuItem({
-        collectProfiles = function()
-            return ProfileCatalog.collectProfiles(self.settings_store:readCustomProfiles())
-        end,
+    menu_items[self.name] = MainMenu.buildMenuItem(self.fullname, {
+        collectProfiles = function() return self:collectProfiles() end,
         readAllBooksProfileId = function() return self.settings_store:readAllBooksProfileId() end,
         readBookProfileId = function() return self.settings_store:readBookProfileId() end,
         chooseAllBooksProfile = function(profile_id)

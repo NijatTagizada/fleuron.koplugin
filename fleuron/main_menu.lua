@@ -17,10 +17,15 @@ local OFF_TEXT = _("Off")
 
 local MainMenu = {}
 
+local function readProfilesById(menu_actions)
+    local _ordered_profiles, profiles_by_id = menu_actions.collectProfiles()
+    return profiles_by_id
+end
+
 -- Name of the profile the all-books choice really uses.
-local function describeAllBooksChoice(all_books_profile_id, profiles_by_id)
+local function describeAllBooksChoice(menu_actions, profiles_by_id)
     local profile = ProfileResolver.resolveActiveProfile({
-        all_books_profile_id = all_books_profile_id,
+        all_books_profile_id = menu_actions.readAllBooksProfileId(),
         profiles_by_id = profiles_by_id,
         default_profile_id = BuiltinProfiles.DEFAULT_PROFILE_ID,
     })
@@ -32,29 +37,30 @@ local function isSameAsAllBooks(book_profile_id, profiles_by_id)
     return book_profile_id == nil or (book_profile_id ~= OFF_PROFILE_ID and not profiles_by_id[book_profile_id])
 end
 
+local function buildRadioItem(text, isChecked, onChoose)
+    return { text = text, radio = true, checked_func = isChecked, callback = onChoose }
+end
+
+-- The "Off" choice, with a separator before the profiles.
+local function buildOffItem(isChecked, chooseProfile)
+    local off_item = buildRadioItem(OFF_TEXT, isChecked, function() chooseProfile(OFF_PROFILE_ID) end)
+    off_item.separator = true
+    return off_item
+end
+
 local function appendProfileItems(items, ordered_profiles, readChosenProfileId, chooseProfile)
     for _index, profile in ipairs(ordered_profiles) do
-        table.insert(items, {
-            text = profile.name,
-            radio = true,
-            checked_func = function() return readChosenProfileId() == profile.id end,
-            callback = function() chooseProfile(profile.id) end,
-        })
+        table.insert(items, buildRadioItem(profile.name,
+            function() return readChosenProfileId() == profile.id end,
+            function() chooseProfile(profile.id) end))
     end
     return items
 end
 
 local function buildAllBooksItems(menu_actions)
     local items = {
-        {
-            text = OFF_TEXT,
-            radio = true,
-            checked_func = function()
-                return ProfileResolver.isAllBooksChoiceOff(menu_actions.readAllBooksProfileId())
-            end,
-            callback = function() menu_actions.chooseAllBooksProfile(OFF_PROFILE_ID) end,
-            separator = true,
-        },
+        buildOffItem(function() return ProfileResolver.isAllBooksChoiceOff(menu_actions.readAllBooksProfileId()) end,
+            menu_actions.chooseAllBooksProfile),
     }
     return appendProfileItems(items, menu_actions.collectProfiles(),
         menu_actions.readAllBooksProfileId, menu_actions.chooseAllBooksProfile)
@@ -62,48 +68,38 @@ end
 
 local function buildBookItems(menu_actions)
     local ordered_profiles, profiles_by_id = menu_actions.collectProfiles()
+    local same_as_all_books_item = buildRadioItem(nil,
+        function() return isSameAsAllBooks(menu_actions.readBookProfileId(), profiles_by_id) end,
+        function() menu_actions.chooseBookProfile(nil) end)
+    same_as_all_books_item.text_func = function()
+        return T(_("Same as all books (%1)"), describeAllBooksChoice(menu_actions, profiles_by_id))
+    end
     local items = {
-        {
-            text_func = function()
-                return T(_("Same as all books (%1)"),
-                    describeAllBooksChoice(menu_actions.readAllBooksProfileId(), profiles_by_id))
-            end,
-            radio = true,
-            checked_func = function() return isSameAsAllBooks(menu_actions.readBookProfileId(), profiles_by_id) end,
-            callback = function() menu_actions.chooseBookProfile(nil) end,
-        },
-        {
-            text = OFF_TEXT,
-            radio = true,
-            checked_func = function() return menu_actions.readBookProfileId() == OFF_PROFILE_ID end,
-            callback = function() menu_actions.chooseBookProfile(OFF_PROFILE_ID) end,
-            separator = true,
-        },
+        same_as_all_books_item,
+        buildOffItem(function() return menu_actions.readBookProfileId() == OFF_PROFILE_ID end,
+            menu_actions.chooseBookProfile),
     }
     return appendProfileItems(items, ordered_profiles, menu_actions.readBookProfileId, menu_actions.chooseBookProfile)
 end
 
--- Returns the menu item to put into the main menu as menu_items.fleuron.
-function MainMenu.buildMenuItem(menu_actions)
+-- Returns the plugin's main menu item; menu_text is the plugin's name from _meta.lua.
+function MainMenu.buildMenuItem(menu_text, menu_actions)
     return {
-        text = _("Fleuron"),
+        text = menu_text,
         sorting_hint = "typeset",
         sub_item_table = {
             {
                 text_func = function()
-                    local _ordered_profiles, profiles_by_id = menu_actions.collectProfiles()
-                    return T(_("All books: %1"),
-                        describeAllBooksChoice(menu_actions.readAllBooksProfileId(), profiles_by_id))
+                    return T(_("All books: %1"), describeAllBooksChoice(menu_actions, readProfilesById(menu_actions)))
                 end,
                 sub_item_table = buildAllBooksItems(menu_actions),
             },
             {
                 text_func = function()
-                    local _ordered_profiles, profiles_by_id = menu_actions.collectProfiles()
+                    local profiles_by_id = readProfilesById(menu_actions)
                     local book_profile_id = menu_actions.readBookProfileId()
                     if isSameAsAllBooks(book_profile_id, profiles_by_id) then
-                        return T(_("This book: same as all books (%1)"),
-                            describeAllBooksChoice(menu_actions.readAllBooksProfileId(), profiles_by_id))
+                        return T(_("This book: same as all books (%1)"), describeAllBooksChoice(menu_actions, profiles_by_id))
                     end
                     local book_choice_text = book_profile_id == OFF_PROFILE_ID and OFF_TEXT
                         or profiles_by_id[book_profile_id].name

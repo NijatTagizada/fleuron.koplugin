@@ -9,6 +9,7 @@
 -- The ornament box holds a single line (a no-break space) whose line-height gives the ornament height:
 -- crengine never splits a single line across pages, while an empty box with a height can be split.
 local HeadpiecePosition = require("fleuron/headpiece_position")
+local ValueTypes = require("fleuron/value_types")
 local XPointerSelector = require("fleuron/xpointer_selector")
 
 local CssBuilder = {}
@@ -34,8 +35,8 @@ end
 
 -- Missing image or height would break the reader's style code, so such an ornament is skipped.
 local function isUsableOrnament(ornament_style)
-    return type(ornament_style) == "table" and type(ornament_style.png_base64) == "string"
-        and type(ornament_style.height_in_em) == "number"
+    return ValueTypes.isTable(ornament_style) and ValueTypes.isString(ornament_style.png_base64)
+        and ValueTypes.isNumber(ornament_style.height_in_em)
 end
 
 local function buildRule(target_selectors, declarations)

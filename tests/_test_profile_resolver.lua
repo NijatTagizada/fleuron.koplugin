@@ -1,6 +1,7 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_profile_resolver.lua`.
 local ProfileResolver = dofile("fleuron/profile_resolver.lua")
 
+
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
     local succeeded, error_message = pcall(test_body)
@@ -19,17 +20,20 @@ local function assertEqual(actual_value, expected_value, context)
     end
 end
 
+local CLASSIC_ID, MODERN_ID, MY_PROFILE_ID = "classic", "modern", "my_profile"
+local DELETED_PROFILE_ID = "deleted_profile"
+local OFF_PROFILE_ID = ProfileResolver.OFF_PROFILE_ID
 local CLASSIC = { name = "Classic" }
 local MODERN = { name = "Modern" }
 local MY_PROFILE = { name = "My profile" }
-local PROFILES_BY_ID = { classic = CLASSIC, modern = MODERN, my_profile = MY_PROFILE }
+local PROFILES_BY_ID = { [CLASSIC_ID] = CLASSIC, [MODERN_ID] = MODERN, [MY_PROFILE_ID] = MY_PROFILE }
 
 local function resolve(book_profile_id, all_books_profile_id)
     return ProfileResolver.resolveActiveProfile({
         book_profile_id = book_profile_id,
         all_books_profile_id = all_books_profile_id,
         profiles_by_id = PROFILES_BY_ID,
-        default_profile_id = "classic",
+        default_profile_id = CLASSIC_ID,
     })
 end
 
@@ -38,35 +42,35 @@ runTest("never chosen anything shows no ornaments", function()
 end)
 
 runTest("book without its own choice follows all books", function()
-    assertEqual(resolve(nil, "modern"), MODERN)
-    assertEqual(resolve(nil, "off"), nil)
+    assertEqual(resolve(nil, MODERN_ID), MODERN)
+    assertEqual(resolve(nil, OFF_PROFILE_ID), nil)
 end)
 
 runTest("book choice wins over all books", function()
-    assertEqual(resolve("my_profile", "modern"), MY_PROFILE)
-    assertEqual(resolve("modern", "off"), MODERN)
-    assertEqual(resolve("off", "modern"), nil)
+    assertEqual(resolve(MY_PROFILE_ID, MODERN_ID), MY_PROFILE)
+    assertEqual(resolve(MODERN_ID, OFF_PROFILE_ID), MODERN)
+    assertEqual(resolve(OFF_PROFILE_ID, MODERN_ID), nil)
 end)
 
 runTest("deleted book profile falls back to the all books choice", function()
-    assertEqual(resolve("deleted_profile", "modern"), MODERN)
-    assertEqual(resolve("deleted_profile", "off"), nil)
-    assertEqual(resolve("deleted_profile", nil), nil)
+    assertEqual(resolve(DELETED_PROFILE_ID, MODERN_ID), MODERN)
+    assertEqual(resolve(DELETED_PROFILE_ID, OFF_PROFILE_ID), nil)
+    assertEqual(resolve(DELETED_PROFILE_ID, nil), nil)
 end)
 
 runTest("deleted all books profile falls back to the default preset", function()
-    assertEqual(resolve(nil, "deleted_profile"), CLASSIC)
-    assertEqual(resolve("deleted_profile", "also_deleted"), CLASSIC)
+    assertEqual(resolve(nil, DELETED_PROFILE_ID), CLASSIC)
+    assertEqual(resolve(DELETED_PROFILE_ID, "also_deleted"), CLASSIC)
 end)
 
 runTest("missing default preset gives no ornaments instead of an error", function()
-    assertEqual(ProfileResolver.resolveActiveProfile({ all_books_profile_id = "deleted_profile" }), nil)
+    assertEqual(ProfileResolver.resolveActiveProfile({ all_books_profile_id = DELETED_PROFILE_ID }), nil)
 end)
 
 runTest("all-books choice is off when never made or set to off", function()
     assertEqual(ProfileResolver.isAllBooksChoiceOff(nil), true)
-    assertEqual(ProfileResolver.isAllBooksChoiceOff(ProfileResolver.OFF_PROFILE_ID), true)
-    assertEqual(ProfileResolver.isAllBooksChoiceOff("classic"), false)
+    assertEqual(ProfileResolver.isAllBooksChoiceOff(OFF_PROFILE_ID), true)
+    assertEqual(ProfileResolver.isAllBooksChoiceOff(CLASSIC_ID), false)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

@@ -1,9 +1,11 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_profile_catalog.lua`.
+local CLASSIC_ID = "classic"
 package.loaded["fleuron/builtin_profiles"] = {
-    DEFAULT_PROFILE_ID = "classic",
-    PROFILES = { { id = "classic", name = "Classic" }, { id = "modern", name = "Modern" } },
+    DEFAULT_PROFILE_ID = CLASSIC_ID,
+    PROFILES = { { id = CLASSIC_ID, name = "Classic" }, { id = "modern", name = "Modern" } },
 }
 local ProfileCatalog = dofile("fleuron/profile_catalog.lua")
+
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -26,15 +28,15 @@ end
 runTest("built-in profiles come first, custom ones after", function()
     local ordered_profiles, profiles_by_id = ProfileCatalog.collectProfiles({ { id = "my_profile", name = "Mine" } })
     assertEqual(#ordered_profiles, 3)
-    assertEqual(ordered_profiles[1].id, "classic")
+    assertEqual(ordered_profiles[1].id, CLASSIC_ID)
     assertEqual(ordered_profiles[3].id, "my_profile")
     assertEqual(profiles_by_id.my_profile.name, "Mine")
 end)
 
 runTest("custom profile cannot replace a built-in one", function()
-    local ordered_profiles, profiles_by_id = ProfileCatalog.collectProfiles({ { id = "classic", name = "Fake" } })
+    local ordered_profiles, profiles_by_id = ProfileCatalog.collectProfiles({ { id = CLASSIC_ID, name = "Fake" } })
     assertEqual(#ordered_profiles, 2)
-    assertEqual(profiles_by_id.classic.name, "Classic")
+    assertEqual(profiles_by_id[CLASSIC_ID].name, "Classic")
 end)
 
 runTest("broken custom profiles are ignored", function()

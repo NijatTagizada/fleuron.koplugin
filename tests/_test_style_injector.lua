@@ -10,6 +10,9 @@ package.loaded["ui/event"] = {
 
 local StyleInjector = dofile("fleuron/style_injector.lua")
 
+local USER_TWEAK_CSS = "p {}"
+local FLEURON_CSS = "h1::before {}"
+
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
     local succeeded, error_message = pcall(test_body)
@@ -42,43 +45,43 @@ local function buildFakeUi(tweak_css_text)
 end
 
 runTest("our css follows the user's style tweaks", function()
-    assertEqual(StyleInjector.appendCss("p { margin: 0 }", "h1::before {}"), "p { margin: 0 }\nh1::before {}")
+    assertEqual(StyleInjector.appendCss("p { margin: 0 }", FLEURON_CSS), "p { margin: 0 }\nh1::before {}")
 end)
 
 runTest("empty sides are left out", function()
-    assertEqual(StyleInjector.appendCss("", "h1::before {}"), "h1::before {}")
-    assertEqual(StyleInjector.appendCss(nil, "h1::before {}"), "h1::before {}")
-    assertEqual(StyleInjector.appendCss("p {}", nil), "p {}")
-    assertEqual(StyleInjector.appendCss("p {}", ""), "p {}")
+    assertEqual(StyleInjector.appendCss("", FLEURON_CSS), FLEURON_CSS)
+    assertEqual(StyleInjector.appendCss(nil, FLEURON_CSS), FLEURON_CSS)
+    assertEqual(StyleInjector.appendCss(USER_TWEAK_CSS, nil), USER_TWEAK_CSS)
+    assertEqual(StyleInjector.appendCss(USER_TWEAK_CSS, ""), USER_TWEAK_CSS)
     assertEqual(StyleInjector.appendCss(nil, nil), nil)
 end)
 
 runTest("installed hook reads the current css on every call", function()
-    local fake_ui = buildFakeUi("p {}")
+    local fake_ui = buildFakeUi(USER_TWEAK_CSS)
     local current_css_text = nil
     assertEqual(StyleInjector.install(fake_ui, function() return current_css_text end), true)
-    assertEqual(fake_ui.styletweak:getCssText(), "p {}")
-    current_css_text = "h1::before {}"
+    assertEqual(fake_ui.styletweak:getCssText(), USER_TWEAK_CSS)
+    current_css_text = FLEURON_CSS
     assertEqual(fake_ui.styletweak:getCssText(), "p {}\nh1::before {}")
 end)
 
 runTest("hook is installed only once per style tweak", function()
-    local fake_ui = buildFakeUi("p {}")
+    local fake_ui = buildFakeUi(USER_TWEAK_CSS)
     assertEqual(StyleInjector.install(fake_ui, function() return "first {}" end), true)
     assertEqual(StyleInjector.install(fake_ui, function() return "second {}" end), false)
     assertEqual(fake_ui.styletweak:getCssText(), "p {}\nfirst {}")
 end)
 
 runTest("failing ornament css keeps the user's tweaks", function()
-    local fake_ui = buildFakeUi("p {}")
+    local fake_ui = buildFakeUi(USER_TWEAK_CSS)
     StyleInjector.install(fake_ui, function() error("broken profile") end)
     warning_count = 0
-    assertEqual(fake_ui.styletweak:getCssText(), "p {}")
+    assertEqual(fake_ui.styletweak:getCssText(), USER_TWEAK_CSS)
     assertEqual(warning_count, 1)
 end)
 
 runTest("reader without style tweaks is left alone", function()
-    assertEqual(StyleInjector.install({}, function() return "h1::before {}" end), false)
+    assertEqual(StyleInjector.install({}, function() return FLEURON_CSS end), false)
 end)
 
 runTest("reapply sends ApplyStyleSheet", function()

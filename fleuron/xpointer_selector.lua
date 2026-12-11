@@ -10,15 +10,23 @@
 --
 -- Example: "/body/DocFragment[3]/body/div/h1/text().0"
 --       -> "DocFragment:nth-of-type(3) > body:nth-of-type(1) > div:nth-of-type(1) > h1:nth-of-type(1)"
+local ValueTypes = require("fleuron/value_types")
+
 local XPointerSelector = {}
 
 local WHOLE_FRAGMENT_SUFFIX = " > body"
+-- Path step of the DocFragment, right after the root "body".
+local FRAGMENT_STEP_INDEX = 2
 
 local BLOCK_ELEMENT_NAMES = {
     article = true, aside = true, blockquote = true, body = true, center = true, div = true, figure = true,
     h1 = true, h2 = true, h3 = true, h4 = true, h5 = true, h6 = true, header = true, li = true, p = true,
     pre = true, section = true, td = true, th = true,
 }
+
+local function buildNthOfTypeSelector(element_name, sibling_index)
+    return element_name .. ":nth-of-type(" .. sibling_index .. ")"
+end
 
 local function readElementName(path_step)
     return path_step:match("^([%w_%-]+)")
@@ -27,10 +35,10 @@ end
 local function convertPathStepToSelector(path_step)
     local element_name, sibling_index = path_step:match("^([%w_%-]+)%[(%d+)%]$")
     if element_name then
-        return element_name .. ":nth-of-type(" .. sibling_index .. ")"
+        return buildNthOfTypeSelector(element_name, sibling_index)
     end
     if path_step:match("^[%w_%-]+$") then
-        return path_step .. ":nth-of-type(1)"
+        return buildNthOfTypeSelector(path_step, 1)
     end
     return nil
 end
@@ -49,18 +57,18 @@ end
 
 -- Returns the selector, or nil when the xpointer is not inside a DocFragment.
 function XPointerSelector.convertToSelector(xpointer)
-    if type(xpointer) ~= "string" or xpointer:sub(1, 1) ~= "/" then
+    if not ValueTypes.isString(xpointer) or xpointer:sub(1, 1) ~= "/" then
         return nil
     end
     local path_steps = splitIntoPathSteps(xpointer)
     if path_steps[1] ~= "body" and path_steps[1] ~= "body[1]" then
         return nil
     end
-    while #path_steps > 2 and not BLOCK_ELEMENT_NAMES[readElementName(path_steps[#path_steps]) or ""] do
+    while #path_steps > FRAGMENT_STEP_INDEX and not BLOCK_ELEMENT_NAMES[readElementName(path_steps[#path_steps]) or ""] do
         table.remove(path_steps)
     end
     local selector_parts = {}
-    for step_index = 2, #path_steps do
+    for step_index = FRAGMENT_STEP_INDEX, #path_steps do
         local step_selector = convertPathStepToSelector(path_steps[step_index])
         if not step_selector then
             return nil
@@ -78,7 +86,7 @@ end
 
 -- Selector of the body of the book file with this DocFragment number.
 function XPointerSelector.buildFragmentBodySelector(fragment_index)
-    return "DocFragment:nth-of-type(" .. fragment_index .. ")" .. WHOLE_FRAGMENT_SUFFIX
+    return buildNthOfTypeSelector("DocFragment", fragment_index) .. WHOLE_FRAGMENT_SUFFIX
 end
 
 -- True when the selector points at a whole book file rather than an element inside it.
@@ -88,7 +96,7 @@ end
 
 -- Number of the book file (DocFragment) the xpointer is in, or nil.
 function XPointerSelector.readFragmentIndex(xpointer)
-    if type(xpointer) ~= "string" then
+    if not ValueTypes.isString(xpointer) then
         return nil
     end
     return tonumber(xpointer:match("DocFragment%[(%d+)%]"))

@@ -34,6 +34,11 @@ end
 G_reader_settings = buildFakeSettings()
 
 local Fleuron = dofile("main.lua")
+local BuiltinProfiles = require("fleuron/builtin_profiles")
+
+local GLOBAL_SETTINGS_KEY = "fleuron"
+local CLASSIC_PROFILE_ID = BuiltinProfiles.DEFAULT_PROFILE_ID
+local USER_TWEAK_CSS = "p {}"
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -61,7 +66,7 @@ local function buildFakeUi(doc_settings)
         handled_events = {},
         registered_menus = 0,
         toc_scan_count = 0,
-        styletweak = { getCssText = function() return "p {}" end },
+        styletweak = { getCssText = function() return USER_TWEAK_CSS end },
         document = {
             getNextVisibleWordStart = function(_document, xpointer)
                 return xpointer .. "/body/h2/text().0"
@@ -100,7 +105,7 @@ runTest("page-based documents are left alone", function()
     local plugin = Fleuron:new{ ui = fake_ui }
     plugin:onReaderReady()
     assertEqual(fake_ui.registered_menus, 0)
-    assertEqual(fake_ui.styletweak:getCssText(), "p {}")
+    assertEqual(fake_ui.styletweak:getCssText(), USER_TWEAK_CSS)
     assertEqual(#fake_ui.handled_events, 0)
 end)
 
@@ -109,14 +114,14 @@ runTest("fresh install shows no ornaments and does not scan the book", function(
     local plugin, fake_ui = openBook(buildFakeSettings())
     plugin:onReaderReady()
     assertEqual(fake_ui.registered_menus, 1)
-    assertEqual(fake_ui.styletweak:getCssText(), "p {}")
+    assertEqual(fake_ui.styletweak:getCssText(), USER_TWEAK_CSS)
     assertEqual(fake_ui.toc_scan_count, 0)
     assertEqual(#fake_ui.handled_events, 0)
 end)
 
 runTest("first open with a profile scans once and re-renders once", function()
     resetGlobalSettings()
-    G_reader_settings:saveSetting("fleuron", { all_books_profile_id = "classic" })
+    G_reader_settings:saveSetting(GLOBAL_SETTINGS_KEY, { all_books_profile_id = CLASSIC_PROFILE_ID })
     local doc_settings = buildFakeSettings()
     local plugin, fake_ui = openBook(doc_settings)
     assertEqual(hasOrnaments(fake_ui), false)
@@ -130,7 +135,7 @@ end)
 
 runTest("reopening a scanned book has ornaments from the start and no re-render", function()
     resetGlobalSettings()
-    G_reader_settings:saveSetting("fleuron", { all_books_profile_id = "classic" })
+    G_reader_settings:saveSetting(GLOBAL_SETTINGS_KEY, { all_books_profile_id = CLASSIC_PROFILE_ID })
     local doc_settings = buildFakeSettings()
     openBook(doc_settings):onReaderReady()
     local reopened_plugin, reopened_ui = openBook(doc_settings)
@@ -142,13 +147,13 @@ end)
 
 runTest("turning ornaments off for this book re-renders without them", function()
     resetGlobalSettings()
-    G_reader_settings:saveSetting("fleuron", { all_books_profile_id = "classic" })
+    G_reader_settings:saveSetting(GLOBAL_SETTINGS_KEY, { all_books_profile_id = CLASSIC_PROFILE_ID })
     local doc_settings = buildFakeSettings()
     local plugin, fake_ui = openBook(doc_settings)
     plugin:onReaderReady()
     local menu_items = {}
     plugin:addToMainMenu(menu_items)
-    local book_items = menu_items.fleuron.sub_item_table[2].sub_item_table
+    local book_items = menu_items[Fleuron.name].sub_item_table[2].sub_item_table
     book_items[2].callback()
     assertEqual(doc_settings.stored_values.fleuron_profile_id, "off")
     assertEqual(hasOrnaments(fake_ui), false)
@@ -161,8 +166,8 @@ runTest("choosing a profile for all books scans the book and shows ornaments", f
     plugin:onReaderReady()
     local menu_items = {}
     plugin:addToMainMenu(menu_items)
-    menu_items.fleuron.sub_item_table[1].sub_item_table[2].callback()
-    assertEqual(G_reader_settings.stored_values.fleuron.all_books_profile_id, "classic")
+    menu_items[Fleuron.name].sub_item_table[1].sub_item_table[2].callback()
+    assertEqual(G_reader_settings.stored_values[GLOBAL_SETTINGS_KEY].all_books_profile_id, CLASSIC_PROFILE_ID)
     assertEqual(fake_ui.toc_scan_count, 1)
     assertEqual(hasOrnaments(fake_ui), true)
 end)

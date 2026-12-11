@@ -2,11 +2,12 @@
 -- styles to CssBuilder. An ornament whose image is unknown is left out, the rest of the profile still applies.
 local CssBuilder = require("fleuron/css_builder")
 local OrnamentCatalog = require("fleuron/ornament_catalog")
+local ValueTypes = require("fleuron/value_types")
 
 local ProfileCss = {}
 
 local function buildOrnamentStyle(ornament_settings)
-    if type(ornament_settings) ~= "table" then
+    if not ValueTypes.isTable(ornament_settings) then
         return nil
     end
     return {
