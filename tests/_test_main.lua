@@ -4,8 +4,24 @@ package.loaded["logger"] = { dbg = function() end, info = function() end, warn =
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 package.loaded["ffi/util"] = { template = function(template_text) return template_text end }
 package.loaded["ui/event"] = { new = function(_event_class, handler_name) return { handler = handler_name } end }
+package.loaded["libs/libkoreader-lfs"] = {
+    attributes = function(path)
+        local file = io.open(path, "rb")
+        if not file then
+            return nil
+        end
+        file:close()
+        return "file"
+    end,
+    dir = function(folder) return io.popen('ls "' .. folder .. '"'):lines() end,
+}
 package.loaded["ffi/sha2"] = { bin_to_base64 = function(binary_string) return "PNG" .. #binary_string end }
-package.loaded["ui/uimanager"] = { nextTick = function(_uimanager, scheduled_function) scheduled_function() end }
+local shown_widgets = {}
+package.loaded["ui/uimanager"] = {
+    nextTick = function(_uimanager, scheduled_function) scheduled_function() end,
+    show = function(_uimanager, widget) table.insert(shown_widgets, widget) end,
+}
+package.loaded["fleuron/settings_window"] = { new = function(_window_class, options) return options end }
 
 local WidgetContainer = {}
 function WidgetContainer:extend(subclass)
@@ -39,6 +55,8 @@ local BuiltinProfiles = require("fleuron/builtin_profiles")
 local GLOBAL_SETTINGS_KEY = "fleuron"
 local CLASSIC_PROFILE_ID = BuiltinProfiles.DEFAULT_PROFILE_ID
 local USER_TWEAK_CSS = "p {}"
+local OFF_PROFILE_ID = require("fleuron/profile_resolver").OFF_PROFILE_ID
+local PLUGIN_FULLNAME = "Fleuron"
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -151,11 +169,8 @@ runTest("turning ornaments off for this book re-renders without them", function(
     local doc_settings = buildFakeSettings()
     local plugin, fake_ui = openBook(doc_settings)
     plugin:onReaderReady()
-    local menu_items = {}
-    plugin:addToMainMenu(menu_items)
-    local book_items = menu_items[Fleuron.name].sub_item_table[2].sub_item_table
-    book_items[2].callback()
-    assertEqual(doc_settings.stored_values.fleuron_profile_id, "off")
+    plugin:chooseBookProfile(OFF_PROFILE_ID)
+    assertEqual(doc_settings.stored_values.fleuron_profile_id, OFF_PROFILE_ID)
     assertEqual(hasOrnaments(fake_ui), false)
     assertEqual(#fake_ui.handled_events, 2)
 end)
@@ -164,12 +179,21 @@ runTest("choosing a profile for all books scans the book and shows ornaments", f
     resetGlobalSettings()
     local plugin, fake_ui = openBook(buildFakeSettings())
     plugin:onReaderReady()
-    local menu_items = {}
-    plugin:addToMainMenu(menu_items)
-    menu_items[Fleuron.name].sub_item_table[1].sub_item_table[2].callback()
+    plugin:chooseAllBooksProfile(CLASSIC_PROFILE_ID)
     assertEqual(G_reader_settings.stored_values[GLOBAL_SETTINGS_KEY].all_books_profile_id, CLASSIC_PROFILE_ID)
     assertEqual(fake_ui.toc_scan_count, 1)
     assertEqual(hasOrnaments(fake_ui), true)
+end)
+
+runTest("menu row opens the settings window titled with the plugin name", function()
+    resetGlobalSettings()
+    local plugin = openBook(buildFakeSettings())
+    plugin.fullname = PLUGIN_FULLNAME
+    local menu_items = {}
+    plugin:addToMainMenu(menu_items)
+    menu_items[Fleuron.name].callback()
+    assertEqual(#shown_widgets, 1)
+    assertEqual(shown_widgets[1].title, PLUGIN_FULLNAME)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

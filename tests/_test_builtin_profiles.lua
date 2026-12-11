@@ -1,6 +1,18 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_builtin_profiles.lua`.
+local OrnamentLimits = require("fleuron/ornament_limits")
 local ValueTypes = require("fleuron/value_types")
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+package.loaded["libs/libkoreader-lfs"] = {
+    attributes = function(path)
+        local file = io.open(path, "rb")
+        if not file then
+            return nil
+        end
+        file:close()
+        return "file"
+    end,
+    dir = function(folder) return io.popen('ls "' .. folder .. '"'):lines() end,
+}
 package.loaded["ffi/sha2"] = { bin_to_base64 = function(binary_string) return "PNG" .. #binary_string end }
 local OrnamentCatalog = dofile("fleuron/ornament_catalog.lua")
 local BuiltinProfiles = dofile("fleuron/builtin_profiles.lua")
@@ -66,18 +78,21 @@ runTest("built-in profiles come in menu order", function()
     assertEqual(table.concat(profile_ids, ","), "classic,antique,modern,poetry,fantasy")
 end)
 
-runTest("every size and space stays inside the allowed limits on 0.25 em steps", function()
+runTest("every size and space stays inside the allowed limits on whole steps", function()
     local function assertAllowed(value, minimum, maximum, context)
         assertEqual(value >= minimum and value <= maximum, true, context .. " out of range")
-        assertEqual((value * 4) % 1, 0, context .. " not on a 0.25 step")
+        assertEqual((value / OrnamentLimits.STEP_IN_EM) % 1, 0, context .. " not on a whole step")
     end
     for _index, profile in ipairs(BuiltinProfiles.PROFILES) do
         for _role_index, role in ipairs(ORNAMENT_ROLES) do
             local ornament_settings = profile[role]
             local context = describeOrnament(profile, role)
-            assertAllowed(ornament_settings.height_in_em, 1, 6, context .. " height")
-            assertAllowed(ornament_settings.space_above_in_em, 0, 4, context .. " space above")
-            assertAllowed(ornament_settings.space_below_in_em, 0, 4, context .. " space below")
+            assertAllowed(ornament_settings.height_in_em,
+                OrnamentLimits.HEIGHT_MINIMUM_IN_EM, OrnamentLimits.HEIGHT_MAXIMUM_IN_EM, context .. " height")
+            assertAllowed(ornament_settings.space_above_in_em,
+                OrnamentLimits.SPACE_MINIMUM_IN_EM, OrnamentLimits.SPACE_MAXIMUM_IN_EM, context .. " space above")
+            assertAllowed(ornament_settings.space_below_in_em,
+                OrnamentLimits.SPACE_MINIMUM_IN_EM, OrnamentLimits.SPACE_MAXIMUM_IN_EM, context .. " space below")
         end
     end
 end)

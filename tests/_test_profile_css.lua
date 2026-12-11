@@ -39,13 +39,13 @@ local CHAPTERS = { { start_selector = "DocFragment:nth-of-type(4) > body", fragm
 
 runTest("profile ornaments are looked up by id", function()
     local css_text = ProfileCss.buildProfileCss({
-        headpiece = { ornament_id = HEADPIECE_ID, height_in_em = 3, space_below_in_em = 0.8, position = HeadpiecePosition.ABOVE },
+        headpiece = { ornament_id = HEADPIECE_ID, height_in_em = 3, space_below_in_em = 0.75, position = HeadpiecePosition.ABOVE },
         tailpiece = { ornament_id = TAILPIECE_ID, height_in_em = 2 },
     }, CHAPTERS)
     assertContains(css_text, "DocFragment:nth-of-type(4) > body::before")
     assertContains(css_text, HEADPIECE_PNG)
     assertContains(css_text, TAILPIECE_PNG)
-    assertContains(css_text, "margin: 0em 0 0.8em 0;")
+    assertContains(css_text, "margin: 0em 0 0.75em 0;")
 end)
 
 runTest("unknown ornament is left out, the rest still applies", function()
@@ -55,6 +55,14 @@ runTest("unknown ornament is left out, the rest still applies", function()
     }, CHAPTERS)
     assertEqual(css_text:find("::before", 1, true), nil)
     assertContains(css_text, TAILPIECE_PNG)
+end)
+
+runTest("sizes from a broken profile are kept inside the limits", function()
+    local css_text = ProfileCss.buildProfileCss({
+        headpiece = { ornament_id = HEADPIECE_ID, height_in_em = 99, space_above_in_em = -3, space_below_in_em = 1.1 },
+    }, CHAPTERS)
+    assertContains(css_text, "line-height: 6em;")
+    assertContains(css_text, "margin: 0em 0 1em 0;")
 end)
 
 runTest("profile without ornaments gives empty css", function()

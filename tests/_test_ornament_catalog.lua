@@ -25,11 +25,23 @@ local function encodeBase64(binary_string)
     return table.concat(encoded_parts)
 end
 package.loaded["ffi/sha2"] = { bin_to_base64 = encodeBase64 }
+package.loaded["libs/libkoreader-lfs"] = {
+    attributes = function(path)
+        local file = io.open(path, "rb")
+        if not file then
+            return nil
+        end
+        file:close()
+        return "file"
+    end,
+    dir = function(folder) return io.popen('ls "' .. folder .. '"'):lines() end,
+}
 
 local OrnamentCatalog = dofile("fleuron/ornament_catalog.lua")
 
 local KNOWN_ORNAMENT_ID = "vd_36"
 local NOT_YET_READ_ORNAMENT_ID = "vo_01"
+local ORNAMENT_FILE_COUNT = 169
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -67,6 +79,20 @@ runTest("an ornament file is read and encoded only once", function()
     local second_png_base64 = OrnamentCatalog.findPngBase64(NOT_YET_READ_ORNAMENT_ID)
     assertEqual(first_png_base64, second_png_base64)
     assertEqual(encoded_file_count, 1)
+end)
+
+runTest("every ornament file is listed once, sorted", function()
+    local ornament_ids = OrnamentCatalog.listOrnamentIds()
+    assertEqual(#ornament_ids, ORNAMENT_FILE_COUNT)
+    for index = 2, #ornament_ids do
+        assertEqual(ornament_ids[index - 1] < ornament_ids[index], true, ornament_ids[index])
+    end
+end)
+
+runTest("known ornament has a png path, unknown or unsafe ids have none", function()
+    assertEqual(OrnamentCatalog.findPngPath(KNOWN_ORNAMENT_ID):match("[^/]+$"), KNOWN_ORNAMENT_ID .. ".png")
+    assertEqual(OrnamentCatalog.findPngPath("missing_ornament"), nil)
+    assertEqual(OrnamentCatalog.findPngPath("../main"), nil)
 end)
 
 runTest("unknown or unsafe ids give nil", function()

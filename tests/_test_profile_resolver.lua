@@ -73,5 +73,12 @@ runTest("all-books choice is off when never made or set to off", function()
     assertEqual(ProfileResolver.isAllBooksChoiceOff(CLASSIC_ID), false)
 end)
 
+runTest("book follows all books without its own choice or with a deleted profile", function()
+    assertEqual(ProfileResolver.isBookFollowingAllBooks(nil, PROFILES_BY_ID), true)
+    assertEqual(ProfileResolver.isBookFollowingAllBooks(DELETED_PROFILE_ID, PROFILES_BY_ID), true)
+    assertEqual(ProfileResolver.isBookFollowingAllBooks(OFF_PROFILE_ID, PROFILES_BY_ID), false)
+    assertEqual(ProfileResolver.isBookFollowingAllBooks(MODERN_ID, PROFILES_BY_ID), false)
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

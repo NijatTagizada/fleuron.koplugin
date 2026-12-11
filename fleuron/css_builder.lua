@@ -18,10 +18,6 @@ local NO_BREAK_SPACE = "\194\160"
 local KEEP_WITH_NEXT = "page-break-after: avoid;"
 local KEEP_WITH_PREVIOUS = "page-break-before: avoid;"
 
-local function formatSpaceInEm(space_in_em)
-    return tostring(tonumber(space_in_em) or 0)
-end
-
 local function buildOrnamentDeclarations(ornament_style, keep_with_declaration)
     return string.format(
         'content: "%s"; display: block; line-height: %sem; page-break-inside: avoid; %s '
@@ -29,14 +25,16 @@ local function buildOrnamentDeclarations(ornament_style, keep_with_declaration)
         .. 'background-image: url("data:image/png;base64,%s"); background-repeat: no-repeat; '
         .. "background-position: center center; background-size: contain;",
         NO_BREAK_SPACE, tostring(ornament_style.height_in_em), keep_with_declaration,
-        formatSpaceInEm(ornament_style.space_above_in_em), formatSpaceInEm(ornament_style.space_below_in_em),
+        tostring(ornament_style.space_above_in_em), tostring(ornament_style.space_below_in_em),
         ornament_style.png_base64)
 end
 
--- Missing image or height would break the reader's style code, so such an ornament is skipped.
+-- A missing image or size would break the reader's style code, so such an ornament is skipped.
 local function isUsableOrnament(ornament_style)
     return ValueTypes.isTable(ornament_style) and ValueTypes.isString(ornament_style.png_base64)
         and ValueTypes.isNumber(ornament_style.height_in_em)
+        and ValueTypes.isNumber(ornament_style.space_above_in_em)
+        and ValueTypes.isNumber(ornament_style.space_below_in_em)
 end
 
 local function buildRule(target_selectors, declarations)
@@ -82,7 +80,8 @@ function CssBuilder.buildCss(options)
     local css_rules = {}
     local headpiece = options.headpiece
     if isUsableOrnament(headpiece) then
-        local before_targets, after_targets = collectHeadpieceTargets(chapters, headpiece.position or HeadpiecePosition.ABOVE)
+        local before_targets, after_targets = collectHeadpieceTargets(chapters,
+            headpiece.position or HeadpiecePosition.ABOVE)
         if #before_targets > 0 then
             table.insert(css_rules, buildRule(before_targets,
                 buildOrnamentDeclarations(headpiece, KEEP_WITH_NEXT)))

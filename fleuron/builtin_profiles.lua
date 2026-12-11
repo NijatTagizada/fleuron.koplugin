@@ -12,24 +12,29 @@ BuiltinProfiles.DEFAULT_PROFILE_ID = CLASSIC_PROFILE_ID
 
 local function buildHeadpiece(ornament_id)
     return {
-        ornament_id = ornament_id, height_in_em = 3,
-        space_above_in_em = 0, space_below_in_em = 0.75, position = HeadpiecePosition.ABOVE,
+        ornament_id = ornament_id,
+        height_in_em = 3,
+        space_above_in_em = 0,
+        space_below_in_em = 0.75,
+        position = HeadpiecePosition.ABOVE,
     }
 end
 
 local function buildTailpiece(ornament_id)
     return {
-        ornament_id = ornament_id, height_in_em = 2.25,
-        space_above_in_em = 1, space_below_in_em = 0,
+        ornament_id = ornament_id,
+        height_in_em = 2.25,
+        space_above_in_em = 1,
+        space_below_in_em = 0,
     }
 end
 
 BuiltinProfiles.PROFILES = {
     { id = CLASSIC_PROFILE_ID, name = _("Classic"), headpiece = buildHeadpiece("vd_36"), tailpiece = buildTailpiece("vd_47") },
-    { id = "antique", name = _("Antique"), headpiece = buildHeadpiece("vv_23"), tailpiece = buildTailpiece("vo_43") },
-    { id = "modern", name = _("Modern"), headpiece = buildHeadpiece("vo_06"), tailpiece = buildTailpiece("vo_58") },
-    { id = "poetry", name = _("Poetry"), headpiece = buildHeadpiece("vd_47"), tailpiece = buildTailpiece("vo_51") },
-    { id = "fantasy", name = _("Fantasy"), headpiece = buildHeadpiece("vo_37"), tailpiece = buildTailpiece("vo_38") },
+    { id = "antique",          name = _("Antique"), headpiece = buildHeadpiece("vv_23"), tailpiece = buildTailpiece("vo_43") },
+    { id = "modern",           name = _("Modern"),  headpiece = buildHeadpiece("vo_06"), tailpiece = buildTailpiece("vo_58") },
+    { id = "poetry",           name = _("Poetry"),  headpiece = buildHeadpiece("vd_47"), tailpiece = buildTailpiece("vo_51") },
+    { id = "fantasy",          name = _("Fantasy"), headpiece = buildHeadpiece("vo_37"), tailpiece = buildTailpiece("vo_38") },
 }
 
 return BuiltinProfiles

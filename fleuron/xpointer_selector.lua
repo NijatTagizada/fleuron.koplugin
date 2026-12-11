@@ -19,9 +19,26 @@ local WHOLE_FRAGMENT_SUFFIX = " > body"
 local FRAGMENT_STEP_INDEX = 2
 
 local BLOCK_ELEMENT_NAMES = {
-    article = true, aside = true, blockquote = true, body = true, center = true, div = true, figure = true,
-    h1 = true, h2 = true, h3 = true, h4 = true, h5 = true, h6 = true, header = true, li = true, p = true,
-    pre = true, section = true, td = true, th = true,
+    article = true,
+    aside = true,
+    blockquote = true,
+    body = true,
+    center = true,
+    div = true,
+    figure = true,
+    h1 = true,
+    h2 = true,
+    h3 = true,
+    h4 = true,
+    h5 = true,
+    h6 = true,
+    header = true,
+    li = true,
+    p = true,
+    pre = true,
+    section = true,
+    td = true,
+    th = true,
 }
 
 local function buildNthOfTypeSelector(element_name, sibling_index)
@@ -91,7 +108,7 @@ end
 
 -- True when the selector points at a whole book file rather than an element inside it.
 function XPointerSelector.isWholeFragmentSelector(selector)
-    return selector:sub(-#WHOLE_FRAGMENT_SUFFIX) == WHOLE_FRAGMENT_SUFFIX
+    return selector:sub(- #WHOLE_FRAGMENT_SUFFIX) == WHOLE_FRAGMENT_SUFFIX
 end
 
 -- Number of the book file (DocFragment) the xpointer is in, or nil.

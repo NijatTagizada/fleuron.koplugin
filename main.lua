@@ -5,7 +5,7 @@
 --   profile, and hook it into the reader's styles, so the ornaments are part of the very first rendering.
 -- - ReaderReady (book rendered, TOC readable): if a profile is active and the book has not been scanned,
 --   find its chapters once, save them in the book's settings and re-render with the ornaments.
--- - Menu choice: save it and re-render when the CSS changes.
+-- - Menu row: opens the settings window; a choice made there is saved and re-renders when the CSS changes.
 -- Only reflowable books (EPUB, FB2, ...) are handled; the plugin stays silent for PDFs and other page-based files.
 local UIManager = require("ui/uimanager")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
@@ -16,6 +16,7 @@ local ProfileCatalog = require("fleuron/profile_catalog")
 local ProfileCss = require("fleuron/profile_css")
 local ProfileResolver = require("fleuron/profile_resolver")
 local SettingsStore = require("fleuron/settings_store")
+local SettingsWindow = require("fleuron/settings_window")
 local StyleInjector = require("fleuron/style_injector")
 local ValueTypes = require("fleuron/value_types")
 
@@ -84,19 +85,23 @@ function Fleuron:refreshOrnaments()
     end
 end
 
+function Fleuron:chooseAllBooksProfile(profile_id)
+    self.settings_store:saveAllBooksProfileId(profile_id)
+    self:refreshOrnaments()
+end
+
+-- nil makes the book follow the all-books choice again.
+function Fleuron:chooseBookProfile(profile_id)
+    self.settings_store:saveBookProfileId(profile_id)
+    self:refreshOrnaments()
+end
+
 function Fleuron:addToMainMenu(menu_items)
     menu_items[self.name] = MainMenu.buildMenuItem(self.fullname, {
         collectProfiles = function() return self:collectProfiles() end,
         readAllBooksProfileId = function() return self.settings_store:readAllBooksProfileId() end,
         readBookProfileId = function() return self.settings_store:readBookProfileId() end,
-        chooseAllBooksProfile = function(profile_id)
-            self.settings_store:saveAllBooksProfileId(profile_id)
-            self:refreshOrnaments()
-        end,
-        chooseBookProfile = function(profile_id)
-            self.settings_store:saveBookProfileId(profile_id)
-            self:refreshOrnaments()
-        end,
+        openSettingsWindow = function() UIManager:show(SettingsWindow:new{ title = self.fullname }) end,
     })
 end
 
