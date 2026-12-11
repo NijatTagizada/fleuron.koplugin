@@ -2,6 +2,7 @@
 -- available as the last fallback when a chosen profile has been deleted.
 -- Custom profiles have the same fields. Either ornament may be missing.
 local HeadpiecePosition = require("fleuron/headpiece_position")
+local OrnamentRole = require("fleuron/ornament_role")
 local _ = require("fleuron_i18n").gettext
 
 local BuiltinProfiles = {}
@@ -27,6 +28,20 @@ local function buildTailpiece(ornament_id)
         space_above_in_em = 1,
         space_below_in_em = 0,
     }
+end
+
+local ORNAMENT_BUILDERS_BY_ROLE = {
+    [OrnamentRole.HEADPIECE] = buildHeadpiece,
+    [OrnamentRole.TAILPIECE] = buildTailpiece,
+}
+
+-- The preset size and place for an ornament put into an empty role, or nil for an unknown role.
+function BuiltinProfiles.buildDefaultOrnament(role, ornament_id)
+    local buildOrnament = ORNAMENT_BUILDERS_BY_ROLE[role]
+    if not buildOrnament then
+        return nil
+    end
+    return buildOrnament(ornament_id)
 end
 
 BuiltinProfiles.PROFILES = {

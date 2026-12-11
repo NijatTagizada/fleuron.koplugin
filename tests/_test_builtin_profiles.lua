@@ -96,5 +96,16 @@ runTest("every size and space stays inside the allowed limits on whole steps", f
     end
 end)
 
+runTest("default ornament for a role has the preset sizes; unknown role gives nil", function()
+    local headpiece = BuiltinProfiles.buildDefaultOrnament(OrnamentRole.HEADPIECE, "new_id")
+    local classic_headpiece = BuiltinProfiles.PROFILES[1][OrnamentRole.HEADPIECE]
+    assertEqual(headpiece.ornament_id, "new_id")
+    assertEqual(headpiece.height_in_em, classic_headpiece.height_in_em)
+    assertEqual(headpiece.position, classic_headpiece.position)
+    assertEqual(BuiltinProfiles.buildDefaultOrnament(OrnamentRole.TAILPIECE, "new_id").height_in_em,
+        BuiltinProfiles.PROFILES[1][OrnamentRole.TAILPIECE].height_in_em)
+    assertEqual(BuiltinProfiles.buildDefaultOrnament("divider", "new_id"), nil)
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

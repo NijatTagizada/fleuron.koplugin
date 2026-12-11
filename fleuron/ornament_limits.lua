@@ -31,4 +31,22 @@ function OrnamentLimits.clampSpace(space_in_em)
     return clampToStep(space_in_em, OrnamentLimits.SPACE_MINIMUM_IN_EM, OrnamentLimits.SPACE_MAXIMUM_IN_EM)
 end
 
+-- A copy of the ornament settings with the sizes inside the limits, or nil when they are broken or have no height.
+function OrnamentLimits.clampOrnament(ornament_settings)
+    if not ValueTypes.isTable(ornament_settings) then
+        return nil
+    end
+    local height_in_em = OrnamentLimits.clampHeight(ornament_settings.height_in_em)
+    if not height_in_em then
+        return nil
+    end
+    return {
+        ornament_id = ornament_settings.ornament_id,
+        height_in_em = height_in_em,
+        space_above_in_em = OrnamentLimits.clampSpace(ornament_settings.space_above_in_em),
+        space_below_in_em = OrnamentLimits.clampSpace(ornament_settings.space_below_in_em),
+        position = ornament_settings.position,
+    }
+end
+
 return OrnamentLimits

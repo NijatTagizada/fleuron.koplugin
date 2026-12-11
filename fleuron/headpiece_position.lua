@@ -6,7 +6,7 @@ local HeadpiecePosition = {
     BOTH = "both",
 }
 
-local function resolvePosition(position)
+function HeadpiecePosition.resolve(position)
     if position == HeadpiecePosition.BELOW or position == HeadpiecePosition.BOTH then
         return position
     end
@@ -14,12 +14,12 @@ local function resolvePosition(position)
 end
 
 function HeadpiecePosition.isAbove(position)
-    local resolved_position = resolvePosition(position)
+    local resolved_position = HeadpiecePosition.resolve(position)
     return resolved_position == HeadpiecePosition.ABOVE or resolved_position == HeadpiecePosition.BOTH
 end
 
 function HeadpiecePosition.isBelow(position)
-    local resolved_position = resolvePosition(position)
+    local resolved_position = HeadpiecePosition.resolve(position)
     return resolved_position == HeadpiecePosition.BELOW or resolved_position == HeadpiecePosition.BOTH
 end
 

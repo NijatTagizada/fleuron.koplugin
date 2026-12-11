@@ -35,5 +35,12 @@ runTest("a missing or unknown position means above", function()
     assertEqual(HeadpiecePosition.isBelow("middle"), false)
 end)
 
+runTest("resolve keeps known positions and turns anything else into above", function()
+    assertEqual(HeadpiecePosition.resolve(HeadpiecePosition.BELOW), HeadpiecePosition.BELOW)
+    assertEqual(HeadpiecePosition.resolve(HeadpiecePosition.BOTH), HeadpiecePosition.BOTH)
+    assertEqual(HeadpiecePosition.resolve(nil), HeadpiecePosition.ABOVE)
+    assertEqual(HeadpiecePosition.resolve(3), HeadpiecePosition.ABOVE)
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

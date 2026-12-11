@@ -38,5 +38,18 @@ runTest("space is rounded to the step and kept inside the limits; missing space 
     assertEqual(OrnamentLimits.clampSpace(nil), OrnamentLimits.SPACE_MINIMUM_IN_EM)
 end)
 
+runTest("ornament copy has clamped sizes; broken or heightless settings give nil", function()
+    local ornament_settings = { ornament_id = "head", height_in_em = 9, space_below_in_em = 0.8, position = "below" }
+    local ornament = OrnamentLimits.clampOrnament(ornament_settings)
+    assertEqual(ornament.ornament_id, "head")
+    assertEqual(ornament.height_in_em, OrnamentLimits.HEIGHT_MAXIMUM_IN_EM)
+    assertEqual(ornament.space_above_in_em, OrnamentLimits.SPACE_MINIMUM_IN_EM)
+    assertEqual(ornament.space_below_in_em, 0.75)
+    assertEqual(ornament.position, "below")
+    assertEqual(ornament_settings.height_in_em, 9, "settings untouched")
+    assertEqual(OrnamentLimits.clampOrnament({ ornament_id = "head" }), nil)
+    assertEqual(OrnamentLimits.clampOrnament("broken"), nil)
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)
