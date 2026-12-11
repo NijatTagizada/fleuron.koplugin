@@ -45,8 +45,8 @@ end
 local function collectHeadpieceTargets(chapters, position)
     local before_targets = {}
     local after_targets = {}
-    local is_above = position == HeadpiecePosition.ABOVE or position == HeadpiecePosition.BOTH
-    local is_below = position == HeadpiecePosition.BELOW or position == HeadpiecePosition.BOTH
+    local is_above = HeadpiecePosition.isAbove(position)
+    local is_below = HeadpiecePosition.isBelow(position)
     for _index, chapter in ipairs(chapters) do
         local selector = chapter.start_selector
         local is_whole_fragment = XPointerSelector.isWholeFragmentSelector(selector)
@@ -80,8 +80,7 @@ function CssBuilder.buildCss(options)
     local css_rules = {}
     local headpiece = options.headpiece
     if isUsableOrnament(headpiece) then
-        local before_targets, after_targets = collectHeadpieceTargets(chapters,
-            headpiece.position or HeadpiecePosition.ABOVE)
+        local before_targets, after_targets = collectHeadpieceTargets(chapters, headpiece.position)
         if #before_targets > 0 then
             table.insert(css_rules, buildRule(before_targets,
                 buildOrnamentDeclarations(headpiece, KEEP_WITH_NEXT)))

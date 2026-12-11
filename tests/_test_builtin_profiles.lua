@@ -1,5 +1,6 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_builtin_profiles.lua`.
 local OrnamentLimits = require("fleuron/ornament_limits")
+local OrnamentRole = require("fleuron/ornament_role")
 local ValueTypes = require("fleuron/value_types")
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 package.loaded["libs/libkoreader-lfs"] = {
@@ -17,8 +18,6 @@ package.loaded["ffi/sha2"] = { bin_to_base64 = function(binary_string) return "P
 local OrnamentCatalog = dofile("fleuron/ornament_catalog.lua")
 local BuiltinProfiles = dofile("fleuron/builtin_profiles.lua")
 
-
-local ORNAMENT_ROLES = { "headpiece", "tailpiece" }
 
 local function describeOrnament(profile, role)
     return profile.id .. " " .. role
@@ -59,7 +58,7 @@ runTest("every built-in profile has an id, a name and known ornaments", function
         assertEqual(seen_ids[profile.id], nil, "duplicate id " .. profile.id)
         seen_ids[profile.id] = true
         assertEqual(ValueTypes.isString(profile.name), true)
-        for _role_index, role in ipairs(ORNAMENT_ROLES) do
+        for _role_index, role in ipairs(OrnamentRole.ALL) do
             local ornament_settings = profile[role]
             local context = describeOrnament(profile, role)
             if ornament_settings then
@@ -84,7 +83,7 @@ runTest("every size and space stays inside the allowed limits on whole steps", f
         assertEqual((value / OrnamentLimits.STEP_IN_EM) % 1, 0, context .. " not on a whole step")
     end
     for _index, profile in ipairs(BuiltinProfiles.PROFILES) do
-        for _role_index, role in ipairs(ORNAMENT_ROLES) do
+        for _role_index, role in ipairs(OrnamentRole.ALL) do
             local ornament_settings = profile[role]
             local context = describeOrnament(profile, role)
             assertAllowed(ornament_settings.height_in_em,

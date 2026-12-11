@@ -1,5 +1,5 @@
 -- Fleuron's settings window: full screen, a title bar with a close button and the Presets · Gallery · Layout tabs.
--- Switching tabs redraws only this window ("ui" refresh); the book is not touched until a choice is applied.
+-- Switching tabs redraws only this window; the book is not touched until a choice is applied.
 local Blitbuffer = require("ffi/blitbuffer")
 local Device = require("device")
 local FrameContainer = require("ui/widget/container/framecontainer")
@@ -8,7 +8,8 @@ local InputContainer = require("ui/widget/container/inputcontainer")
 local TitleBar = require("ui/widget/titlebar")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
-local TabBar = require("fleuron/widgets/tab_bar")
+local UiMetrics = require("fleuron/ui_metrics")
+local ChoiceRow = require("fleuron/widgets/choice_row")
 local _ = require("fleuron_i18n").gettext
 
 local SettingsWindow = InputContainer:extend{
@@ -31,10 +32,11 @@ function SettingsWindow:init()
         close_callback = function() self:onClose() end,
         show_parent = self,
     }
-    self.tab_bar = TabBar:new{
+    self.tab_row = ChoiceRow:new{
         width = screen_size.w,
-        tab_titles = TAB_TITLES,
-        on_select_tab = function() self:redraw() end,
+        choice_texts = TAB_TITLES,
+        style = ChoiceRow.STYLE.TABS,
+        on_choose = function() self:redraw() end,
         show_parent = self,
     }
     self:buildFrame()
@@ -47,17 +49,17 @@ function SettingsWindow:buildFrame()
         background = Blitbuffer.COLOR_WHITE,
         bordersize = 0,
         padding = 0,
-        VerticalGroup:new{ self.title_bar, self.tab_bar },
+        VerticalGroup:new{ self.title_bar, self.tab_row },
     }
 end
 
 function SettingsWindow:redraw()
     self:buildFrame()
-    UIManager:setDirty(self, "ui")
+    UIManager:setDirty(self, UiMetrics.REFRESH_MODE)
 end
 
 function SettingsWindow:onClose()
-    UIManager:close(self, "ui")
+    UIManager:close(self, UiMetrics.REFRESH_MODE)
     return true
 end
 
