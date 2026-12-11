@@ -1,14 +1,12 @@
 -- A labelled number with − and + buttons. A press moves the value one step, kept valid by clampValue(value);
 -- a button whose step would not change the value is disabled. The stepper redraws itself, then on_change(value).
-local Button = require("ui/widget/button")
-local CenterContainer = require("ui/widget/container/centercontainer")
-local Geom = require("ui/geometry")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local InputContainer = require("ui/widget/container/inputcontainer")
-local TextWidget = require("ui/widget/textwidget")
 local UIManager = require("ui/uimanager")
 local LayoutMath = require("fleuron/layout_math")
 local UiMetrics = require("fleuron/ui_metrics")
+local ControlButton = require("fleuron/widgets/control_button")
+local ControlValue = require("fleuron/widgets/control_value")
 local LabeledRow = require("fleuron/widgets/labeled_row")
 
 local ValueStepper = InputContainer:extend{
@@ -35,11 +33,9 @@ function ValueStepper:findNextValue(direction)
 end
 
 function ValueStepper:buildStepButton(text, direction, button_width)
-    return Button:new{
+    return ControlButton:new{
         text = text,
         width = button_width,
-        height = UiMetrics.TOUCH_TARGET_HEIGHT,
-        text_font_size = UiMetrics.CONTROL_FONT_SIZE,
         enabled = self:findNextValue(direction) ~= self.value,
         show_parent = self.show_parent,
         callback = function() self:changeValue(direction) end,
@@ -50,15 +46,7 @@ function ValueStepper:buildControls(controls_width)
     local decrease_width, value_width, increase_width = unpack(LayoutMath.splitWidth(controls_width, 3, 0))
     return HorizontalGroup:new{
         self:buildStepButton(DECREASE_TEXT, DECREASE, decrease_width),
-        CenterContainer:new{
-            dimen = Geom:new{ w = value_width, h = UiMetrics.TOUCH_TARGET_HEIGHT },
-            TextWidget:new{
-                text = self.formatValue(self.value),
-                face = UiMetrics.getFace(UiMetrics.CONTROL_FONT_SIZE),
-                bold = true,
-                max_width = value_width,
-            },
-        },
+        ControlValue:new{ width = value_width, text = self.formatValue(self.value) },
         self:buildStepButton(INCREASE_TEXT, INCREASE, increase_width),
     }
 end

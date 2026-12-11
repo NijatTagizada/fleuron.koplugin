@@ -4,7 +4,6 @@
 -- A tap always redraws the row: KOReader's tap highlight clears the invert flag the chosen segment is drawn with.
 -- Only a changed choice calls on_choose(choice_index); the owner redraws the rest.
 local Blitbuffer = require("ffi/blitbuffer")
-local Button = require("ui/widget/button")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
@@ -14,6 +13,7 @@ local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local LayoutMath = require("fleuron/layout_math")
 local UiMetrics = require("fleuron/ui_metrics")
+local ControlButton = require("fleuron/widgets/control_button")
 
 local ChoiceRow = InputContainer:extend{
     width = nil,
@@ -47,13 +47,11 @@ function ChoiceRow:isSelected(choice_index)
 end
 
 function ChoiceRow:buildChoiceButton(choice_index, choice_width)
-    return Button:new{
+    return ControlButton:new{
         text = self.choice_texts[choice_index],
         width = choice_width,
-        height = UiMetrics.TOUCH_TARGET_HEIGHT,
         bordersize = 0,
         radius = 0,
-        text_font_size = UiMetrics.CONTROL_FONT_SIZE,
         text_font_bold = self:isSelected(choice_index),
         preselect = self:isSelected(choice_index) and not self:isTabStyle(),
         show_parent = self.show_parent,
