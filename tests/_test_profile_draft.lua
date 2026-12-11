@@ -91,7 +91,6 @@ runTest("ornament without height or image is left out", function()
     })
     assertEqual(draft:getOrnamentSettings()[HEADPIECE], nil)
     assertEqual(draft:getOrnamentSettings()[TAILPIECE], nil)
-    assertEqual(ProfileDraft.new("not a table"):getSourceProfileId(), OFF_PROFILE_ID)
 end)
 
 runTest("size changes stay inside the limits and mark the draft modified", function()

@@ -80,5 +80,10 @@ runTest("book follows all books without its own choice or with a deleted profile
     assertEqual(ProfileResolver.isBookFollowingAllBooks(MODERN_ID, PROFILES_BY_ID), false)
 end)
 
+runTest("profile id, or off for no profile", function()
+    assertEqual(ProfileResolver.findProfileId({ id = "classic" }), "classic")
+    assertEqual(ProfileResolver.findProfileId(nil), ProfileResolver.OFF_PROFILE_ID)
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

@@ -5,11 +5,11 @@ local CenterContainer = require("ui/widget/container/centercontainer")
 local Geom = require("ui/geometry")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local InputContainer = require("ui/widget/container/inputcontainer")
-local LeftContainer = require("ui/widget/container/leftcontainer")
 local TextWidget = require("ui/widget/textwidget")
 local UIManager = require("ui/uimanager")
 local LayoutMath = require("fleuron/layout_math")
 local UiMetrics = require("fleuron/ui_metrics")
+local LabeledRow = require("fleuron/widgets/labeled_row")
 
 local ValueStepper = InputContainer:extend{
     width = nil,
@@ -46,22 +46,28 @@ function ValueStepper:buildStepButton(text, direction, button_width)
     }
 end
 
-function ValueStepper:buildStepper()
-    local label_width, controls_width = unpack(LayoutMath.splitWidth(self.width, 2, UiMetrics.GAP))
+function ValueStepper:buildControls(controls_width)
     local decrease_width, value_width, increase_width = unpack(LayoutMath.splitWidth(controls_width, 3, 0))
-    local face = UiMetrics.getFace(UiMetrics.CONTROL_FONT_SIZE)
-    local row_height = UiMetrics.TOUCH_TARGET_HEIGHT
-    self[1] = HorizontalGroup:new{
-        LeftContainer:new{
-            dimen = Geom:new{ w = label_width + UiMetrics.GAP, h = row_height },
-            TextWidget:new{ text = self.label, face = face, max_width = label_width },
-        },
+    return HorizontalGroup:new{
         self:buildStepButton(DECREASE_TEXT, DECREASE, decrease_width),
         CenterContainer:new{
-            dimen = Geom:new{ w = value_width, h = row_height },
-            TextWidget:new{ text = self.formatValue(self.value), face = face, bold = true, max_width = value_width },
+            dimen = Geom:new{ w = value_width, h = UiMetrics.TOUCH_TARGET_HEIGHT },
+            TextWidget:new{
+                text = self.formatValue(self.value),
+                face = UiMetrics.getFace(UiMetrics.CONTROL_FONT_SIZE),
+                bold = true,
+                max_width = value_width,
+            },
         },
         self:buildStepButton(INCREASE_TEXT, INCREASE, increase_width),
+    }
+end
+
+function ValueStepper:buildStepper()
+    self[1] = LabeledRow:new{
+        width = self.width,
+        label = self.label,
+        buildControl = function(controls_width) return self:buildControls(controls_width) end,
     }
 end
 

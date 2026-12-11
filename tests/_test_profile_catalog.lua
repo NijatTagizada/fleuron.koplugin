@@ -4,6 +4,7 @@ package.loaded["fleuron/builtin_profiles"] = {
     DEFAULT_PROFILE_ID = CLASSIC_ID,
     PROFILES = { { id = CLASSIC_ID, name = "Classic" }, { id = "modern", name = "Modern" } },
 }
+package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 local ProfileCatalog = dofile("fleuron/profile_catalog.lua")
 
 
@@ -46,6 +47,11 @@ runTest("broken custom profiles are ignored", function()
     assertEqual(#ordered_profiles, 2)
     assertEqual(#ProfileCatalog.collectProfiles(nil), 2)
     assertEqual(#ProfileCatalog.collectProfiles("broken"), 2)
+end)
+
+runTest("display name is the profile's name, or Off for no profile", function()
+    assertEqual(ProfileCatalog.findDisplayName({ id = "modern", name = "Modern" }), "Modern")
+    assertEqual(ProfileCatalog.findDisplayName(nil), "Off")
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

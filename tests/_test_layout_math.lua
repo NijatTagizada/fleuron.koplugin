@@ -43,5 +43,32 @@ runTest("a single part takes the whole width", function()
     assertEqual(table.concat(LayoutMath.splitWidth(500, 1, 10), ","), "500")
 end)
 
+runTest("fitting rows count the gaps between rows only", function()
+    assertEqual(LayoutMath.countFittingRows(100, 100, 10), 1)
+    assertEqual(LayoutMath.countFittingRows(210, 100, 10), 2)
+    assertEqual(LayoutMath.countFittingRows(209, 100, 10), 1)
+    assertEqual(LayoutMath.countFittingRows(50, 100, 10), 0)
+    assertEqual(LayoutMath.countFittingRows(-30, 100, 10), 0)
+end)
+
+local function buildGrid(item_count, height)
+    return { item_count = item_count, column_count = 3, height = height, row_height = 100, gap = 10, navigator_height = 60 }
+end
+
+runTest("all items are shown when they fit", function()
+    assertEqual(LayoutMath.countItemsPerPage(buildGrid(6, 210)), 6)
+    assertEqual(LayoutMath.countItemsPerPage(buildGrid(5, 210)), 5)
+end)
+
+runTest("items that do not fit are paged in whole rows, leaving room for the navigator", function()
+    assertEqual(LayoutMath.countItemsPerPage(buildGrid(9, 300)), 6)
+    assertEqual(LayoutMath.countItemsPerPage(buildGrid(9, 250)), 3)
+end)
+
+runTest("a page shows at least one row even without room", function()
+    assertEqual(LayoutMath.countItemsPerPage(buildGrid(9, 0)), 3)
+    assertEqual(LayoutMath.countItemsPerPage(buildGrid(9, -100)), 3)
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

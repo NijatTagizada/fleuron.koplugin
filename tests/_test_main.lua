@@ -185,7 +185,7 @@ runTest("choosing a profile for all books scans the book and shows ornaments", f
     assertEqual(hasOrnaments(fake_ui), true)
 end)
 
-runTest("menu row opens the settings window titled with the plugin name", function()
+runTest("menu row opens the settings window titled with the plugin name, on the book's settings", function()
     resetGlobalSettings()
     local plugin = openBook(buildFakeSettings())
     plugin.fullname = PLUGIN_FULLNAME
@@ -194,6 +194,7 @@ runTest("menu row opens the settings window titled with the plugin name", functi
     menu_items[Fleuron.name].callback()
     assertEqual(#shown_widgets, 1)
     assertEqual(shown_widgets[1].title, PLUGIN_FULLNAME)
+    assertEqual(shown_widgets[1].settings_store, plugin.settings_store)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

@@ -3,6 +3,7 @@
 -- and a custom profile without a text id and name (a broken settings file) is ignored.
 local BuiltinProfiles = require("fleuron/builtin_profiles")
 local ValueTypes = require("fleuron/value_types")
+local _ = require("fleuron_i18n").gettext
 
 local ProfileCatalog = {}
 
@@ -24,6 +25,14 @@ function ProfileCatalog.collectProfiles(custom_profiles)
         addProfile(profile)
     end
     return ordered_profiles, profiles_by_id
+end
+
+-- The profile's name, or "Off" for no profile.
+function ProfileCatalog.findDisplayName(profile)
+    if profile then
+        return profile.name
+    end
+    return _("Off")
 end
 
 return ProfileCatalog

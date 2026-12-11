@@ -4,6 +4,7 @@ local CLASSIC = { id = "classic", name = "Classic" }
 local MODERN = { id = "modern", name = "Modern" }
 local MY_PROFILE = { id = "my_profile", name = "Mine" }
 local DELETED_PROFILE_ID = "deleted_profile"
+package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 package.loaded["fleuron/builtin_profiles"] = { DEFAULT_PROFILE_ID = CLASSIC.id, PROFILES = { CLASSIC, MODERN } }
 local ActiveChoice = dofile("fleuron/active_choice.lua")
 

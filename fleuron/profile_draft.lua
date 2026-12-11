@@ -7,7 +7,6 @@ local OrnamentCatalog = require("fleuron/ornament_catalog")
 local OrnamentLimits = require("fleuron/ornament_limits")
 local OrnamentRole = require("fleuron/ornament_role")
 local ProfileResolver = require("fleuron/profile_resolver")
-local ValueTypes = require("fleuron/value_types")
 
 local ProfileDraft = {}
 ProfileDraft.__index = ProfileDraft
@@ -34,7 +33,7 @@ end
 
 local function readOrnaments(profile)
     local ornaments = {}
-    local profile_settings = ValueTypes.readTable(profile) or {}
+    local profile_settings = profile or {}
     for _index, role in ipairs(OrnamentRole.ALL) do
         ornaments[role] = readOrnament(role, profile_settings[role])
     end
@@ -66,7 +65,7 @@ end
 
 -- Starts over from the profile (nil for off), dropping every change.
 function ProfileDraft:chooseProfile(profile)
-    self.source_profile_id = ValueTypes.isTable(profile) and profile.id or ProfileResolver.OFF_PROFILE_ID
+    self.source_profile_id = ProfileResolver.findProfileId(profile)
     self.source_ornaments = readOrnaments(profile)
     self.ornaments = readOrnaments(profile)
 end

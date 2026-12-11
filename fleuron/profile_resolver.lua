@@ -9,6 +9,14 @@ local ProfileResolver = {}
 
 ProfileResolver.OFF_PROFILE_ID = "off"
 
+-- The profile's id, or OFF_PROFILE_ID for no profile.
+function ProfileResolver.findProfileId(profile)
+    if profile then
+        return profile.id
+    end
+    return ProfileResolver.OFF_PROFILE_ID
+end
+
 -- An all-books choice that was never made counts as off.
 function ProfileResolver.isAllBooksChoiceOff(all_books_profile_id)
     return all_books_profile_id == nil or all_books_profile_id == ProfileResolver.OFF_PROFILE_ID

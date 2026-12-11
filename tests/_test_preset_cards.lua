@@ -1,0 +1,78 @@
+-- Usage: cd into the plugin dir, then `lua tests/_test_preset_cards.lua`.
+local OFF_PROFILE_ID = require("fleuron/profile_resolver").OFF_PROFILE_ID
+package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+package.loaded["fleuron/builtin_profiles"] = { DEFAULT_PROFILE_ID = "classic", PROFILES = {} }
+package.loaded["fleuron/ornament_catalog"] = {
+    findPngPath = function(ornament_id)
+        if ornament_id == "known" then
+            return "ornaments/known.png"
+        end
+        return nil
+    end,
+}
+local PresetCards = dofile("fleuron/preset_cards.lua")
+
+local passed_count, failed_count = 0, 0
+local function runTest(test_name, test_body)
+    local succeeded, error_message = pcall(test_body)
+    if succeeded then
+        passed_count = passed_count + 1
+    else
+        failed_count = failed_count + 1
+        io.stderr:write("FAIL  " .. test_name .. "\n  " .. tostring(error_message) .. "\n")
+    end
+end
+local function assertEqual(actual_value, expected_value, context)
+    if actual_value ~= expected_value then
+        error((context or "")
+            .. " expected=" .. string.format("%q", tostring(expected_value))
+            .. " got=" .. string.format("%q", tostring(actual_value)), 2)
+    end
+end
+
+local CLASSIC = { id = "classic", name = "Classic", headpiece = { ornament_id = "known" } }
+local MODERN = { id = "modern", name = "Modern", headpiece = { ornament_id = "missing" } }
+local BARE = { id = "bare", name = "Bare" }
+local PROFILES = { CLASSIC, MODERN, BARE }
+
+local function ignoreChoice() end
+
+runTest("Off comes first, then the profiles in order", function()
+    local cards = PresetCards.buildCards(PROFILES, CLASSIC.id, ignoreChoice)
+    assertEqual(#cards, 4)
+    assertEqual(cards[1].label, "Off")
+    assertEqual(cards[2].label, "Classic")
+    assertEqual(cards[4].label, "Bare")
+end)
+
+runTest("each card shows its headpiece; Off, a missing image or no headpiece shows none", function()
+    local cards = PresetCards.buildCards(PROFILES, CLASSIC.id, ignoreChoice)
+    assertEqual(cards[1].image_path, nil)
+    assertEqual(cards[2].image_path, "ornaments/known.png")
+    assertEqual(cards[3].image_path, nil)
+    assertEqual(cards[4].image_path, nil)
+end)
+
+runTest("only the selected profile's card is selected, also Off", function()
+    local cards = PresetCards.buildCards(PROFILES, MODERN.id, ignoreChoice)
+    assertEqual(cards[1].is_selected, false)
+    assertEqual(cards[3].is_selected, true)
+    assertEqual(cards[2].is_selected, false)
+    cards = PresetCards.buildCards(PROFILES, OFF_PROFILE_ID, ignoreChoice)
+    assertEqual(cards[1].is_selected, true)
+    assertEqual(cards[2].is_selected, false)
+end)
+
+runTest("a tap hands over the card's profile, nil for Off", function()
+    local chosen_profiles = {}
+    local cards = PresetCards.buildCards(PROFILES, CLASSIC.id, function(profile)
+        table.insert(chosen_profiles, profile or OFF_PROFILE_ID)
+    end)
+    cards[3].callback()
+    cards[1].callback()
+    assertEqual(chosen_profiles[1], MODERN)
+    assertEqual(chosen_profiles[2], OFF_PROFILE_ID)
+end)
+
+print(passed_count .. " passed, " .. failed_count .. " failed")
+os.exit(failed_count == 0 and 0 or 1)

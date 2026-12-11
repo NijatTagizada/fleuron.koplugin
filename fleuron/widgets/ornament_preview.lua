@@ -33,7 +33,9 @@ local TITLE_SIZE_IN_EM = 1.3
 local TEXT_LINE_THICKNESS_IN_EM = 0.4
 local TEXT_LINE_PITCH_IN_EM = 1.5
 
+-- The fixed dimen keeps the given size: FrameContainer reports only its content's height, not its own.
 function OrnamentPreview:init()
+    self.dimen = Geom:new{ w = self.width, h = self.height }
     self.font_size = self.focus_role and UiMetrics.FOCUSED_PREVIEW_FONT_SIZE or UiMetrics.PREVIEW_FONT_SIZE
     self.em = Screen:scaleBySize(self.font_size)
     local frame_inset = UiMetrics.BORDER + UiMetrics.CONTENT_PADDING

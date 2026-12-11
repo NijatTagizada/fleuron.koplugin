@@ -19,6 +19,8 @@ local UiMetrics = {
     BORDER = Size.border.button,
     SELECTED_LINE_THICKNESS = Screen:scaleBySize(3),
     CORNER_RADIUS = Size.radius.button,
+    TILE_HEIGHT = Screen:scaleBySize(100),
+    MINIMUM_PREVIEW_HEIGHT = Screen:scaleBySize(200),
     PREVIEW_FONT_SIZE = 9,
     FOCUSED_PREVIEW_FONT_SIZE = 16,
 }

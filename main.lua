@@ -87,7 +87,9 @@ end
 function Fleuron:addToMainMenu(menu_items)
     menu_items[self.name] = MainMenu.buildMenuItem(self.fullname, {
         resolveActiveChoice = function() return ActiveChoice.resolve(self.settings_store) end,
-        openSettingsWindow = function() UIManager:show(SettingsWindow:new{ title = self.fullname }) end,
+        openSettingsWindow = function()
+            UIManager:show(SettingsWindow:new{ title = self.fullname, settings_store = self.settings_store })
+        end,
     })
 end
 
