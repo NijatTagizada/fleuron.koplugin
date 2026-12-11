@@ -14,6 +14,7 @@ local VerticalGroup = require("ui/widget/verticalgroup")
 local LayoutMath = require("fleuron/layout_math")
 local UiMetrics = require("fleuron/ui_metrics")
 local ControlButton = require("fleuron/widgets/control_button")
+local SeparatorLine = require("fleuron/widgets/separator_line")
 
 local ChoiceRow = InputContainer:extend{
     width = nil,
@@ -71,7 +72,7 @@ function ChoiceRow:buildTabs()
     end
     return VerticalGroup:new{
         tab_group,
-        buildLine(self.width, UiMetrics.SEPARATOR_LINE_HEIGHT, Blitbuffer.COLOR_DARK_GRAY),
+        SeparatorLine:new{ width = self.width },
     }
 end
 

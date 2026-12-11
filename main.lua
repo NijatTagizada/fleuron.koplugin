@@ -5,7 +5,7 @@
 --   profile, and hook it into the reader's styles, so the ornaments are part of the very first rendering.
 -- - ReaderReady (book rendered, TOC readable): if a profile is active and the book has not been scanned,
 --   find its chapters once, save them in the book's settings and re-render with the ornaments.
--- - Menu row: opens the settings window; a choice made there is saved and re-renders when the CSS changes.
+-- - Menu row: opens the settings window; a choice applied there is saved and re-renders when the CSS changes.
 -- Only reflowable books (EPUB, FB2, ...) are handled; the plugin stays silent for PDFs and other page-based files.
 local UIManager = require("ui/uimanager")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
@@ -73,14 +73,9 @@ function Fleuron:refreshOrnaments()
     end
 end
 
-function Fleuron:chooseAllBooksProfile(profile_id)
-    self.settings_store:saveAllBooksProfileId(profile_id)
-    self:refreshOrnaments()
-end
-
--- nil makes the book follow the all-books choice again.
-function Fleuron:chooseBookProfile(profile_id)
-    self.settings_store:saveBookProfileId(profile_id)
+-- profile_id is a profile id or ProfileResolver.OFF_PROFILE_ID.
+function Fleuron:applyChoice(profile_id, is_for_all_books)
+    ActiveChoice.save(self.settings_store, profile_id, is_for_all_books)
     self:refreshOrnaments()
 end
 
@@ -88,7 +83,11 @@ function Fleuron:addToMainMenu(menu_items)
     menu_items[self.name] = MainMenu.buildMenuItem(self.fullname, {
         resolveActiveChoice = function() return ActiveChoice.resolve(self.settings_store) end,
         openSettingsWindow = function()
-            UIManager:show(SettingsWindow:new{ title = self.fullname, settings_store = self.settings_store })
+            UIManager:show(SettingsWindow:new{
+                title = self.fullname,
+                settings_store = self.settings_store,
+                on_apply = function(profile_id, is_for_all_books) self:applyChoice(profile_id, is_for_all_books) end,
+            })
         end,
     })
 end

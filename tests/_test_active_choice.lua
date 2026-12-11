@@ -62,5 +62,29 @@ runTest("nothing ever chosen shows no ornaments", function()
     assertEqual(is_following_all_books, true)
 end)
 
+-- A settings store that records what is saved.
+local function buildRecordingStore()
+    local saved_values = { book_profile_id = MODERN.id }
+    return {
+        saved_values = saved_values,
+        saveAllBooksProfileId = function(_store, profile_id) saved_values.all_books_profile_id = profile_id end,
+        saveBookProfileId = function(_store, profile_id) saved_values.book_profile_id = profile_id end,
+    }
+end
+
+runTest("a choice for all books is saved globally and the book follows it", function()
+    local settings_store = buildRecordingStore()
+    ActiveChoice.save(settings_store, CLASSIC.id, true)
+    assertEqual(settings_store.saved_values.all_books_profile_id, CLASSIC.id)
+    assertEqual(settings_store.saved_values.book_profile_id, nil)
+end)
+
+runTest("a choice for this book changes only the book", function()
+    local settings_store = buildRecordingStore()
+    ActiveChoice.save(settings_store, OFF_PROFILE_ID, false)
+    assertEqual(settings_store.saved_values.book_profile_id, OFF_PROFILE_ID)
+    assertEqual(settings_store.saved_values.all_books_profile_id, nil)
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

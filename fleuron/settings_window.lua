@@ -1,6 +1,7 @@
--- Fleuron's settings window: full screen, a title bar with a close button and the Presets · Gallery · Layout tabs.
--- All tabs work on one draft, made from the profile the book shows when the window opens; switching tabs redraws
--- only this window, and the book is not touched until a choice is applied.
+-- Fleuron's settings window: full screen, a title bar with a close button, the Presets · Gallery · Layout tabs and
+-- Cancel / Apply under every tab. All tabs work on one draft, made from the profile the book shows when the window
+-- opens; the book is not touched until Apply, which closes the window and calls
+-- on_apply(profile_id, is_for_all_books). Cancel and the close button drop the draft.
 -- Everything is sized from the current screen and rebuilt when it changes size (window resize, Android rotation).
 local Blitbuffer = require("ffi/blitbuffer")
 local Device = require("device")
@@ -10,22 +11,29 @@ local InputContainer = require("ui/widget/container/inputcontainer")
 local TitleBar = require("ui/widget/titlebar")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
+local HorizontalGroup = require("ui/widget/horizontalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
 local ActiveChoice = require("fleuron/active_choice")
+local GalleryTab = require("fleuron/gallery_tab")
+local LayoutMath = require("fleuron/layout_math")
+local OrnamentRole = require("fleuron/ornament_role")
 local PresetsTab = require("fleuron/presets_tab")
 local ProfileCatalog = require("fleuron/profile_catalog")
 local ProfileDraft = require("fleuron/profile_draft")
 local UiMetrics = require("fleuron/ui_metrics")
 local ChoiceRow = require("fleuron/widgets/choice_row")
+local ControlButton = require("fleuron/widgets/control_button")
+local SeparatorLine = require("fleuron/widgets/separator_line")
 local _ = require("fleuron_i18n").gettext
 
 local SettingsWindow = InputContainer:extend{
     title = nil,
     settings_store = nil,
+    on_apply = nil,
     covers_fullscreen = true,
 }
 
-local PRESETS_TAB_INDEX = 1
+local PRESETS_TAB_INDEX, GALLERY_TAB_INDEX = 1, 2
 local TAB_TITLES = { _("Presets"), _("Gallery"), _("Layout") }
 
 function SettingsWindow:init()
@@ -37,6 +45,7 @@ function SettingsWindow:init()
     self.is_for_all_books = is_following_all_books
     self.ordered_profiles = ProfileCatalog.collectProfiles(self.settings_store:readCustomProfiles())
     self.selected_tab_index = PRESETS_TAB_INDEX
+    self.selected_role = OrnamentRole.HEADPIECE
     self:buildLayout()
 end
 
@@ -61,24 +70,61 @@ function SettingsWindow:buildLayout()
         end,
         show_parent = self,
     }
+    self.action_bar = self:buildActionBar()
     self.tab_height = screen_size.h - self.title_bar:getSize().h - self.tab_row:getSize().h
+        - self.action_bar:getSize().h
     self:buildFrame()
+end
+
+function SettingsWindow:buildActionBar()
+    local cancel_width, apply_width = unpack(LayoutMath.splitWidth(self.dimen.w, 2, 0))
+    return VerticalGroup:new{
+        SeparatorLine:new{ width = self.dimen.w },
+        HorizontalGroup:new{
+            ControlButton:new{
+                text = _("Cancel"),
+                width = cancel_width,
+                bordersize = 0,
+                show_parent = self,
+                callback = function() self:onClose() end,
+            },
+            ControlButton:new{
+                text = _("Apply"),
+                width = apply_width,
+                bordersize = 0,
+                preselect = true,
+                show_parent = self,
+                callback = function() self:applyDraft() end,
+            },
+        },
+    }
+end
+
+-- Options every tab takes, plus the tab's own.
+function SettingsWindow:buildTabOptions(tab_options)
+    tab_options.width = self.dimen.w
+    tab_options.height = self.tab_height
+    tab_options.draft = self.draft
+    tab_options.show_parent = self
+    return tab_options
 end
 
 -- The chosen tab's content; tabs that are not built yet stay empty.
 function SettingsWindow:buildTabContent()
-    if self.selected_tab_index ~= PRESETS_TAB_INDEX then
-        return VerticalSpan:new{ width = 0 }
+    if self.selected_tab_index == PRESETS_TAB_INDEX then
+        return PresetsTab:new(self:buildTabOptions{
+            ordered_profiles = self.ordered_profiles,
+            is_for_all_books = self.is_for_all_books,
+            on_scope_change = function(is_for_all_books) self.is_for_all_books = is_for_all_books end,
+        })
     end
-    return PresetsTab:new{
-        width = self.dimen.w,
-        height = self.tab_height,
-        draft = self.draft,
-        ordered_profiles = self.ordered_profiles,
-        is_for_all_books = self.is_for_all_books,
-        on_scope_change = function(is_for_all_books) self.is_for_all_books = is_for_all_books end,
-        show_parent = self,
-    }
+    if self.selected_tab_index == GALLERY_TAB_INDEX then
+        return GalleryTab:new(self:buildTabOptions{
+            focus_role = self.selected_role,
+            on_role_change = function(role) self.selected_role = role end,
+        })
+    end
+    return VerticalSpan:new{ width = self.tab_height }
 end
 
 function SettingsWindow:buildFrame()
@@ -88,7 +134,7 @@ function SettingsWindow:buildFrame()
         background = Blitbuffer.COLOR_WHITE,
         bordersize = 0,
         padding = 0,
-        VerticalGroup:new{ self.title_bar, self.tab_row, self:buildTabContent() },
+        VerticalGroup:new{ self.title_bar, self.tab_row, self:buildTabContent(), self.action_bar },
     }
 end
 
@@ -102,6 +148,12 @@ function SettingsWindow:onScreenResize()
     self:buildLayout()
     UIManager:setDirty(self, UiMetrics.REFRESH_MODE)
     return false
+end
+
+-- Closes first: applying may re-render the book.
+function SettingsWindow:applyDraft()
+    self:onClose()
+    self.on_apply(self.draft:getSourceProfileId(), self.is_for_all_books)
 end
 
 function SettingsWindow:onClose()
