@@ -172,8 +172,7 @@ function SettingsWindow:applyDraft()
         self:applyProfile(profile_id)
     elseif not self.draft:hasOrnament() then
         UIManager:show(InfoMessage:new{ text = _("Select at least one ornament.") })
-    elseif CustomProfiles.isCustomProfileId(self.settings_store, profile_id) then
-        CustomProfiles.saveOrnaments(self.settings_store, profile_id, self.draft:copyOrnaments())
+    elseif CustomProfiles.saveOrnaments(self.settings_store, profile_id, self.draft:copyOrnaments()) then
         self:applyProfile(profile_id)
     else
         ProfileNameDialog.show(function(name)

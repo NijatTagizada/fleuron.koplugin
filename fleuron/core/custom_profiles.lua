@@ -1,4 +1,6 @@
 -- Saves the user's custom profiles: a new profile under a free id, or new ornaments for an existing one.
+-- A new id comes from the current time, so a deleted profile's id is not given again and a book that still
+-- remembers it falls back as for any deleted profile.
 -- Built-in presets are never changed. Broken entries in the saved list are kept as they are.
 local OrnamentRole = require("fleuron/core/ornament_role")
 local ProfileCatalog = require("fleuron/core/profile_catalog")
@@ -27,15 +29,11 @@ end
 
 local function findFreeProfileId(custom_profiles)
     local _ordered_profiles, profiles_by_id = ProfileCatalog.collectProfiles(custom_profiles)
-    local profile_number = 1
+    local profile_number = os.time()
     while profiles_by_id[CUSTOM_PROFILE_ID_PREFIX .. profile_number] do
         profile_number = profile_number + 1
     end
     return CUSTOM_PROFILE_ID_PREFIX .. profile_number
-end
-
-function CustomProfiles.isCustomProfileId(settings_store, profile_id)
-    return findCustomProfile(settings_store:readCustomProfiles(), profile_id) ~= nil
 end
 
 -- ornaments: { headpiece = ..., tailpiece = ... }, either may be nil. Returns the new profile's id.
@@ -49,15 +47,16 @@ function CustomProfiles.saveNewProfile(settings_store, name, ornaments)
     return profile_id
 end
 
--- An id that is not a custom profile is ignored.
+-- Returns true when saved; an id that is not a custom profile is ignored.
 function CustomProfiles.saveOrnaments(settings_store, profile_id, ornaments)
     local custom_profiles = settings_store:readCustomProfiles()
     local custom_profile = findCustomProfile(custom_profiles, profile_id)
     if not custom_profile then
-        return
+        return false
     end
     setOrnaments(custom_profile, ornaments)
     settings_store:saveCustomProfiles(custom_profiles)
+    return true
 end
 
 return CustomProfiles

@@ -4,6 +4,8 @@ local CLASSIC = { id = "classic", name = "Classic" }
 local HEADPIECE = { ornament_id = "head", height_in_em = 3 }
 local TAILPIECE = { ornament_id = "tail", height_in_em = 2 }
 local OTHER_HEADPIECE = { ornament_id = "other", height_in_em = 4 }
+local NOW = 1000
+os.time = function() return NOW end
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 package.loaded["fleuron/core/builtin_profiles"] = { DEFAULT_PROFILE_ID = CLASSIC.id, PROFILES = { CLASSIC } }
 local CustomProfiles = dofile("fleuron/core/custom_profiles.lua")
@@ -37,23 +39,11 @@ local function buildSettingsStore(custom_profiles)
     return settings_store
 end
 
-runTest("only a valid custom profile counts as custom", function()
-    local settings_store = buildSettingsStore({
-        { id = "custom_1", name = "Mine" },
-        { id = "broken" },
-        { id = CLASSIC.id, name = "Fake classic" },
-    })
-    assertEqual(CustomProfiles.isCustomProfileId(settings_store, "custom_1"), true)
-    assertEqual(CustomProfiles.isCustomProfileId(settings_store, "broken"), false)
-    assertEqual(CustomProfiles.isCustomProfileId(settings_store, CLASSIC.id), false)
-    assertEqual(CustomProfiles.isCustomProfileId(settings_store, OFF_PROFILE_ID), false)
-end)
-
 runTest("new profile is added with its name and ornaments", function()
     local settings_store = buildSettingsStore({})
     local profile_id = CustomProfiles.saveNewProfile(settings_store, "Mine", { headpiece = HEADPIECE })
     local saved_profile = settings_store.custom_profiles[1]
-    assertEqual(profile_id, "custom_1")
+    assertEqual(profile_id, "custom_1000")
     assertEqual(saved_profile.id, profile_id)
     assertEqual(saved_profile.name, "Mine")
     assertEqual(saved_profile.headpiece, HEADPIECE)
@@ -61,19 +51,21 @@ runTest("new profile is added with its name and ornaments", function()
     assertEqual(settings_store.save_count, 1)
 end)
 
-runTest("new profile takes the first free id and keeps broken entries", function()
-    local broken_entry = { id = "custom_2" }
-    local settings_store = buildSettingsStore({ { id = "custom_1", name = "First" }, broken_entry })
+runTest("new profile takes the next free id after the current time and keeps broken entries", function()
+    local broken_entry = { id = "custom_1001" }
+    local settings_store = buildSettingsStore({ { id = "custom_1000", name = "First" }, broken_entry })
     local profile_id = CustomProfiles.saveNewProfile(settings_store, "Second", {})
-    assertEqual(profile_id, "custom_2")
+    assertEqual(profile_id, "custom_1001")
     assertEqual(#settings_store.custom_profiles, 3)
     assertEqual(settings_store.custom_profiles[2], broken_entry)
 end)
 
 runTest("ornaments of a custom profile are replaced", function()
     local settings_store = buildSettingsStore({ { id = "custom_1", name = "Mine", headpiece = HEADPIECE } })
-    CustomProfiles.saveOrnaments(settings_store, "custom_1", { headpiece = OTHER_HEADPIECE, tailpiece = TAILPIECE })
+    local is_saved = CustomProfiles.saveOrnaments(settings_store, "custom_1",
+        { headpiece = OTHER_HEADPIECE, tailpiece = TAILPIECE })
     local saved_profile = settings_store.custom_profiles[1]
+    assertEqual(is_saved, true)
     assertEqual(saved_profile.name, "Mine")
     assertEqual(saved_profile.headpiece, OTHER_HEADPIECE)
     assertEqual(saved_profile.tailpiece, TAILPIECE)
@@ -93,7 +85,7 @@ end)
 runTest("built-in, off and unknown ids are not saved", function()
     local settings_store = buildSettingsStore({ { id = CLASSIC.id, name = "Fake classic" } })
     for _index, profile_id in ipairs({ CLASSIC.id, OFF_PROFILE_ID, "unknown" }) do
-        CustomProfiles.saveOrnaments(settings_store, profile_id, { headpiece = HEADPIECE })
+        assertEqual(CustomProfiles.saveOrnaments(settings_store, profile_id, { headpiece = HEADPIECE }), false, profile_id)
     end
     assertEqual(settings_store.save_count, 0)
     assertEqual(settings_store.custom_profiles[1].headpiece, nil)
