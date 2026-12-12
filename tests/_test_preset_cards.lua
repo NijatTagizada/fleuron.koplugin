@@ -1,7 +1,7 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_preset_cards.lua`.
 local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
-package.loaded["fleuron/core/builtin_profiles"] = { DEFAULT_PROFILE_ID = "classic", PROFILES = {} }
+package.loaded["fleuron/core/builtin_profiles"] = { PROFILES = {} }
 package.loaded["fleuron/core/ornament_catalog"] = {
     findPngPath = function(ornament_id)
         if ornament_id == "known" or ornament_id == "known_tail" then
@@ -78,6 +78,16 @@ runTest("a tap hands over the card's profile, nil for Off", function()
     cards[1].callback()
     assertEqual(chosen_profiles[1], MODERN)
     assertEqual(chosen_profiles[2], OFF_PROFILE_ID)
+end)
+
+runTest("holding a card passes its profile, nil for Off", function()
+    local held_profiles = {}
+    local cards = PresetCards.buildCards(PROFILES, CLASSIC.id, ignoreChoice,
+        function(profile) table.insert(held_profiles, profile or OFF_PROFILE_ID) end)
+    cards[1].hold_callback()
+    cards[2].hold_callback()
+    assertEqual(held_profiles[1], OFF_PROFILE_ID)
+    assertEqual(held_profiles[2], PROFILES[1])
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

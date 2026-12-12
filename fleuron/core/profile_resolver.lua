@@ -4,7 +4,7 @@
 -- 1. The book's own choice wins: a profile, or "off".
 -- 2. Otherwise the all-books choice: a profile, or "off". Never chosen means off.
 -- 3. A profile that no longer exists (a deleted custom profile) never fails: a book's deleted profile falls
---    back to the all-books choice, and a deleted all-books profile falls back to the default built-in preset.
+--    back to the all-books choice, and a deleted all-books profile means off.
 local ProfileResolver = {}
 
 ProfileResolver.OFF_PROFILE_ID = "off"
@@ -27,7 +27,7 @@ function ProfileResolver.isBookFollowingAllBooks(book_profile_id, profiles_by_id
     return book_profile_id ~= ProfileResolver.OFF_PROFILE_ID and not profiles_by_id[book_profile_id]
 end
 
--- options: book_profile_id, all_books_profile_id, profiles_by_id, default_profile_id.
+-- options: book_profile_id, all_books_profile_id, profiles_by_id.
 -- Returns the profile, or nil for no ornaments.
 function ProfileResolver.resolveActiveProfile(options)
     local profiles_by_id = options.profiles_by_id or {}
@@ -39,10 +39,7 @@ function ProfileResolver.resolveActiveProfile(options)
     if ProfileResolver.isAllBooksChoiceOff(all_books_profile_id) then
         return nil
     end
-    if profiles_by_id[all_books_profile_id] then
-        return profiles_by_id[all_books_profile_id]
-    end
-    return profiles_by_id[options.default_profile_id]
+    return profiles_by_id[all_books_profile_id]
 end
 
 return ProfileResolver

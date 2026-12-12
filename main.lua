@@ -87,6 +87,7 @@ function Fleuron:addToMainMenu(menu_items)
                 title = self.fullname,
                 settings_store = self.settings_store,
                 on_apply = function(profile_id, is_for_all_books) self:applyChoice(profile_id, is_for_all_books) end,
+                on_profile_delete = function() self:refreshOrnaments() end,
             })
         end,
     })

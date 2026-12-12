@@ -1,5 +1,6 @@
 -- The Presets tab: whether the choice is for all books or this book, a preview of the whole page, and a card for
--- Off and every profile. A card tap changes only the draft and this tab; the book changes on Apply.
+-- Off and every profile. A card tap changes only the draft and this tab; the book changes on Apply. Holding a card
+-- calls on_profile_hold(profile), with nil for Off.
 local PresetCards = require("fleuron/screens/preset_cards")
 local ChoiceRow = require("fleuron/widgets/choice_row")
 local LabeledRow = require("fleuron/widgets/labeled_row")
@@ -11,6 +12,7 @@ local PresetsTab = PreviewGridTab:extend{
     ordered_profiles = nil,
     is_for_all_books = true,
     on_scope_change = nil,
+    on_profile_hold = nil,
 }
 
 local ALL_BOOKS_INDEX, THIS_BOOK_INDEX = 1, 2
@@ -38,7 +40,7 @@ end
 
 function PresetsTab:buildItems()
     return PresetCards.buildCards(self.ordered_profiles, self.draft:getSourceProfileId(),
-        function(profile) self:chooseProfile(profile) end)
+        function(profile) self:chooseProfile(profile) end, self.on_profile_hold)
 end
 
 function PresetsTab:chooseProfile(profile)

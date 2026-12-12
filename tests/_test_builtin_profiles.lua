@@ -41,16 +41,6 @@ local function assertEqual(actual_value, expected_value, context)
     end
 end
 
-runTest("default profile is one of the built-in profiles", function()
-    local is_default_found = false
-    for _index, profile in ipairs(BuiltinProfiles.PROFILES) do
-        if profile.id == BuiltinProfiles.DEFAULT_PROFILE_ID then
-            is_default_found = true
-        end
-    end
-    assertEqual(is_default_found, true)
-end)
-
 runTest("every built-in profile has an id, a name and known ornaments", function()
     local seen_ids = {}
     for _index, profile in ipairs(BuiltinProfiles.PROFILES) do

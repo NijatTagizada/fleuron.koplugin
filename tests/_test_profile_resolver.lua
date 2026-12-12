@@ -33,7 +33,6 @@ local function resolve(book_profile_id, all_books_profile_id)
         book_profile_id = book_profile_id,
         all_books_profile_id = all_books_profile_id,
         profiles_by_id = PROFILES_BY_ID,
-        default_profile_id = CLASSIC_ID,
     })
 end
 
@@ -58,12 +57,12 @@ runTest("deleted book profile falls back to the all books choice", function()
     assertEqual(resolve(DELETED_PROFILE_ID, nil), nil)
 end)
 
-runTest("deleted all books profile falls back to the default preset", function()
-    assertEqual(resolve(nil, DELETED_PROFILE_ID), CLASSIC)
-    assertEqual(resolve(DELETED_PROFILE_ID, "also_deleted"), CLASSIC)
+runTest("deleted all books profile shows no ornaments", function()
+    assertEqual(resolve(nil, DELETED_PROFILE_ID), nil)
+    assertEqual(resolve(DELETED_PROFILE_ID, "also_deleted"), nil)
 end)
 
-runTest("missing default preset gives no ornaments instead of an error", function()
+runTest("missing profile list gives no ornaments instead of an error", function()
     assertEqual(ProfileResolver.resolveActiveProfile({ all_books_profile_id = DELETED_PROFILE_ID }), nil)
 end)
 

@@ -7,7 +7,7 @@ local OTHER_HEADPIECE = { ornament_id = "other", height_in_em = 4 }
 local NOW = 1000
 os.time = function() return NOW end
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
-package.loaded["fleuron/core/builtin_profiles"] = { DEFAULT_PROFILE_ID = CLASSIC.id, PROFILES = { CLASSIC } }
+package.loaded["fleuron/core/builtin_profiles"] = { PROFILES = { CLASSIC } }
 local CustomProfiles = dofile("fleuron/core/custom_profiles.lua")
 
 local passed_count, failed_count = 0, 0
@@ -89,6 +89,35 @@ runTest("built-in, off and unknown ids are not saved", function()
     end
     assertEqual(settings_store.save_count, 0)
     assertEqual(settings_store.custom_profiles[1].headpiece, nil)
+end)
+
+runTest("a custom profile is renamed and keeps its ornaments", function()
+    local settings_store = buildSettingsStore({ { id = "custom_1", name = "Mine", headpiece = HEADPIECE } })
+    assertEqual(CustomProfiles.renameProfile(settings_store, "custom_1", "Ours"), true)
+    assertEqual(settings_store.custom_profiles[1].name, "Ours")
+    assertEqual(settings_store.custom_profiles[1].headpiece, HEADPIECE)
+    assertEqual(settings_store.save_count, 1)
+end)
+
+runTest("a custom profile is deleted and the others stay in order", function()
+    local first_profile = { id = "custom_1", name = "First" }
+    local third_profile = { id = "custom_3", name = "Third" }
+    local settings_store = buildSettingsStore({ first_profile, { id = "custom_2", name = "Second" }, third_profile })
+    assertEqual(CustomProfiles.deleteProfile(settings_store, "custom_2"), true)
+    assertEqual(#settings_store.custom_profiles, 2)
+    assertEqual(settings_store.custom_profiles[1], first_profile)
+    assertEqual(settings_store.custom_profiles[2], third_profile)
+    assertEqual(settings_store.save_count, 1)
+end)
+
+runTest("built-in, off and unknown ids are not renamed or deleted", function()
+    local settings_store = buildSettingsStore({ { id = CLASSIC.id, name = "Fake classic" } })
+    for _index, profile_id in ipairs({ CLASSIC.id, OFF_PROFILE_ID, "unknown" }) do
+        assertEqual(CustomProfiles.renameProfile(settings_store, profile_id, "New"), false, profile_id)
+        assertEqual(CustomProfiles.deleteProfile(settings_store, profile_id), false, profile_id)
+    end
+    assertEqual(settings_store.save_count, 0)
+    assertEqual(#settings_store.custom_profiles, 1)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

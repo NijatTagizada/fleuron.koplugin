@@ -1,5 +1,6 @@
 -- A tappable card: an ornament image (or a dash for "no ornament") above a label. The chosen card has a thick
 -- border and a check mark; the image area keeps its size either way. Used for preset cards and Gallery cells.
+-- Holding the card calls hold_callback, when given.
 local CenterContainer = require("ui/widget/container/centercontainer")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
@@ -18,6 +19,7 @@ local OrnamentTile = InputContainer:extend{
     label = nil,
     is_selected = false,
     callback = nil,
+    hold_callback = nil,
 }
 
 local CHECK_MARK = "✓ "
@@ -26,6 +28,9 @@ local NO_ORNAMENT_MARK = "—"
 function OrnamentTile:init()
     self.dimen = Geom:new{ w = self.width, h = self.height }
     self.ges_events.TapSelect = { GestureRange:new{ ges = "tap", range = function() return self.dimen end } }
+    if self.hold_callback then
+        self.ges_events.HoldSelect = { GestureRange:new{ ges = "hold", range = function() return self.dimen end } }
+    end
     local border_size = self.is_selected and UiMetrics.SELECTED_LINE_THICKNESS or UiMetrics.BORDER
     local padding = Size.padding.default + UiMetrics.SELECTED_LINE_THICKNESS - border_size
     local inner_width = self.width - 2 * (border_size + padding)
@@ -63,6 +68,11 @@ end
 
 function OrnamentTile:onTapSelect()
     self.callback()
+    return true
+end
+
+function OrnamentTile:onHoldSelect()
+    self.hold_callback()
     return true
 end
 

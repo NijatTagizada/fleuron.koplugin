@@ -5,7 +5,7 @@ local MODERN = { id = "modern", name = "Modern" }
 local MY_PROFILE = { id = "my_profile", name = "Mine" }
 local DELETED_PROFILE_ID = "deleted_profile"
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
-package.loaded["fleuron/core/builtin_profiles"] = { DEFAULT_PROFILE_ID = CLASSIC.id, PROFILES = { CLASSIC, MODERN } }
+package.loaded["fleuron/core/builtin_profiles"] = { PROFILES = { CLASSIC, MODERN } }
 local ActiveChoice = dofile("fleuron/core/active_choice.lua")
 
 local passed_count, failed_count = 0, 0
@@ -50,9 +50,9 @@ runTest("book's own choice wins, also a custom profile and off", function()
     assertEqual(is_following_all_books, false)
 end)
 
-runTest("deleted profiles fall back to all books, then to the default preset", function()
+runTest("deleted profiles fall back to all books, then to no ornaments", function()
     local profile, is_following_all_books = ActiveChoice.resolve(buildSettingsStore(DELETED_PROFILE_ID, DELETED_PROFILE_ID))
-    assertEqual(profile, CLASSIC)
+    assertEqual(profile, nil)
     assertEqual(is_following_all_books, true)
 end)
 

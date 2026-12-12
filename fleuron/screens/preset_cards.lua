@@ -20,20 +20,21 @@ local function findCardImagePath(profile)
     return nil
 end
 
-local function buildCard(profile, selected_profile_id, on_choose)
+local function buildCard(profile, selected_profile_id, on_choose, on_hold)
     return {
         image_path = findCardImagePath(profile),
         label = ProfileCatalog.findDisplayName(profile),
         is_selected = ProfileResolver.findProfileId(profile) == selected_profile_id,
         callback = function() on_choose(profile) end,
+        hold_callback = function() on_hold(profile) end,
     }
 end
 
--- Returns OrnamentGrid items; a tap calls on_choose(profile), with nil for "Off".
-function PresetCards.buildCards(ordered_profiles, selected_profile_id, on_choose)
-    local cards = { buildCard(nil, selected_profile_id, on_choose) }
+-- Returns OrnamentGrid items; a tap calls on_choose(profile) and holding calls on_hold(profile), with nil for "Off".
+function PresetCards.buildCards(ordered_profiles, selected_profile_id, on_choose, on_hold)
+    local cards = { buildCard(nil, selected_profile_id, on_choose, on_hold) }
     for _index, profile in ipairs(ordered_profiles) do
-        table.insert(cards, buildCard(profile, selected_profile_id, on_choose))
+        table.insert(cards, buildCard(profile, selected_profile_id, on_choose, on_hold))
     end
     return cards
 end

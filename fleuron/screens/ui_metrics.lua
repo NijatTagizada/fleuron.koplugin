@@ -21,6 +21,8 @@ local UiMetrics = {
     CORNER_RADIUS = Size.radius.button,
     TILE_HEIGHT = Screen:scaleBySize(100),
     MINIMUM_PREVIEW_HEIGHT = Screen:scaleBySize(200),
+    -- From the shorter screen side, so a popup keeps its width when the screen turns.
+    POPUP_WIDTH = math.floor(math.min(Screen:getWidth(), Screen:getHeight()) * 0.8),
     PREVIEW_FONT_SIZE = 9,
     FOCUSED_PREVIEW_FONT_SIZE = 16,
 }

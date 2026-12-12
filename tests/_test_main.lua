@@ -53,7 +53,7 @@ local Fleuron = dofile("main.lua")
 local BuiltinProfiles = require("fleuron/core/builtin_profiles")
 
 local GLOBAL_SETTINGS_KEY = "fleuron"
-local CLASSIC_PROFILE_ID = BuiltinProfiles.DEFAULT_PROFILE_ID
+local CLASSIC_PROFILE_ID = "classic"
 local USER_TWEAK_CSS = "p {}"
 local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 local PLUGIN_FULLNAME = "Fleuron"
@@ -211,6 +211,26 @@ runTest("applying a choice from the window saves it and re-renders once", functi
     assertEqual(doc_settings.stored_values.fleuron_profile_id, OFF_PROFILE_ID)
     assertEqual(hasOrnaments(fake_ui), false)
     assertEqual(#fake_ui.handled_events, 2)
+end)
+
+runTest("deleting the book's profile from the window re-renders without it", function()
+    resetGlobalSettings()
+    local custom_profile = { id = "custom_1", name = "Mine", headpiece = BuiltinProfiles.PROFILES[1].headpiece }
+    G_reader_settings:saveSetting(GLOBAL_SETTINGS_KEY, { custom_profiles = { custom_profile } })
+    local doc_settings = buildFakeSettings()
+    doc_settings:saveSetting("fleuron_profile_id", custom_profile.id)
+    local plugin, fake_ui = openBook(doc_settings)
+    plugin:onReaderReady()
+    assertEqual(hasOrnaments(fake_ui), true)
+    local event_count = #fake_ui.handled_events
+    plugin.fullname = PLUGIN_FULLNAME
+    local menu_items = {}
+    plugin:addToMainMenu(menu_items)
+    menu_items[Fleuron.name].callback()
+    plugin.settings_store:saveCustomProfiles({})
+    shown_widgets[#shown_widgets].on_profile_delete()
+    assertEqual(hasOrnaments(fake_ui), false)
+    assertEqual(#fake_ui.handled_events, event_count + 1)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

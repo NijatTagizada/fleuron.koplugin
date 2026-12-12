@@ -36,6 +36,20 @@ function ProfileCatalog.collectProfiles(custom_profiles)
     return ordered_profiles, profiles_by_id
 end
 
+-- True for a profile from the user's list; false for a built-in preset or nil (off). A built-in id always means
+-- the built-in preset, since built-ins win an id clash.
+function ProfileCatalog.isCustomProfile(profile)
+    if profile == nil then
+        return false
+    end
+    for _index, builtin_profile in ipairs(BuiltinProfiles.PROFILES) do
+        if builtin_profile.id == profile.id then
+            return false
+        end
+    end
+    return true
+end
+
 -- The profile's name, or "Off" for no profile.
 function ProfileCatalog.findDisplayName(profile)
     if profile then

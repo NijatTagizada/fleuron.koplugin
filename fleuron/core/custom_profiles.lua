@@ -1,4 +1,5 @@
--- Saves the user's custom profiles: a new profile under a free id, or new ornaments for an existing one.
+-- Saves the user's custom profiles: a new profile under a free id, new ornaments or a new name for an existing one,
+-- or deletes one.
 -- A new id comes from the current time, so a deleted profile's id is not given again and a book that still
 -- remembers it falls back as for any deleted profile.
 -- Built-in presets are never changed. Broken entries in the saved list are kept as they are.
@@ -9,16 +10,30 @@ local CustomProfiles = {}
 
 local CUSTOM_PROFILE_ID_PREFIX = "custom_"
 
--- The custom profile table with this id as ProfileCatalog sees it, or nil (built-in, off or unknown).
-local function findCustomProfile(custom_profiles, profile_id)
+-- Position in the saved list of the custom profile with this id as ProfileCatalog sees it, or nil (built-in, off
+-- or unknown).
+local function findCustomProfileIndex(custom_profiles, profile_id)
     local _ordered_profiles, profiles_by_id = ProfileCatalog.collectProfiles(custom_profiles)
     local profile = profiles_by_id[profile_id]
-    for _index, custom_profile in ipairs(custom_profiles) do
+    for index, custom_profile in ipairs(custom_profiles) do
         if custom_profile == profile then
-            return custom_profile
+            return index
         end
     end
     return nil
+end
+
+-- Runs changeProfiles(custom_profiles, index) on the saved list and saves it; returns false when the id is not a
+-- custom profile.
+local function changeCustomProfile(settings_store, profile_id, changeProfiles)
+    local custom_profiles = settings_store:readCustomProfiles()
+    local profile_index = findCustomProfileIndex(custom_profiles, profile_id)
+    if not profile_index then
+        return false
+    end
+    changeProfiles(custom_profiles, profile_index)
+    settings_store:saveCustomProfiles(custom_profiles)
+    return true
 end
 
 local function setOrnaments(profile, ornaments)
@@ -47,16 +62,23 @@ function CustomProfiles.saveNewProfile(settings_store, name, ornaments)
     return profile_id
 end
 
--- Returns true when saved; an id that is not a custom profile is ignored.
+-- saveOrnaments, renameProfile and deleteProfile return true when saved and ignore an id that is not a custom profile.
 function CustomProfiles.saveOrnaments(settings_store, profile_id, ornaments)
-    local custom_profiles = settings_store:readCustomProfiles()
-    local custom_profile = findCustomProfile(custom_profiles, profile_id)
-    if not custom_profile then
-        return false
-    end
-    setOrnaments(custom_profile, ornaments)
-    settings_store:saveCustomProfiles(custom_profiles)
-    return true
+    return changeCustomProfile(settings_store, profile_id, function(custom_profiles, profile_index)
+        setOrnaments(custom_profiles[profile_index], ornaments)
+    end)
+end
+
+function CustomProfiles.renameProfile(settings_store, profile_id, name)
+    return changeCustomProfile(settings_store, profile_id, function(custom_profiles, profile_index)
+        custom_profiles[profile_index].name = name
+    end)
+end
+
+function CustomProfiles.deleteProfile(settings_store, profile_id)
+    return changeCustomProfile(settings_store, profile_id, function(custom_profiles, profile_index)
+        table.remove(custom_profiles, profile_index)
+    end)
 end
 
 return CustomProfiles
