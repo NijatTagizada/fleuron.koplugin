@@ -1,3 +1,4 @@
+-- What KOReader shows about the plugin in its plugin list: name, description and version.
 local _ = require("fleuron_i18n").gettext
 
 return {
@@ -5,6 +6,6 @@ return {
     -- _meta.lua; without it the plugin cannot be re-enabled there.
     name = "fleuron",
     fullname = _("Fleuron"),
-    description = _("Adds printer's ornaments to books: headpieces, scene dividers and tailpieces."),
+    description = _("Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."),
     version = "0.1.0",
 }

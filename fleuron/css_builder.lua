@@ -9,6 +9,7 @@
 -- The ornament box holds a single line (a no-break space) whose line-height gives the ornament height:
 -- crengine never splits a single line across pages, while an empty box with a height can be split.
 local HeadpiecePosition = require("fleuron/headpiece_position")
+local ValueTypes = require("fleuron/value_types")
 local XPointerSelector = require("fleuron/xpointer_selector")
 
 local CssBuilder = {}
@@ -17,10 +18,6 @@ local NO_BREAK_SPACE = "\194\160"
 local KEEP_WITH_NEXT = "page-break-after: avoid;"
 local KEEP_WITH_PREVIOUS = "page-break-before: avoid;"
 
-local function formatSpaceInEm(space_in_em)
-    return tostring(tonumber(space_in_em) or 0)
-end
-
 local function buildOrnamentDeclarations(ornament_style, keep_with_declaration)
     return string.format(
         'content: "%s"; display: block; line-height: %sem; page-break-inside: avoid; %s '
@@ -28,26 +25,33 @@ local function buildOrnamentDeclarations(ornament_style, keep_with_declaration)
         .. 'background-image: url("data:image/png;base64,%s"); background-repeat: no-repeat; '
         .. "background-position: center center; background-size: contain;",
         NO_BREAK_SPACE, tostring(ornament_style.height_in_em), keep_with_declaration,
-        formatSpaceInEm(ornament_style.space_above_in_em), formatSpaceInEm(ornament_style.space_below_in_em),
+        tostring(ornament_style.space_above_in_em), tostring(ornament_style.space_below_in_em),
         ornament_style.png_base64)
 end
 
--- Missing image or height would break the reader's style code, so such an ornament is skipped.
+-- A missing image or size would break the reader's style code, so such an ornament is skipped.
 local function isUsableOrnament(ornament_style)
-    return type(ornament_style) == "table" and type(ornament_style.png_base64) == "string"
-        and type(ornament_style.height_in_em) == "number"
+    return ValueTypes.isTable(ornament_style) and ValueTypes.isString(ornament_style.png_base64)
+        and ValueTypes.isNumber(ornament_style.height_in_em)
+        and ValueTypes.isNumber(ornament_style.space_above_in_em)
+        and ValueTypes.isNumber(ornament_style.space_below_in_em)
 end
 
-local function buildRule(target_selectors, declarations)
-    return table.concat(target_selectors, ",\n") .. " {\n    " .. declarations .. "\n}"
+-- Adds one rule giving all targets the ornament; no targets, no rule.
+local function appendRule(css_rules, target_selectors, ornament_style, keep_with_declaration)
+    if #target_selectors == 0 then
+        return
+    end
+    table.insert(css_rules, table.concat(target_selectors, ",\n") .. " {\n    "
+        .. buildOrnamentDeclarations(ornament_style, keep_with_declaration) .. "\n}")
 end
 
 -- A whole-file start's ::after is the end of the file, so "below" goes above it instead.
 local function collectHeadpieceTargets(chapters, position)
     local before_targets = {}
     local after_targets = {}
-    local is_above = position == HeadpiecePosition.ABOVE or position == HeadpiecePosition.BOTH
-    local is_below = position == HeadpiecePosition.BELOW or position == HeadpiecePosition.BOTH
+    local is_above = HeadpiecePosition.isAbove(position)
+    local is_below = HeadpiecePosition.isBelow(position)
     for _index, chapter in ipairs(chapters) do
         local selector = chapter.start_selector
         local is_whole_fragment = XPointerSelector.isWholeFragmentSelector(selector)
@@ -81,23 +85,13 @@ function CssBuilder.buildCss(options)
     local css_rules = {}
     local headpiece = options.headpiece
     if isUsableOrnament(headpiece) then
-        local before_targets, after_targets = collectHeadpieceTargets(chapters, headpiece.position or HeadpiecePosition.ABOVE)
-        if #before_targets > 0 then
-            table.insert(css_rules, buildRule(before_targets,
-                buildOrnamentDeclarations(headpiece, KEEP_WITH_NEXT)))
-        end
-        if #after_targets > 0 then
-            table.insert(css_rules, buildRule(after_targets,
-                buildOrnamentDeclarations(headpiece, KEEP_WITH_PREVIOUS)))
-        end
+        local before_targets, after_targets = collectHeadpieceTargets(chapters, headpiece.position)
+        appendRule(css_rules, before_targets, headpiece, KEEP_WITH_NEXT)
+        appendRule(css_rules, after_targets, headpiece, KEEP_WITH_PREVIOUS)
     end
     local tailpiece = options.tailpiece
     if isUsableOrnament(tailpiece) then
-        local tailpiece_targets = collectTailpieceTargets(chapters)
-        if #tailpiece_targets > 0 then
-            table.insert(css_rules, buildRule(tailpiece_targets,
-                buildOrnamentDeclarations(tailpiece, KEEP_WITH_PREVIOUS)))
-        end
+        appendRule(css_rules, collectTailpieceTargets(chapters), tailpiece, KEEP_WITH_PREVIOUS)
     end
     return table.concat(css_rules, "\n")
 end

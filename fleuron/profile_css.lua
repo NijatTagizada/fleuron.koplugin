@@ -1,21 +1,18 @@
 -- Turns a profile into ornament CSS for a book: looks up each ornament's image by id and hands the
 -- styles to CssBuilder. An ornament whose image is unknown is left out, the rest of the profile still applies.
+-- Sizes are kept inside OrnamentLimits.
 local CssBuilder = require("fleuron/css_builder")
 local OrnamentCatalog = require("fleuron/ornament_catalog")
+local OrnamentLimits = require("fleuron/ornament_limits")
 
 local ProfileCss = {}
 
 local function buildOrnamentStyle(ornament_settings)
-    if type(ornament_settings) ~= "table" then
-        return nil
+    local ornament_style = OrnamentLimits.clampOrnament(ornament_settings)
+    if ornament_style then
+        ornament_style.png_base64 = OrnamentCatalog.findPngBase64(ornament_style.ornament_id)
     end
-    return {
-        png_base64 = OrnamentCatalog.findPngBase64(ornament_settings.ornament_id),
-        height_in_em = ornament_settings.height_in_em,
-        space_above_in_em = ornament_settings.space_above_in_em,
-        space_below_in_em = ornament_settings.space_below_in_em,
-        position = ornament_settings.position,
-    }
+    return ornament_style
 end
 
 -- Returns the CSS text, or "" when nothing applies.

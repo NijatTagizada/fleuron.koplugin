@@ -8,6 +8,8 @@ package.loaded["fleuron/xpointer_selector"] = dofile("fleuron/xpointer_selector.
 
 local ChapterLocator = dofile("fleuron/chapter_locator.lua")
 
+local SECOND_FILE_XPOINTER = "/body/DocFragment[2]"
+
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
     local succeeded, error_message = pcall(test_body)
@@ -41,7 +43,7 @@ end)
 
 runTest("missing first word keeps the TOC pointer", function()
     local chapters = ChapterLocator.buildChapters(
-        { { xpointer = "/body/DocFragment[2]" } }, function() return nil end)
+        { { xpointer = SECOND_FILE_XPOINTER } }, function() return nil end)
     assertEqual(chapters[1].start_selector, "DocFragment:nth-of-type(2) > body")
 end)
 
@@ -55,8 +57,8 @@ end)
 
 runTest("duplicates and entries without a usable pointer are skipped", function()
     local chapters = ChapterLocator.buildChapters({
-        { xpointer = "/body/DocFragment[2]" },
-        { xpointer = "/body/DocFragment[2]" },
+        { xpointer = SECOND_FILE_XPOINTER },
+        { xpointer = SECOND_FILE_XPOINTER },
         { title = "no xpointer" },
         { xpointer = "#_doc_fragment_9" },
         { xpointer = "/body/DocFragment[3]/body/h1" },

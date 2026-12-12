@@ -1,9 +1,10 @@
 -- Reads and saves Fleuron's settings; holds no rules about what they mean.
 --
--- Two places, like KOReader's own style tweaks:
--- - global (G_reader_settings["fleuron"]): the all-books profile choice and the user's custom profiles
--- - per book (the book's doc_settings): this book's profile choice ("fleuron_profile_id") and the chapter list
---   found in it ("fleuron_chapters"), kept so the ornaments are ready before the book is first rendered
+-- Two places, like KOReader's own style tweaks: the global settings hold the all-books choice and the user's
+-- custom profiles; the book's settings hold its own choice and the chapter list found in it, kept so the
+-- ornaments are ready before the book is first rendered.
+local ValueTypes = require("fleuron/value_types")
+
 local SettingsStore = {}
 SettingsStore.__index = SettingsStore
 
@@ -18,11 +19,7 @@ end
 
 -- The global table, or {} when missing or broken.
 function SettingsStore:readGlobalState()
-    local global_state = self.global_settings:readSetting(GLOBAL_SETTINGS_KEY)
-    if type(global_state) ~= "table" then
-        return {}
-    end
-    return global_state
+    return ValueTypes.readTable(self.global_settings:readSetting(GLOBAL_SETTINGS_KEY)) or {}
 end
 
 -- Changes one part of the global table and saves the whole table.
@@ -42,11 +39,7 @@ function SettingsStore:saveAllBooksProfileId(profile_id)
 end
 
 function SettingsStore:readCustomProfiles()
-    local custom_profiles = self:readGlobalState().custom_profiles
-    if type(custom_profiles) ~= "table" then
-        return {}
-    end
-    return custom_profiles
+    return ValueTypes.readTable(self:readGlobalState().custom_profiles) or {}
 end
 
 function SettingsStore:saveCustomProfiles(custom_profiles)
@@ -69,11 +62,7 @@ end
 
 -- List of { start_selector, fragment_index }, or nil when the book has not been scanned yet.
 function SettingsStore:readBookChapters()
-    local chapters = self.book_settings:readSetting(BOOK_CHAPTERS_KEY)
-    if type(chapters) ~= "table" then
-        return nil
-    end
-    return chapters
+    return ValueTypes.readTable(self.book_settings:readSetting(BOOK_CHAPTERS_KEY))
 end
 
 function SettingsStore:saveBookChapters(chapters)

@@ -5,16 +5,17 @@
 -- Each opened book gets a new style tweak instance, so the hook is installed once per book.
 -- An error while building our CSS is logged and the user's tweaks are kept: a plugin bug must never break a book.
 local Event = require("ui/event")
-local logger = require("logger")
+local PluginLogger = require("fleuron/plugin_logger")
+local ValueTypes = require("fleuron/value_types")
 
 local StyleInjector = {}
 
 -- Joins the tweak CSS and ours, leaving out empty parts.
 function StyleInjector.appendCss(base_css_text, fleuron_css_text)
-    if not fleuron_css_text or fleuron_css_text == "" then
+    if not ValueTypes.isNonEmptyString(fleuron_css_text) then
         return base_css_text
     end
-    if not base_css_text or base_css_text == "" then
+    if not ValueTypes.isNonEmptyString(base_css_text) then
         return fleuron_css_text
     end
     return base_css_text .. "\n" .. fleuron_css_text
@@ -31,7 +32,7 @@ function StyleInjector.install(ui, readFleuronCss)
         local base_css_text = readOriginalCssText(tweak_instance)
         local has_succeeded, fleuron_css_text = pcall(readFleuronCss)
         if not has_succeeded then
-            logger.warn("Fleuron: cannot build ornament CSS", fleuron_css_text)
+            PluginLogger.warn("cannot build ornament CSS", fleuron_css_text)
             return base_css_text
         end
         return StyleInjector.appendCss(base_css_text, fleuron_css_text)

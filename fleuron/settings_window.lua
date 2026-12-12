@@ -1,0 +1,187 @@
+-- Fleuron's settings window: full screen, a title bar with a close button, the Presets · Gallery · Layout tabs and
+-- Cancel / Apply under every tab. All tabs work on one draft, made from the profile the book shows when the window
+-- opens; the book is not touched until Apply, which saves a changed draft as a custom profile, closes the window
+-- and calls on_apply(profile_id, is_for_all_books). Cancel and the close button drop the draft.
+-- Everything is sized from the current screen and rebuilt when it changes size (window resize, Android rotation).
+local Blitbuffer = require("ffi/blitbuffer")
+local Device = require("device")
+local FrameContainer = require("ui/widget/container/framecontainer")
+local Geom = require("ui/geometry")
+local InputContainer = require("ui/widget/container/inputcontainer")
+local TitleBar = require("ui/widget/titlebar")
+local UIManager = require("ui/uimanager")
+local VerticalGroup = require("ui/widget/verticalgroup")
+local HorizontalGroup = require("ui/widget/horizontalgroup")
+local ActiveChoice = require("fleuron/active_choice")
+local CustomProfiles = require("fleuron/custom_profiles")
+local GalleryTab = require("fleuron/gallery_tab")
+local LayoutMath = require("fleuron/layout_math")
+local LayoutTab = require("fleuron/layout_tab")
+local OrnamentRole = require("fleuron/ornament_role")
+local PresetsTab = require("fleuron/presets_tab")
+local ProfileCatalog = require("fleuron/profile_catalog")
+local ProfileDraft = require("fleuron/profile_draft")
+local ProfileNameDialog = require("fleuron/profile_name_dialog")
+local UiMetrics = require("fleuron/ui_metrics")
+local UiTexts = require("fleuron/ui_texts")
+local ChoiceRow = require("fleuron/widgets/choice_row")
+local ControlButton = require("fleuron/widgets/control_button")
+local SeparatorLine = require("fleuron/widgets/separator_line")
+local _ = require("fleuron_i18n").gettext
+
+local SettingsWindow = InputContainer:extend{
+    title = nil,
+    settings_store = nil,
+    on_apply = nil,
+    covers_fullscreen = true,
+}
+
+local PRESETS_TAB_INDEX, GALLERY_TAB_INDEX = 1, 2
+local TAB_TITLES = { _("Presets"), _("Gallery"), _("Layout") }
+
+function SettingsWindow:init()
+    if Device:hasKeys() then
+        self.key_events.Close = { { Device.input.group.Back } }
+    end
+    local active_profile, is_following_all_books = ActiveChoice.resolve(self.settings_store)
+    self.draft = ProfileDraft.new(active_profile)
+    self.is_for_all_books = is_following_all_books
+    self.ordered_profiles = ProfileCatalog.collectProfiles(self.settings_store:readCustomProfiles())
+    self.selected_tab_index = PRESETS_TAB_INDEX
+    self.selected_role = OrnamentRole.HEADPIECE
+    self:buildLayout()
+end
+
+function SettingsWindow:buildLayout()
+    local screen_size = Device.screen:getSize()
+    self.dimen = Geom:new{ x = 0, y = 0, w = screen_size.w, h = screen_size.h }
+    self.title_bar = TitleBar:new{
+        width = screen_size.w,
+        fullscreen = true,
+        title = self.title,
+        close_callback = function() self:onClose() end,
+        show_parent = self,
+    }
+    self.tab_row = ChoiceRow:new{
+        width = screen_size.w,
+        choice_texts = TAB_TITLES,
+        selected_index = self.selected_tab_index,
+        style = ChoiceRow.STYLE.TABS,
+        on_choose = function(choice_index)
+            self.selected_tab_index = choice_index
+            self:redraw()
+        end,
+        show_parent = self,
+    }
+    self.action_bar = self:buildActionBar()
+    self.tab_height = screen_size.h - self.title_bar:getSize().h - self.tab_row:getSize().h
+        - self.action_bar:getSize().h
+    self:buildFrame()
+end
+
+function SettingsWindow:buildActionBar()
+    local cancel_width, apply_width = unpack(LayoutMath.splitWidth(self.dimen.w, 2, 0))
+    return VerticalGroup:new{
+        SeparatorLine:new{ width = self.dimen.w },
+        HorizontalGroup:new{
+            ControlButton:new{
+                text = UiTexts.CANCEL,
+                width = cancel_width,
+                bordersize = 0,
+                show_parent = self,
+                callback = function() self:onClose() end,
+            },
+            ControlButton:new{
+                text = _("Apply"),
+                width = apply_width,
+                bordersize = 0,
+                preselect = true,
+                show_parent = self,
+                callback = function() self:applyDraft() end,
+            },
+        },
+    }
+end
+
+-- Options every tab takes, plus the tab's own.
+function SettingsWindow:buildTabOptions(tab_options)
+    tab_options.width = self.dimen.w
+    tab_options.height = self.tab_height
+    tab_options.draft = self.draft
+    tab_options.show_parent = self
+    return tab_options
+end
+
+-- Options of the tabs that edit one role; they share the chosen role.
+function SettingsWindow:buildRoleTabOptions()
+    return self:buildTabOptions{
+        focus_role = self.selected_role,
+        on_role_change = function(role) self.selected_role = role end,
+    }
+end
+
+function SettingsWindow:buildTabContent()
+    if self.selected_tab_index == PRESETS_TAB_INDEX then
+        return PresetsTab:new(self:buildTabOptions{
+            ordered_profiles = self.ordered_profiles,
+            is_for_all_books = self.is_for_all_books,
+            on_scope_change = function(is_for_all_books) self.is_for_all_books = is_for_all_books end,
+        })
+    end
+    if self.selected_tab_index == GALLERY_TAB_INDEX then
+        return GalleryTab:new(self:buildRoleTabOptions())
+    end
+    return LayoutTab:new(self:buildRoleTabOptions())
+end
+
+function SettingsWindow:buildFrame()
+    self[1] = FrameContainer:new{
+        width = self.dimen.w,
+        height = self.dimen.h,
+        background = Blitbuffer.COLOR_WHITE,
+        bordersize = 0,
+        padding = 0,
+        VerticalGroup:new{ self.title_bar, self.tab_row, self:buildTabContent(), self.action_bar },
+    }
+end
+
+function SettingsWindow:redraw()
+    self:buildFrame()
+    UIManager:setDirty(self, UiMetrics.REFRESH_MODE)
+end
+
+-- Returns false so the other windows also adapt to the new size.
+function SettingsWindow:onScreenResize()
+    self:buildLayout()
+    UIManager:setDirty(self, UiMetrics.REFRESH_MODE)
+    return false
+end
+
+-- Closes first: applying may re-render the book.
+function SettingsWindow:applyProfile(profile_id)
+    self:onClose()
+    self.on_apply(profile_id, self.is_for_all_books)
+end
+
+-- A changed custom profile is saved over itself; a changed built-in preset or off becomes a new custom profile
+-- under a name the user gives.
+function SettingsWindow:applyDraft()
+    local profile_id = self.draft:getSourceProfileId()
+    if not self.draft:isModified() then
+        self:applyProfile(profile_id)
+    elseif CustomProfiles.isCustomProfileId(self.settings_store, profile_id) then
+        CustomProfiles.saveOrnaments(self.settings_store, profile_id, self.draft:copyOrnaments())
+        self:applyProfile(profile_id)
+    else
+        ProfileNameDialog.show(function(name)
+            self:applyProfile(CustomProfiles.saveNewProfile(self.settings_store, name, self.draft:copyOrnaments()))
+        end)
+    end
+end
+
+function SettingsWindow:onClose()
+    UIManager:close(self, UiMetrics.CLOSE_REFRESH_MODE)
+    return true
+end
+
+return SettingsWindow

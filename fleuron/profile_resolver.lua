@@ -9,9 +9,22 @@ local ProfileResolver = {}
 
 ProfileResolver.OFF_PROFILE_ID = "off"
 
+-- The profile's id, or OFF_PROFILE_ID for no profile.
+function ProfileResolver.findProfileId(profile)
+    if profile then
+        return profile.id
+    end
+    return ProfileResolver.OFF_PROFILE_ID
+end
+
 -- An all-books choice that was never made counts as off.
 function ProfileResolver.isAllBooksChoiceOff(all_books_profile_id)
     return all_books_profile_id == nil or all_books_profile_id == ProfileResolver.OFF_PROFILE_ID
+end
+
+-- True when the book shows the all-books choice: it has no choice of its own, or its profile was deleted.
+function ProfileResolver.isBookFollowingAllBooks(book_profile_id, profiles_by_id)
+    return book_profile_id ~= ProfileResolver.OFF_PROFILE_ID and not profiles_by_id[book_profile_id]
 end
 
 -- options: book_profile_id, all_books_profile_id, profiles_by_id, default_profile_id.
@@ -19,10 +32,7 @@ end
 function ProfileResolver.resolveActiveProfile(options)
     local profiles_by_id = options.profiles_by_id or {}
     local book_profile_id = options.book_profile_id
-    if book_profile_id == ProfileResolver.OFF_PROFILE_ID then
-        return nil
-    end
-    if book_profile_id and profiles_by_id[book_profile_id] then
+    if not ProfileResolver.isBookFollowingAllBooks(book_profile_id, profiles_by_id) then
         return profiles_by_id[book_profile_id]
     end
     local all_books_profile_id = options.all_books_profile_id

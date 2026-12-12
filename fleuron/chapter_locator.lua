@@ -5,8 +5,9 @@
 -- is an image-only page (a cover, an illustration) and is skipped.
 --
 -- Result: a list of { start_selector, fragment_index }, one per distinct chapter start, in TOC order.
+local PluginLogger = require("fleuron/plugin_logger")
+local ValueTypes = require("fleuron/value_types")
 local XPointerSelector = require("fleuron/xpointer_selector")
-local logger = require("logger")
 
 local ChapterLocator = {}
 
@@ -52,10 +53,10 @@ function ChapterLocator.locateChapters(ui)
     local function findFirstWordXPointer(xpointer)
         local has_succeeded, first_word_xpointer = pcall(document.getNextVisibleWordStart, document, xpointer)
         if not has_succeeded then
-            logger.warn("Fleuron: cannot find the first word of", xpointer, first_word_xpointer)
+            PluginLogger.warn("cannot find the first word of", xpointer, first_word_xpointer)
             return nil
         end
-        if type(first_word_xpointer) ~= "string" or first_word_xpointer == "" then
+        if not ValueTypes.isNonEmptyString(first_word_xpointer) then
             return nil
         end
         return first_word_xpointer

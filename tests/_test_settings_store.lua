@@ -1,6 +1,12 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_settings_store.lua`.
 local SettingsStore = dofile("fleuron/settings_store.lua")
 
+local GLOBAL_SETTINGS_KEY = "fleuron"
+local ALL_BOOKS_PROFILE_ID = "modern"
+local BOOK_PROFILE_ID = "poetry"
+local MY_PROFILE_ID = "my_profile"
+local MY_PROFILE_NAME = "My profile"
+
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
     local succeeded, error_message = pcall(test_body)
@@ -40,16 +46,16 @@ end)
 runTest("all books choice is saved in the global settings", function()
     local global_settings = buildFakeSettings()
     local book_settings = buildFakeSettings()
-    SettingsStore.new(global_settings, book_settings):saveAllBooksProfileId("modern")
-    assertEqual(SettingsStore.new(global_settings, buildFakeSettings()):readAllBooksProfileId(), "modern")
+    SettingsStore.new(global_settings, book_settings):saveAllBooksProfileId(ALL_BOOKS_PROFILE_ID)
+    assertEqual(SettingsStore.new(global_settings, buildFakeSettings()):readAllBooksProfileId(), ALL_BOOKS_PROFILE_ID)
     assertEqual(next(book_settings.stored_values), nil)
 end)
 
 runTest("book choice is saved only in the book settings", function()
     local global_settings = buildFakeSettings()
     local first_book_settings = buildFakeSettings()
-    SettingsStore.new(global_settings, first_book_settings):saveBookProfileId("off")
-    assertEqual(SettingsStore.new(global_settings, first_book_settings):readBookProfileId(), "off")
+    SettingsStore.new(global_settings, first_book_settings):saveBookProfileId(BOOK_PROFILE_ID)
+    assertEqual(SettingsStore.new(global_settings, first_book_settings):readBookProfileId(), BOOK_PROFILE_ID)
     assertEqual(SettingsStore.new(global_settings, buildFakeSettings()):readBookProfileId(), nil)
     assertEqual(next(global_settings.stored_values), nil)
 end)
@@ -57,7 +63,7 @@ end)
 runTest("same as all books removes the book entry", function()
     local book_settings = buildFakeSettings()
     local store = SettingsStore.new(buildFakeSettings(), book_settings)
-    store:saveBookProfileId("poetry")
+    store:saveBookProfileId(BOOK_PROFILE_ID)
     store:saveBookProfileId(nil)
     assertEqual(store:readBookProfileId(), nil)
     assertEqual(next(book_settings.stored_values), nil)
@@ -65,18 +71,18 @@ end)
 
 runTest("custom profiles and all books choice do not overwrite each other", function()
     local store = SettingsStore.new(buildFakeSettings(), buildFakeSettings())
-    store:saveCustomProfiles({ my_profile = { name = "My profile" } })
-    store:saveAllBooksProfileId("my_profile")
-    assertEqual(store:readCustomProfiles().my_profile.name, "My profile")
+    store:saveCustomProfiles({ [MY_PROFILE_ID] = { name = MY_PROFILE_NAME } })
+    store:saveAllBooksProfileId(MY_PROFILE_ID)
+    assertEqual(store:readCustomProfiles()[MY_PROFILE_ID].name, MY_PROFILE_NAME)
     store:saveCustomProfiles({})
-    assertEqual(store:readAllBooksProfileId(), "my_profile")
+    assertEqual(store:readAllBooksProfileId(), MY_PROFILE_ID)
 end)
 
 runTest("broken stored values read as empty", function()
-    local store = SettingsStore.new(buildFakeSettings({ fleuron = "broken" }), buildFakeSettings())
+    local store = SettingsStore.new(buildFakeSettings({ [GLOBAL_SETTINGS_KEY] = "broken" }), buildFakeSettings())
     assertEqual(store:readAllBooksProfileId(), nil)
     assertEqual(next(store:readCustomProfiles()), nil)
-    local store_with_bad_profiles = SettingsStore.new(buildFakeSettings({ fleuron = { custom_profiles = 5 } }), buildFakeSettings())
+    local store_with_bad_profiles = SettingsStore.new(buildFakeSettings({ [GLOBAL_SETTINGS_KEY] = { custom_profiles = 5 } }), buildFakeSettings())
     assertEqual(next(store_with_bad_profiles:readCustomProfiles()), nil)
 end)
 

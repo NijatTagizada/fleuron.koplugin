@@ -6,8 +6,6 @@ package.loaded["ffi/util"] = {
         return (template_text:gsub("%%(%d)", function(position) return tostring(values[tonumber(position)]) end))
     end,
 }
-package.loaded["fleuron/profile_resolver"] = dofile("fleuron/profile_resolver.lua")
-package.loaded["fleuron/builtin_profiles"] = { DEFAULT_PROFILE_ID = "classic" }
 local MainMenu = dofile("fleuron/main_menu.lua")
 
 local passed_count, failed_count = 0, 0
@@ -28,86 +26,40 @@ local function assertEqual(actual_value, expected_value, context)
     end
 end
 
-local CLASSIC = { id = "classic", name = "Classic" }
-local MY_PROFILE = { id = "my_profile", name = "Mine" }
+local MENU_TEXT = "Fleuron"
+local CLASSIC = { name = "Classic" }
 
--- Fake menu_actions over plain state; records every choice.
-local function buildMenuActions(all_books_profile_id, book_profile_id)
-    local menu_state = { all_books_profile_id = all_books_profile_id, book_profile_id = book_profile_id }
+-- Fake menu_actions answering with a fixed choice; counts how often the settings window was opened.
+local function buildMenuActions(profile, is_following_all_books)
+    local menu_state = { opened_window_count = 0 }
     menu_state.actions = {
-        collectProfiles = function()
-            return { CLASSIC, MY_PROFILE }, { classic = CLASSIC, my_profile = MY_PROFILE }
-        end,
-        readAllBooksProfileId = function() return menu_state.all_books_profile_id end,
-        readBookProfileId = function() return menu_state.book_profile_id end,
-        chooseAllBooksProfile = function(profile_id) menu_state.all_books_profile_id = profile_id end,
-        chooseBookProfile = function(profile_id) menu_state.book_profile_id = profile_id end,
+        resolveActiveChoice = function() return profile, is_following_all_books end,
+        openSettingsWindow = function() menu_state.opened_window_count = menu_state.opened_window_count + 1 end,
     }
     return menu_state
 end
 
-local function readItemText(item)
-    return item.text_func and item.text_func() or item.text
+local function readRowText(profile, is_following_all_books)
+    return MainMenu.buildMenuItem(MENU_TEXT, buildMenuActions(profile, is_following_all_books).actions).text_func()
 end
 
-local function findCheckedTexts(items)
-    local checked_texts = {}
-    for _index, item in ipairs(items) do
-        if item.checked_func() then
-            table.insert(checked_texts, readItemText(item))
-        end
-    end
-    return table.concat(checked_texts, ", ")
-end
-
-runTest("menu sits in the typeset menu with two rows", function()
-    local menu_item = MainMenu.buildMenuItem(buildMenuActions(nil, nil).actions)
-    assertEqual(menu_item.text, "Fleuron")
+runTest("row sits in the typeset menu and opens the settings window", function()
+    local menu_state = buildMenuActions(nil, true)
+    local menu_item = MainMenu.buildMenuItem(MENU_TEXT, menu_state.actions)
     assertEqual(menu_item.sorting_hint, "typeset")
-    assertEqual(#menu_item.sub_item_table, 2)
+    assertEqual(menu_item.sub_item_table, nil)
+    menu_item.callback()
+    assertEqual(menu_state.opened_window_count, 1)
 end)
 
-runTest("fresh install shows off everywhere", function()
-    local menu_item = MainMenu.buildMenuItem(buildMenuActions(nil, nil).actions)
-    local all_books_row, book_row = menu_item.sub_item_table[1], menu_item.sub_item_table[2]
-    assertEqual(readItemText(all_books_row), "All books: Off")
-    assertEqual(readItemText(book_row), "This book: same as all books (Off)")
-    assertEqual(findCheckedTexts(all_books_row.sub_item_table), "Off")
-    assertEqual(findCheckedTexts(book_row.sub_item_table), "Same as all books (Off)")
+runTest("row shows the profile and that it comes from all books", function()
+    assertEqual(readRowText(CLASSIC, true), "Fleuron: Classic · all books")
+    assertEqual(readRowText(nil, true), "Fleuron: Off · all books")
 end)
 
-runTest("all books row lists off and every profile and saves the choice", function()
-    local menu_state = buildMenuActions(nil, nil)
-    local all_books_row = MainMenu.buildMenuItem(menu_state.actions).sub_item_table[1]
-    assertEqual(#all_books_row.sub_item_table, 3)
-    all_books_row.sub_item_table[3].callback()
-    assertEqual(menu_state.all_books_profile_id, "my_profile")
-    assertEqual(readItemText(all_books_row), "All books: Mine")
-    assertEqual(findCheckedTexts(all_books_row.sub_item_table), "Mine")
-    all_books_row.sub_item_table[1].callback()
-    assertEqual(menu_state.all_books_profile_id, "off")
-end)
-
-runTest("book row saves its own choice and same as all books clears it", function()
-    local menu_state = buildMenuActions("classic", nil)
-    local book_row = MainMenu.buildMenuItem(menu_state.actions).sub_item_table[2]
-    assertEqual(#book_row.sub_item_table, 4)
-    book_row.sub_item_table[2].callback()
-    assertEqual(menu_state.book_profile_id, "off")
-    assertEqual(readItemText(book_row), "This book: Off")
-    book_row.sub_item_table[4].callback()
-    assertEqual(readItemText(book_row), "This book: Mine")
-    book_row.sub_item_table[1].callback()
-    assertEqual(menu_state.book_profile_id, nil)
-    assertEqual(readItemText(book_row), "This book: same as all books (Classic)")
-end)
-
-runTest("deleted profiles are shown as what is really used", function()
-    local menu_item = MainMenu.buildMenuItem(buildMenuActions("deleted_profile", "also_deleted").actions)
-    local all_books_row, book_row = menu_item.sub_item_table[1], menu_item.sub_item_table[2]
-    assertEqual(readItemText(all_books_row), "All books: Classic")
-    assertEqual(readItemText(book_row), "This book: same as all books (Classic)")
-    assertEqual(findCheckedTexts(book_row.sub_item_table), "Same as all books (Classic)")
+runTest("row shows the book's own choice", function()
+    assertEqual(readRowText(CLASSIC, false), "Fleuron: Classic · this book")
+    assertEqual(readRowText(nil, false), "Fleuron: Off · this book")
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

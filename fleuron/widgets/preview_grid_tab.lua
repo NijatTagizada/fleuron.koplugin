@@ -1,0 +1,121 @@
+-- Base of the settings tabs that show a header, a preview and paged items under it (Presets, Gallery, Layout).
+-- The preview takes the height the header and the items leave, never less than MINIMUM_PREVIEW_HEIGHT; items that
+-- do not fit under it go on pages. A tab sets column_count and focus_role (nil previews the whole page) and defines
+-- buildItems(). The header, built once so its controls keep their state, is the role selector unless the tab
+-- defines its own buildHeader(). Items are ornament cards unless the tab sets row_height and buildPage(page_items).
+local FrameContainer = require("ui/widget/container/framecontainer")
+local Geom = require("ui/geometry")
+local InputContainer = require("ui/widget/container/inputcontainer")
+local UIManager = require("ui/uimanager")
+local VerticalGroup = require("ui/widget/verticalgroup")
+local VerticalSpan = require("ui/widget/verticalspan")
+local OrnamentRole = require("fleuron/ornament_role")
+local UiMetrics = require("fleuron/ui_metrics")
+local ChoiceRow = require("fleuron/widgets/choice_row")
+local OrnamentGrid = require("fleuron/widgets/ornament_grid")
+local OrnamentPreview = require("fleuron/widgets/ornament_preview")
+local PagedGrid = require("fleuron/widgets/paged_grid")
+local _ = require("fleuron_i18n").gettext
+
+local PreviewGridTab = InputContainer:extend{
+    width = nil,
+    height = nil,
+    draft = nil,
+    column_count = nil,
+    row_height = UiMetrics.TILE_HEIGHT,
+    focus_role = nil,
+    on_role_change = nil,
+    show_parent = nil,
+}
+
+local ROLE_TEXTS = {
+    [OrnamentRole.HEADPIECE] = _("Headpiece"),
+    [OrnamentRole.TAILPIECE] = _("Tailpiece"),
+}
+
+local ROLE_CHOICE_TEXTS = {}
+for role_index, role in ipairs(OrnamentRole.ALL) do
+    ROLE_CHOICE_TEXTS[role_index] = ROLE_TEXTS[role]
+end
+
+function PreviewGridTab:init()
+    self.dimen = Geom:new{ w = self.width, h = self.height }
+    self.inner_width = self.width - 2 * UiMetrics.CONTENT_PADDING
+    self.header = self:buildHeader()
+    self:buildTab()
+end
+
+function PreviewGridTab:buildPage(page_items)
+    return OrnamentGrid:new{
+        width = self.inner_width,
+        column_count = self.column_count,
+        tile_height = self.row_height,
+        items = page_items,
+    }
+end
+
+function PreviewGridTab:buildTab()
+    local free_height = self.height - 2 * UiMetrics.CONTENT_PADDING - 2 * UiMetrics.GAP - self.header:getSize().h
+    local paged_grid = PagedGrid:new{
+        width = self.inner_width,
+        max_height = free_height - UiMetrics.MINIMUM_PREVIEW_HEIGHT,
+        column_count = self.column_count,
+        row_height = self.row_height,
+        items = self:buildItems(),
+        buildPage = function(page_items) return self:buildPage(page_items) end,
+        page_number = self.page_number,
+        on_page_change = function(page_number) self:showPage(page_number) end,
+        show_parent = self.show_parent,
+    }
+    self.page_number = paged_grid.page_number
+    self[1] = FrameContainer:new{
+        width = self.width,
+        height = self.height,
+        bordersize = 0,
+        padding = UiMetrics.CONTENT_PADDING,
+        VerticalGroup:new{
+            self.header,
+            VerticalSpan:new{ width = UiMetrics.GAP },
+            OrnamentPreview:new{
+                width = self.inner_width,
+                height = free_height - paged_grid:getSize().h,
+                ornament_settings = self.draft:getOrnamentSettings(),
+                focus_role = self.focus_role,
+            },
+            VerticalSpan:new{ width = UiMetrics.GAP },
+            paged_grid,
+        },
+    }
+end
+
+-- Headpiece | Tailpiece, for the tabs that edit one role's ornament.
+function PreviewGridTab:buildHeader()
+    return ChoiceRow:new{
+        width = self.inner_width,
+        choice_texts = ROLE_CHOICE_TEXTS,
+        selected_index = ChoiceRow.findChoiceIndex(OrnamentRole.ALL, self.focus_role),
+        style = ChoiceRow.STYLE.SEGMENTED,
+        on_choose = function(choice_index) self:chooseRole(OrnamentRole.ALL[choice_index]) end,
+        show_parent = self.show_parent,
+    }
+end
+
+-- The other role opens on the page with its own selected item.
+function PreviewGridTab:chooseRole(role)
+    self.focus_role = role
+    self.page_number = nil
+    self.on_role_change(role)
+    self:redraw()
+end
+
+function PreviewGridTab:redraw()
+    self:buildTab()
+    UIManager:setDirty(self.show_parent, UiMetrics.REFRESH_MODE, self.dimen)
+end
+
+function PreviewGridTab:showPage(page_number)
+    self.page_number = page_number
+    self:redraw()
+end
+
+return PreviewGridTab
