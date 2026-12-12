@@ -1,0 +1,130 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+
+msgid "Fleuron"
+msgstr "Fleuron"
+
+msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
+msgstr "Añade ornamentos tipográficos a los libros: cabeceras al inicio de los capítulos y culdelámparas al final."
+
+msgid "Classic"
+msgstr "Clásico"
+
+msgid "Antique"
+msgstr "Antiguo"
+
+msgid "Modern"
+msgstr "Moderno"
+
+msgid "Poetry"
+msgstr "Poesía"
+
+msgid "Fantasy"
+msgstr "Fantasía"
+
+msgid "Off"
+msgstr "Desactivado"
+
+msgid "Above"
+msgstr "Encima"
+
+msgid "Below"
+msgstr "Debajo"
+
+msgid "Both"
+msgstr "Ambos"
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Space above"
+msgstr "Espacio superior"
+
+msgid "Space below"
+msgstr "Espacio inferior"
+
+msgid "No headpiece: choose one in Gallery."
+msgstr "Sin cabecera: elige una en Galería."
+
+msgid "No tailpiece: choose one in Gallery."
+msgstr "Sin culdelámpara: elige uno en Galería."
+
+msgid "Position"
+msgstr "Posición"
+
+msgid "%1 · all books"
+msgstr "%1 · todos los libros"
+
+msgid "%1 · this book"
+msgstr "%1 · este libro"
+
+msgid "%1: %2"
+msgstr "%1: %2"
+
+msgid "All books"
+msgstr "Todos los libros"
+
+msgid "This book"
+msgstr "Este libro"
+
+msgid "Applies to"
+msgstr "Se aplica a"
+
+msgid "Delete"
+msgstr "Eliminar"
+
+msgid "Rename profile"
+msgstr "Renombrar perfil"
+
+msgid "Delete profile \"%1\"?"
+msgstr "¿Eliminar el perfil «%1»?"
+
+msgid "Rename"
+msgstr "Renombrar"
+
+msgid "Profile name"
+msgstr "Nombre del perfil"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Presets"
+msgstr "Preajustes"
+
+msgid "Gallery"
+msgstr "Galería"
+
+msgid "Layout"
+msgstr "Diseño"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Select at least one ornament."
+msgstr "Selecciona al menos un ornamento."
+
+msgid "OK"
+msgstr "Aceptar"
+
+msgid "Save as profile"
+msgstr "Guardar como perfil"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Preview"
+msgstr "Vista previa"
+
+msgid "Chapter III"
+msgstr "Capítulo III"
+
+msgid "%1 / %2"
+msgstr "%1 / %2"
+
+msgid "Headpiece"
+msgstr "Cabecera"
+
+msgid "Tailpiece"
+msgstr "Culdelámpara"

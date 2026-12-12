@@ -1,0 +1,130 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+
+msgid "Fleuron"
+msgstr "Fleuron"
+
+msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
+msgstr "Добавляет в книги типографские украшения: заставки в начале глав и концовки в конце глав."
+
+msgid "Classic"
+msgstr "Классика"
+
+msgid "Antique"
+msgstr "Старина"
+
+msgid "Modern"
+msgstr "Модерн"
+
+msgid "Poetry"
+msgstr "Поэзия"
+
+msgid "Fantasy"
+msgstr "Фэнтези"
+
+msgid "Off"
+msgstr "Выкл."
+
+msgid "Above"
+msgstr "Сверху"
+
+msgid "Below"
+msgstr "Снизу"
+
+msgid "Both"
+msgstr "Оба"
+
+msgid "Size"
+msgstr "Размер"
+
+msgid "Space above"
+msgstr "Отступ сверху"
+
+msgid "Space below"
+msgstr "Отступ снизу"
+
+msgid "No headpiece: choose one in Gallery."
+msgstr "Нет заставки: выберите её в Галерее."
+
+msgid "No tailpiece: choose one in Gallery."
+msgstr "Нет концовки: выберите её в Галерее."
+
+msgid "Position"
+msgstr "Положение"
+
+msgid "%1 · all books"
+msgstr "%1 · все книги"
+
+msgid "%1 · this book"
+msgstr "%1 · эта книга"
+
+msgid "%1: %2"
+msgstr "%1: %2"
+
+msgid "All books"
+msgstr "Все книги"
+
+msgid "This book"
+msgstr "Эта книга"
+
+msgid "Applies to"
+msgstr "Применить к"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Rename profile"
+msgstr "Переименовать профиль"
+
+msgid "Delete profile \"%1\"?"
+msgstr "Удалить профиль «%1»?"
+
+msgid "Rename"
+msgstr "Переименовать"
+
+msgid "Profile name"
+msgstr "Название профиля"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Presets"
+msgstr "Наборы"
+
+msgid "Gallery"
+msgstr "Галерея"
+
+msgid "Layout"
+msgstr "Макет"
+
+msgid "Apply"
+msgstr "Применить"
+
+msgid "Select at least one ornament."
+msgstr "Выберите хотя бы одно украшение."
+
+msgid "OK"
+msgstr "ОК"
+
+msgid "Save as profile"
+msgstr "Сохранить как профиль"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Preview"
+msgstr "Предпросмотр"
+
+msgid "Chapter III"
+msgstr "Глава III"
+
+msgid "%1 / %2"
+msgstr "%1 / %2"
+
+msgid "Headpiece"
+msgstr "Заставка"
+
+msgid "Tailpiece"
+msgstr "Концовка"
