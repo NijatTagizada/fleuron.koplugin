@@ -6,8 +6,6 @@ local _ = require("fleuron_i18n").gettext
 
 local BuiltinProfiles = {}
 
-local CLASSIC_PROFILE_ID = "classic"
-
 local function buildHeadpiece(ornament_id)
     return {
         ornament_id = ornament_id,
@@ -42,7 +40,7 @@ function BuiltinProfiles.buildDefaultOrnament(role, ornament_id)
 end
 
 BuiltinProfiles.PROFILES = {
-    { id = CLASSIC_PROFILE_ID, name = _("Classic"), headpiece = buildHeadpiece("vd_36"), tailpiece = buildTailpiece("vd_47") },
+    { id = "classic",          name = _("Classic"), headpiece = buildHeadpiece("vd_36"), tailpiece = buildTailpiece("vd_47") },
     { id = "antique",          name = _("Antique"), headpiece = buildHeadpiece("vv_23"), tailpiece = buildTailpiece("vo_43") },
     { id = "modern",           name = _("Modern"),  headpiece = buildHeadpiece("vo_06"), tailpiece = buildTailpiece("vo_58") },
     { id = "poetry",           name = _("Poetry"),  headpiece = buildHeadpiece("vd_47"), tailpiece = buildTailpiece("vo_51") },

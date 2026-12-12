@@ -3,7 +3,7 @@
 local ValueTypes = require("fleuron/core/value_types")
 
 local OrnamentLimits = {
-    HEIGHT_MINIMUM_IN_EM = 1,
+    HEIGHT_MINIMUM_IN_EM = 0.5,
     HEIGHT_MAXIMUM_IN_EM = 6,
     SPACE_MINIMUM_IN_EM = 0,
     SPACE_MAXIMUM_IN_EM = 4,
