@@ -7,14 +7,12 @@ local Device = require("device")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
 local GestureRange = require("ui/gesturerange")
-local HorizontalGroup = require("ui/widget/horizontalgroup")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local TextBoxWidget = require("ui/widget/textboxwidget")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
-local LayoutMath = require("fleuron/core/layout_math")
 local UiMetrics = require("fleuron/screens/ui_metrics")
-local ControlButton = require("fleuron/widgets/control_button")
+local ButtonRow = require("fleuron/widgets/button_row")
 local SeparatorLine = require("fleuron/widgets/separator_line")
 
 local PopupDialog = InputContainer:extend{
@@ -50,7 +48,11 @@ function PopupDialog:init()
                 background = Blitbuffer.COLOR_LIGHT_GRAY,
             })
         end
-        table.insert(content, self:buildButtonRow(buttons))
+        table.insert(content, ButtonRow:new{
+            width = UiMetrics.POPUP_WIDTH,
+            buttons = self:closeBeforeCallbacks(buttons),
+            show_parent = self,
+        })
     end
     self.popup_frame = FrameContainer:new{
         background = Blitbuffer.COLOR_WHITE,
@@ -62,16 +64,13 @@ function PopupDialog:init()
     self[1] = CenterContainer:new{ dimen = self.dimen, self.popup_frame }
 end
 
-function PopupDialog:buildButtonRow(buttons)
-    local button_widths = LayoutMath.splitWidth(UiMetrics.POPUP_WIDTH, #buttons, 0)
-    local row = HorizontalGroup:new{}
-    for button_index, button in ipairs(buttons) do
-        table.insert(row, ControlButton:new{
+-- The same buttons, each closing the dialog before its own callback.
+function PopupDialog:closeBeforeCallbacks(buttons)
+    local closing_buttons = {}
+    for _index, button in ipairs(buttons) do
+        table.insert(closing_buttons, {
             text = button.text,
-            width = button_widths[button_index],
-            bordersize = 0,
-            enabled = button.is_enabled ~= false,
-            show_parent = self,
+            is_enabled = button.is_enabled,
             callback = function()
                 self:onClose()
                 if button.callback then
@@ -80,11 +79,12 @@ function PopupDialog:buildButtonRow(buttons)
             end,
         })
     end
-    return row
+    return closing_buttons
 end
 
 function PopupDialog:onShow()
-    UIManager:setDirty(self, UiMetrics.REFRESH_MODE, self.popup_frame.dimen)
+    -- A function, because the frame knows its place only once it is painted.
+    UIManager:setDirty(self, function() return UiMetrics.REFRESH_MODE, self.popup_frame.dimen end)
 end
 
 function PopupDialog:onTapClose(_arguments, gesture)

@@ -1,5 +1,5 @@
--- Fleuron's settings window: full screen, a title bar with a close button, the Presets · Gallery · Layout tabs and
--- Cancel / Apply under every tab. All tabs work on one draft, made from the profile the book shows when the window
+-- Fleuron's settings window: full screen, a title bar with the profile menu and a close button, the
+-- Presets · Gallery · Layout tabs and Cancel / Apply under every tab. All tabs work on one draft, made from the profile the book shows when the window
 -- opens; the book is not touched until Apply, which saves a changed draft as a custom profile, closes the window
 -- and calls on_apply(profile_id, is_for_all_books). Cancel and the close button drop the draft.
 -- Deleting a profile from the profile menu calls on_profile_delete() so the book re-renders at once; the draft keeps
@@ -13,12 +13,9 @@ local InputContainer = require("ui/widget/container/inputcontainer")
 local TitleBar = require("ui/widget/titlebar")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
-local HorizontalGroup = require("ui/widget/horizontalgroup")
-local InfoMessage = require("ui/widget/infomessage")
 local ActiveChoice = require("fleuron/core/active_choice")
 local CustomProfiles = require("fleuron/core/custom_profiles")
 local GalleryTab = require("fleuron/screens/gallery_tab")
-local LayoutMath = require("fleuron/core/layout_math")
 local LayoutTab = require("fleuron/screens/layout_tab")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local PresetsTab = require("fleuron/screens/presets_tab")
@@ -29,7 +26,8 @@ local ProfileNameDialog = require("fleuron/screens/profile_name_dialog")
 local UiMetrics = require("fleuron/screens/ui_metrics")
 local UiTexts = require("fleuron/screens/ui_texts")
 local ChoiceRow = require("fleuron/widgets/choice_row")
-local ControlButton = require("fleuron/widgets/control_button")
+local ButtonRow = require("fleuron/widgets/button_row")
+local PopupDialog = require("fleuron/widgets/popup_dialog")
 local SeparatorLine = require("fleuron/widgets/separator_line")
 local _ = require("fleuron_i18n").gettext
 
@@ -93,25 +91,15 @@ function SettingsWindow:buildLayout()
 end
 
 function SettingsWindow:buildActionBar()
-    local cancel_width, apply_width = unpack(LayoutMath.splitWidth(self.dimen.w, 2, 0))
     return VerticalGroup:new{
         SeparatorLine:new{ width = self.dimen.w },
-        HorizontalGroup:new{
-            ControlButton:new{
-                text = UiTexts.CANCEL,
-                width = cancel_width,
-                bordersize = 0,
-                show_parent = self,
-                callback = function() self:onClose() end,
+        ButtonRow:new{
+            width = self.dimen.w,
+            buttons = {
+                { text = UiTexts.CANCEL, callback = function() self:onClose() end },
+                { text = _("Apply"), is_preselected = true, callback = function() self:applyDraft() end },
             },
-            ControlButton:new{
-                text = _("Apply"),
-                width = apply_width,
-                bordersize = 0,
-                preselect = true,
-                show_parent = self,
-                callback = function() self:applyDraft() end,
-            },
+            show_parent = self,
         },
     }
 end
@@ -199,7 +187,10 @@ function SettingsWindow:applyDraft()
     if not self.draft:isModified() then
         self:applyProfile(profile_id)
     elseif not self.draft:hasOrnament() then
-        UIManager:show(InfoMessage:new{ text = _("Select at least one ornament.") })
+        UIManager:show(PopupDialog:new{
+            title = _("Select at least one ornament."),
+            button_rows = { { { text = _("OK") } } },
+        })
     elseif CustomProfiles.saveOrnaments(self.settings_store, profile_id, self.draft:copyOrnaments()) then
         self:applyProfile(profile_id)
     else
