@@ -5,8 +5,8 @@
 -- Each opened book gets a new style tweak instance, so the hook is installed once per book.
 -- An error while building our CSS is logged and the user's tweaks are kept: a plugin bug must never break a book.
 local Event = require("ui/event")
-local PluginLogger = require("fleuron/plugin_logger")
-local ValueTypes = require("fleuron/value_types")
+local PluginLogger = require("fleuron/core/plugin_logger")
+local ValueTypes = require("fleuron/core/value_types")
 
 local StyleInjector = {}
 

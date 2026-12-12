@@ -1,11 +1,11 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_profile_catalog.lua`.
 local CLASSIC_ID = "classic"
-package.loaded["fleuron/builtin_profiles"] = {
+package.loaded["fleuron/core/builtin_profiles"] = {
     DEFAULT_PROFILE_ID = CLASSIC_ID,
     PROFILES = { { id = CLASSIC_ID, name = "Classic" }, { id = "modern", name = "Modern" } },
 }
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
-local ProfileCatalog = dofile("fleuron/profile_catalog.lua")
+local ProfileCatalog = dofile("fleuron/core/profile_catalog.lua")
 
 
 local passed_count, failed_count = 0, 0

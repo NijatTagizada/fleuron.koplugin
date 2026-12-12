@@ -1,8 +1,8 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_profile_draft.lua`.
-local HeadpiecePosition = require("fleuron/headpiece_position")
-local OrnamentLimits = require("fleuron/ornament_limits")
-local OrnamentRole = require("fleuron/ornament_role")
-local OFF_PROFILE_ID = require("fleuron/profile_resolver").OFF_PROFILE_ID
+local HeadpiecePosition = require("fleuron/core/headpiece_position")
+local OrnamentLimits = require("fleuron/core/ornament_limits")
+local OrnamentRole = require("fleuron/core/ornament_role")
+local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 local HEADPIECE, TAILPIECE = OrnamentRole.HEADPIECE, OrnamentRole.TAILPIECE
 local HEADPIECE_ID, TAILPIECE_ID, OTHER_ORNAMENT_ID = "head", "tail", "other"
 local MISSING_ORNAMENT_ID = "missing"
@@ -10,7 +10,7 @@ local UNKNOWN_POSITION = "middle"
 local PROFILE_ID = "mine"
 local KNOWN_ORNAMENT_IDS = { [HEADPIECE_ID] = true, [TAILPIECE_ID] = true, [OTHER_ORNAMENT_ID] = true }
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
-package.loaded["fleuron/ornament_catalog"] = {
+package.loaded["fleuron/core/ornament_catalog"] = {
     findPngPath = function(ornament_id)
         if KNOWN_ORNAMENT_IDS[ornament_id] then
             return "ornaments/" .. ornament_id .. ".png"
@@ -18,9 +18,9 @@ package.loaded["fleuron/ornament_catalog"] = {
         return nil
     end,
 }
-local BuiltinProfiles = dofile("fleuron/builtin_profiles.lua")
-package.loaded["fleuron/builtin_profiles"] = BuiltinProfiles
-local ProfileDraft = dofile("fleuron/profile_draft.lua")
+local BuiltinProfiles = dofile("fleuron/core/builtin_profiles.lua")
+package.loaded["fleuron/core/builtin_profiles"] = BuiltinProfiles
+local ProfileDraft = dofile("fleuron/core/profile_draft.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)

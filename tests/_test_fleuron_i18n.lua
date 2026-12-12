@@ -17,7 +17,7 @@ local KOREADER_PREFIX = "koreader:"
 local LOCALE_FOLDER = makeTemporaryFolder()
 writeFile(LOCALE_FOLDER .. "es.po", 'msgid "Off"\nmsgstr "Apagado"\n')
 
-package.loaded["fleuron/plugin_paths"] = { LOCALE_FOLDER = LOCALE_FOLDER }
+package.loaded["fleuron/core/plugin_paths"] = { LOCALE_FOLDER = LOCALE_FOLDER }
 package.loaded["gettext"] = function(message_id) return KOREADER_PREFIX .. message_id end
 G_reader_settings = { readSetting = function(_settings, key) return key == "language" and "es" or nil end }
 local I18n = dofile("fleuron_i18n.lua")

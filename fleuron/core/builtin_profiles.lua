@@ -1,8 +1,8 @@
 -- Built-in presets shipped with the plugin. Users cannot delete them, so DEFAULT_PROFILE_ID is always
 -- available as the last fallback when a chosen profile has been deleted.
 -- Custom profiles have the same fields. Either ornament may be missing.
-local HeadpiecePosition = require("fleuron/headpiece_position")
-local OrnamentRole = require("fleuron/ornament_role")
+local HeadpiecePosition = require("fleuron/core/headpiece_position")
+local OrnamentRole = require("fleuron/core/ornament_role")
 local _ = require("fleuron_i18n").gettext
 
 local BuiltinProfiles = {}

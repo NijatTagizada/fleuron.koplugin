@@ -1,5 +1,5 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_po_parser.lua`.
-local PoParser = dofile("fleuron/po_parser.lua")
+local PoParser = dofile("fleuron/core/po_parser.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)

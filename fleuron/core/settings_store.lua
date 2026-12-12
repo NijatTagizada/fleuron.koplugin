@@ -3,7 +3,7 @@
 -- Two places, like KOReader's own style tweaks: the global settings hold the all-books choice and the user's
 -- custom profiles; the book's settings hold its own choice and the chapter list found in it, kept so the
 -- ornaments are ready before the book is first rendered.
-local ValueTypes = require("fleuron/value_types")
+local ValueTypes = require("fleuron/core/value_types")
 
 local SettingsStore = {}
 SettingsStore.__index = SettingsStore

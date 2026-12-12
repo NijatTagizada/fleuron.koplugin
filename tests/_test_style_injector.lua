@@ -8,7 +8,7 @@ package.loaded["ui/event"] = {
     new = function(_event_class, handler_name) return { handler = handler_name } end,
 }
 
-local StyleInjector = dofile("fleuron/style_injector.lua")
+local StyleInjector = dofile("fleuron/core/style_injector.lua")
 
 local USER_TWEAK_CSS = "p {}"
 local FLEURON_CSS = "h1::before {}"

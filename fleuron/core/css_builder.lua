@@ -8,9 +8,9 @@
 -- Each ornament becomes one rule listing all its targets, so its PNG is embedded only once.
 -- The ornament box holds a single line (a no-break space) whose line-height gives the ornament height:
 -- crengine never splits a single line across pages, while an empty box with a height can be split.
-local HeadpiecePosition = require("fleuron/headpiece_position")
-local ValueTypes = require("fleuron/value_types")
-local XPointerSelector = require("fleuron/xpointer_selector")
+local HeadpiecePosition = require("fleuron/core/headpiece_position")
+local ValueTypes = require("fleuron/core/value_types")
+local XPointerSelector = require("fleuron/core/xpointer_selector")
 
 local CssBuilder = {}
 

@@ -5,8 +5,8 @@ local HorizontalGroup = require("ui/widget/horizontalgroup")
 local LeftContainer = require("ui/widget/container/leftcontainer")
 local TextWidget = require("ui/widget/textwidget")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
-local LayoutMath = require("fleuron/layout_math")
-local UiMetrics = require("fleuron/ui_metrics")
+local LayoutMath = require("fleuron/core/layout_math")
+local UiMetrics = require("fleuron/screens/ui_metrics")
 
 local LabeledRow = WidgetContainer:extend{
     width = nil,

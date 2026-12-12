@@ -4,9 +4,9 @@ package.loaded["logger"] = {
     dbg = function() end, info = function() end, err = function() end,
     warn = function() warning_count = warning_count + 1 end,
 }
-package.loaded["fleuron/xpointer_selector"] = dofile("fleuron/xpointer_selector.lua")
+package.loaded["fleuron/core/xpointer_selector"] = dofile("fleuron/core/xpointer_selector.lua")
 
-local ChapterLocator = dofile("fleuron/chapter_locator.lua")
+local ChapterLocator = dofile("fleuron/core/chapter_locator.lua")
 
 local SECOND_FILE_XPOINTER = "/body/DocFragment[2]"
 

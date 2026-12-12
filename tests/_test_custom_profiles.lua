@@ -1,12 +1,12 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_custom_profiles.lua`.
-local OFF_PROFILE_ID = require("fleuron/profile_resolver").OFF_PROFILE_ID
+local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 local CLASSIC = { id = "classic", name = "Classic" }
 local HEADPIECE = { ornament_id = "head", height_in_em = 3 }
 local TAILPIECE = { ornament_id = "tail", height_in_em = 2 }
 local OTHER_HEADPIECE = { ornament_id = "other", height_in_em = 4 }
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
-package.loaded["fleuron/builtin_profiles"] = { DEFAULT_PROFILE_ID = CLASSIC.id, PROFILES = { CLASSIC } }
-local CustomProfiles = dofile("fleuron/custom_profiles.lua")
+package.loaded["fleuron/core/builtin_profiles"] = { DEFAULT_PROFILE_ID = CLASSIC.id, PROFILES = { CLASSIC } }
+local CustomProfiles = dofile("fleuron/core/custom_profiles.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)

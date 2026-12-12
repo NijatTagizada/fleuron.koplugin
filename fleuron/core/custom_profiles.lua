@@ -1,7 +1,7 @@
 -- Saves the user's custom profiles: a new profile under a free id, or new ornaments for an existing one.
 -- Built-in presets are never changed. Broken entries in the saved list are kept as they are.
-local OrnamentRole = require("fleuron/ornament_role")
-local ProfileCatalog = require("fleuron/profile_catalog")
+local OrnamentRole = require("fleuron/core/ornament_role")
+local ProfileCatalog = require("fleuron/core/profile_catalog")
 
 local CustomProfiles = {}
 

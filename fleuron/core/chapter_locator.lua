@@ -5,9 +5,9 @@
 -- is an image-only page (a cover, an illustration) and is skipped.
 --
 -- Result: a list of { start_selector, fragment_index }, one per distinct chapter start, in TOC order.
-local PluginLogger = require("fleuron/plugin_logger")
-local ValueTypes = require("fleuron/value_types")
-local XPointerSelector = require("fleuron/xpointer_selector")
+local PluginLogger = require("fleuron/core/plugin_logger")
+local ValueTypes = require("fleuron/core/value_types")
+local XPointerSelector = require("fleuron/core/xpointer_selector")
 
 local ChapterLocator = {}
 

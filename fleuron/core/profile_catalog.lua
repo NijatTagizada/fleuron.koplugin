@@ -1,8 +1,8 @@
 -- Puts the user's custom profiles and the built-in presets into one list, in menu order (custom ones first,
 -- newest first), plus a lookup by id. A custom profile cannot replace a built-in one with the same id,
 -- and a custom profile without a text id and name (a broken settings file) is ignored.
-local BuiltinProfiles = require("fleuron/builtin_profiles")
-local ValueTypes = require("fleuron/value_types")
+local BuiltinProfiles = require("fleuron/core/builtin_profiles")
+local ValueTypes = require("fleuron/core/value_types")
 local _ = require("fleuron_i18n").gettext
 
 local ProfileCatalog = {}

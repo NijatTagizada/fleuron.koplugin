@@ -1,6 +1,6 @@
 -- The Presets tab: whether the choice is for all books or this book, a preview of the whole page, and a card for
 -- Off and every profile. A card tap changes only the draft and this tab; the book changes on Apply.
-local PresetCards = require("fleuron/preset_cards")
+local PresetCards = require("fleuron/screens/preset_cards")
 local ChoiceRow = require("fleuron/widgets/choice_row")
 local LabeledRow = require("fleuron/widgets/labeled_row")
 local PreviewGridTab = require("fleuron/widgets/preview_grid_tab")

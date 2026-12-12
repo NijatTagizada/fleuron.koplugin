@@ -1,12 +1,12 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_active_choice.lua`.
-local OFF_PROFILE_ID = require("fleuron/profile_resolver").OFF_PROFILE_ID
+local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 local CLASSIC = { id = "classic", name = "Classic" }
 local MODERN = { id = "modern", name = "Modern" }
 local MY_PROFILE = { id = "my_profile", name = "Mine" }
 local DELETED_PROFILE_ID = "deleted_profile"
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
-package.loaded["fleuron/builtin_profiles"] = { DEFAULT_PROFILE_ID = CLASSIC.id, PROFILES = { CLASSIC, MODERN } }
-local ActiveChoice = dofile("fleuron/active_choice.lua")
+package.loaded["fleuron/core/builtin_profiles"] = { DEFAULT_PROFILE_ID = CLASSIC.id, PROFILES = { CLASSIC, MODERN } }
+local ActiveChoice = dofile("fleuron/core/active_choice.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)

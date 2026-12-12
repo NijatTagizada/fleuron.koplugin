@@ -1,8 +1,8 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_preset_cards.lua`.
-local OFF_PROFILE_ID = require("fleuron/profile_resolver").OFF_PROFILE_ID
+local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
-package.loaded["fleuron/builtin_profiles"] = { DEFAULT_PROFILE_ID = "classic", PROFILES = {} }
-package.loaded["fleuron/ornament_catalog"] = {
+package.loaded["fleuron/core/builtin_profiles"] = { DEFAULT_PROFILE_ID = "classic", PROFILES = {} }
+package.loaded["fleuron/core/ornament_catalog"] = {
     findPngPath = function(ornament_id)
         if ornament_id == "known" or ornament_id == "known_tail" then
             return "ornaments/" .. ornament_id .. ".png"
@@ -10,7 +10,7 @@ package.loaded["fleuron/ornament_catalog"] = {
         return nil
     end,
 }
-local PresetCards = dofile("fleuron/preset_cards.lua")
+local PresetCards = dofile("fleuron/screens/preset_cards.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)

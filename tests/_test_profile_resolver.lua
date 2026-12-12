@@ -1,5 +1,5 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_profile_resolver.lua`.
-local ProfileResolver = dofile("fleuron/profile_resolver.lua")
+local ProfileResolver = dofile("fleuron/core/profile_resolver.lua")
 
 
 local passed_count, failed_count = 0, 0

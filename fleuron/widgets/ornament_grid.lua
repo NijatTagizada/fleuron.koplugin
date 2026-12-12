@@ -5,8 +5,8 @@ local HorizontalSpan = require("ui/widget/horizontalspan")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
-local LayoutMath = require("fleuron/layout_math")
-local UiMetrics = require("fleuron/ui_metrics")
+local LayoutMath = require("fleuron/core/layout_math")
+local UiMetrics = require("fleuron/screens/ui_metrics")
 local OrnamentTile = require("fleuron/widgets/ornament_tile")
 
 local OrnamentGrid = WidgetContainer:extend{

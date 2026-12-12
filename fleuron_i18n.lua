@@ -1,7 +1,7 @@
 -- Translates Fleuron's texts: the plugin's own fleuron/locale/<language>.po first, then KOReader's catalog,
 -- then the English text itself. The language is read once; KOReader asks for a restart when it changes.
-local PluginPaths = require("fleuron/plugin_paths")
-local TranslationCatalog = require("fleuron/translation_catalog")
+local PluginPaths = require("fleuron/core/plugin_paths")
+local TranslationCatalog = require("fleuron/core/translation_catalog")
 local koreaderGettext = require("gettext")
 
 local translations = TranslationCatalog.loadTranslations(PluginPaths.LOCALE_FOLDER,

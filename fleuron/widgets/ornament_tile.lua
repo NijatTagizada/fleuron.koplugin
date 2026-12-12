@@ -8,7 +8,7 @@ local InputContainer = require("ui/widget/container/inputcontainer")
 local Size = require("ui/size")
 local TextWidget = require("ui/widget/textwidget")
 local VerticalGroup = require("ui/widget/verticalgroup")
-local UiMetrics = require("fleuron/ui_metrics")
+local UiMetrics = require("fleuron/screens/ui_metrics")
 local OrnamentImage = require("fleuron/widgets/ornament_image")
 
 local OrnamentTile = InputContainer:extend{

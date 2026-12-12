@@ -2,7 +2,7 @@
 local InputDialog = require("ui/widget/inputdialog")
 local UIManager = require("ui/uimanager")
 local util = require("util")
-local UiTexts = require("fleuron/ui_texts")
+local UiTexts = require("fleuron/screens/ui_texts")
 local _ = require("fleuron_i18n").gettext
 
 local ProfileNameDialog = {}

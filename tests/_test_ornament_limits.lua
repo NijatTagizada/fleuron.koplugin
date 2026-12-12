@@ -1,5 +1,5 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_ornament_limits.lua`.
-local OrnamentLimits = dofile("fleuron/ornament_limits.lua")
+local OrnamentLimits = dofile("fleuron/core/ornament_limits.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)

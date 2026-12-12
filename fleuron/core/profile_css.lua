@@ -1,9 +1,9 @@
 -- Turns a profile into ornament CSS for a book: looks up each ornament's image by id and hands the
 -- styles to CssBuilder. An ornament whose image is unknown is left out, the rest of the profile still applies.
 -- Sizes are kept inside OrnamentLimits.
-local CssBuilder = require("fleuron/css_builder")
-local OrnamentCatalog = require("fleuron/ornament_catalog")
-local OrnamentLimits = require("fleuron/ornament_limits")
+local CssBuilder = require("fleuron/core/css_builder")
+local OrnamentCatalog = require("fleuron/core/ornament_catalog")
+local OrnamentLimits = require("fleuron/core/ornament_limits")
 
 local ProfileCss = {}
 

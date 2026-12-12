@@ -1,5 +1,5 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_settings_store.lua`.
-local SettingsStore = dofile("fleuron/settings_store.lua")
+local SettingsStore = dofile("fleuron/core/settings_store.lua")
 
 local GLOBAL_SETTINGS_KEY = "fleuron"
 local ALL_BOOKS_PROFILE_ID = "modern"

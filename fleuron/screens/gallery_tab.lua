@@ -1,9 +1,9 @@
 -- The Gallery tab: pick the ornament for the headpiece or the tailpiece from all ornaments, with a preview of that
 -- ornament's place. A tap on the chosen ornament takes it out of the role. A tap changes only the draft and this
 -- tab; browsing never re-renders the book.
-local GalleryCards = require("fleuron/gallery_cards")
-local OrnamentCatalog = require("fleuron/ornament_catalog")
-local OrnamentRole = require("fleuron/ornament_role")
+local GalleryCards = require("fleuron/screens/gallery_cards")
+local OrnamentCatalog = require("fleuron/core/ornament_catalog")
+local OrnamentRole = require("fleuron/core/ornament_role")
 local PreviewGridTab = require("fleuron/widgets/preview_grid_tab")
 
 local GalleryTab = PreviewGridTab:extend{

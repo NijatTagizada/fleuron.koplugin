@@ -21,7 +21,7 @@ package.loaded["ui/uimanager"] = {
     nextTick = function(_uimanager, scheduled_function) scheduled_function() end,
     show = function(_uimanager, widget) table.insert(shown_widgets, widget) end,
 }
-package.loaded["fleuron/settings_window"] = { new = function(_window_class, options) return options end }
+package.loaded["fleuron/screens/settings_window"] = { new = function(_window_class, options) return options end }
 
 local WidgetContainer = {}
 function WidgetContainer:extend(subclass)
@@ -50,12 +50,12 @@ end
 G_reader_settings = buildFakeSettings()
 
 local Fleuron = dofile("main.lua")
-local BuiltinProfiles = require("fleuron/builtin_profiles")
+local BuiltinProfiles = require("fleuron/core/builtin_profiles")
 
 local GLOBAL_SETTINGS_KEY = "fleuron"
 local CLASSIC_PROFILE_ID = BuiltinProfiles.DEFAULT_PROFILE_ID
 local USER_TWEAK_CSS = "p {}"
-local OFF_PROFILE_ID = require("fleuron/profile_resolver").OFF_PROFILE_ID
+local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 local PLUGIN_FULLNAME = "Fleuron"
 
 local passed_count, failed_count = 0, 0

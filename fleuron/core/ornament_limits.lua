@@ -1,6 +1,6 @@
 -- Allowed ornament height and spacing, in em. Values are clamped and rounded to the step wherever a profile
 -- is read, so even a broken settings file cannot produce a blurry or page-sized ornament.
-local ValueTypes = require("fleuron/value_types")
+local ValueTypes = require("fleuron/core/value_types")
 
 local OrnamentLimits = {
     HEIGHT_MINIMUM_IN_EM = 1,

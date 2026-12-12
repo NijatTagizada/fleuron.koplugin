@@ -1,5 +1,5 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_layout_math.lua`.
-local LayoutMath = dofile("fleuron/layout_math.lua")
+local LayoutMath = dofile("fleuron/core/layout_math.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)

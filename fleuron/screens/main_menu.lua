@@ -3,7 +3,7 @@
 --
 -- menu_actions: resolveActiveChoice() -> profile or nil, is_following_all_books (see ActiveChoice);
 --               openSettingsWindow()
-local ProfileCatalog = require("fleuron/profile_catalog")
+local ProfileCatalog = require("fleuron/core/profile_catalog")
 local _ = require("fleuron_i18n").gettext
 local T = require("ffi/util").template
 

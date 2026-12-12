@@ -1,10 +1,10 @@
 -- The cards of the Presets tab: "Off" first, then every profile in menu order, each showing its headpiece, or its
 -- tailpiece when it has no headpiece.
-local OrnamentCatalog = require("fleuron/ornament_catalog")
-local OrnamentRole = require("fleuron/ornament_role")
-local ProfileCatalog = require("fleuron/profile_catalog")
-local ProfileResolver = require("fleuron/profile_resolver")
-local ValueTypes = require("fleuron/value_types")
+local OrnamentCatalog = require("fleuron/core/ornament_catalog")
+local OrnamentRole = require("fleuron/core/ornament_role")
+local ProfileCatalog = require("fleuron/core/profile_catalog")
+local ProfileResolver = require("fleuron/core/profile_resolver")
+local ValueTypes = require("fleuron/core/value_types")
 
 local PresetCards = {}
 
