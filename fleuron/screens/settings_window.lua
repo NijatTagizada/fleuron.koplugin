@@ -12,6 +12,7 @@ local TitleBar = require("ui/widget/titlebar")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
+local InfoMessage = require("ui/widget/infomessage")
 local ActiveChoice = require("fleuron/core/active_choice")
 local CustomProfiles = require("fleuron/core/custom_profiles")
 local GalleryTab = require("fleuron/screens/gallery_tab")
@@ -164,11 +165,13 @@ function SettingsWindow:applyProfile(profile_id)
 end
 
 -- A changed custom profile is saved over itself; a changed built-in preset or off becomes a new custom profile
--- under a name the user gives.
+-- under a name the user gives. A changed draft without any ornament is not saved.
 function SettingsWindow:applyDraft()
     local profile_id = self.draft:getSourceProfileId()
     if not self.draft:isModified() then
         self:applyProfile(profile_id)
+    elseif not self.draft:hasOrnament() then
+        UIManager:show(InfoMessage:new{ text = _("Select at least one ornament.") })
     elseif CustomProfiles.isCustomProfileId(self.settings_store, profile_id) then
         CustomProfiles.saveOrnaments(self.settings_store, profile_id, self.draft:copyOrnaments())
         self:applyProfile(profile_id)

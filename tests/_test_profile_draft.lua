@@ -209,5 +209,17 @@ runTest("copy of an off draft has no ornaments", function()
     assertEqual(ornaments[TAILPIECE], nil)
 end)
 
+runTest("a draft has an ornament while one role still has one", function()
+    local draft = ProfileDraft.new(buildProfile())
+    draft:toggleOrnament(HEADPIECE, HEADPIECE_ID)
+    assertEqual(draft:hasOrnament(), true)
+    draft:toggleOrnament(TAILPIECE, TAILPIECE_ID)
+    assertEqual(draft:hasOrnament(), false)
+end)
+
+runTest("an off draft has no ornament", function()
+    assertEqual(ProfileDraft.new(nil):hasOrnament(), false)
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

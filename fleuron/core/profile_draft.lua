@@ -85,6 +85,15 @@ function ProfileDraft:isModified()
     return false
 end
 
+function ProfileDraft:hasOrnament()
+    for _index, role in ipairs(OrnamentRole.ALL) do
+        if self.ornaments[role] then
+            return true
+        end
+    end
+    return false
+end
+
 -- { headpiece = ..., tailpiece = ... } as OrnamentPreview takes it; read it, never change it.
 function ProfileDraft:getOrnamentSettings()
     return self.ornaments
