@@ -30,6 +30,16 @@ ChoiceRow.STYLE = {
     SEGMENTED = "segmented",
 }
 
+-- The selected_index for a row made from values: where value is in the list, or 1 when it is not there.
+function ChoiceRow.findChoiceIndex(values, value)
+    for value_index, listed_value in ipairs(values) do
+        if listed_value == value then
+            return value_index
+        end
+    end
+    return 1
+end
+
 local function buildLine(width, height, color)
     return LineWidget:new{ dimen = Geom:new{ w = width, h = height }, background = color }
 end

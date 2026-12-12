@@ -15,7 +15,6 @@ local ValueStepper = InputContainer:extend{
     value = nil,
     step = nil,
     clampValue = nil,
-    formatValue = nil,
     on_change = nil,
     show_parent = nil,
 }
@@ -46,7 +45,7 @@ function ValueStepper:buildControls(controls_width)
     local decrease_width, value_width, increase_width = unpack(LayoutMath.splitWidth(controls_width, 3, 0))
     return HorizontalGroup:new{
         self:buildStepButton(DECREASE_TEXT, DECREASE, decrease_width),
-        ControlValue:new{ width = value_width, text = self.formatValue(self.value) },
+        ControlValue:new{ width = value_width, text = tostring(self.value) },
         self:buildStepButton(INCREASE_TEXT, INCREASE, increase_width),
     }
 end

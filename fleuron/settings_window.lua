@@ -12,10 +12,10 @@ local TitleBar = require("ui/widget/titlebar")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
-local VerticalSpan = require("ui/widget/verticalspan")
 local ActiveChoice = require("fleuron/active_choice")
 local GalleryTab = require("fleuron/gallery_tab")
 local LayoutMath = require("fleuron/layout_math")
+local LayoutTab = require("fleuron/layout_tab")
 local OrnamentRole = require("fleuron/ornament_role")
 local PresetsTab = require("fleuron/presets_tab")
 local ProfileCatalog = require("fleuron/profile_catalog")
@@ -109,7 +109,14 @@ function SettingsWindow:buildTabOptions(tab_options)
     return tab_options
 end
 
--- The chosen tab's content; tabs that are not built yet stay empty.
+-- Options of the tabs that edit one role; they share the chosen role.
+function SettingsWindow:buildRoleTabOptions()
+    return self:buildTabOptions{
+        focus_role = self.selected_role,
+        on_role_change = function(role) self.selected_role = role end,
+    }
+end
+
 function SettingsWindow:buildTabContent()
     if self.selected_tab_index == PRESETS_TAB_INDEX then
         return PresetsTab:new(self:buildTabOptions{
@@ -119,12 +126,9 @@ function SettingsWindow:buildTabContent()
         })
     end
     if self.selected_tab_index == GALLERY_TAB_INDEX then
-        return GalleryTab:new(self:buildTabOptions{
-            focus_role = self.selected_role,
-            on_role_change = function(role) self.selected_role = role end,
-        })
+        return GalleryTab:new(self:buildRoleTabOptions())
     end
-    return VerticalSpan:new{ width = self.tab_height }
+    return LayoutTab:new(self:buildRoleTabOptions())
 end
 
 function SettingsWindow:buildFrame()

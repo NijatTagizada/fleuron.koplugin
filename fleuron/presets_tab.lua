@@ -36,7 +36,7 @@ function PresetsTab:buildHeader()
     }
 end
 
-function PresetsTab:buildCards()
+function PresetsTab:buildItems()
     return PresetCards.buildCards(self.ordered_profiles, self.draft:getSourceProfileId(),
         function(profile) self:chooseProfile(profile) end)
 end
