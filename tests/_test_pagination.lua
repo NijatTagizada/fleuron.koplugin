@@ -1,5 +1,5 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_pagination.lua`.
-local Pagination = dofile("fleuron/pagination.lua")
+local Pagination = dofile("fleuron/core/pagination.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)

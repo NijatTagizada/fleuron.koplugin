@@ -2,7 +2,7 @@
 -- a press calls on_page_change(page_number) and the owner redraws.
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
-local LayoutMath = require("fleuron/layout_math")
+local LayoutMath = require("fleuron/core/layout_math")
 local ControlButton = require("fleuron/widgets/control_button")
 local ControlValue = require("fleuron/widgets/control_value")
 local _ = require("fleuron_i18n").gettext

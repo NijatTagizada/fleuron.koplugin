@@ -37,7 +37,7 @@ package.loaded["libs/libkoreader-lfs"] = {
     dir = function(folder) return io.popen('ls "' .. folder .. '"'):lines() end,
 }
 
-local OrnamentCatalog = dofile("fleuron/ornament_catalog.lua")
+local OrnamentCatalog = dofile("fleuron/core/ornament_catalog.lua")
 
 local KNOWN_ORNAMENT_ID = "vd_36"
 local NOT_YET_READ_ORNAMENT_ID = "vo_01"

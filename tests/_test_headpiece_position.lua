@@ -1,5 +1,5 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_headpiece_position.lua`.
-local HeadpiecePosition = dofile("fleuron/headpiece_position.lua")
+local HeadpiecePosition = dofile("fleuron/core/headpiece_position.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)

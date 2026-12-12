@@ -1,9 +1,7 @@
 -- The open book's choice of profile: works out from the saved choices which profile it really shows
--- (ProfileResolver's rules, with the built-in default for a deleted all-books profile) and whether that comes from
--- the all-books choice, and saves a new choice.
-local BuiltinProfiles = require("fleuron/builtin_profiles")
-local ProfileCatalog = require("fleuron/profile_catalog")
-local ProfileResolver = require("fleuron/profile_resolver")
+-- (ProfileResolver's rules) and whether that comes from the all-books choice, and saves a new choice.
+local ProfileCatalog = require("fleuron/core/profile_catalog")
+local ProfileResolver = require("fleuron/core/profile_resolver")
 
 local ActiveChoice = {}
 
@@ -15,7 +13,6 @@ function ActiveChoice.resolve(settings_store)
         book_profile_id = book_profile_id,
         all_books_profile_id = settings_store:readAllBooksProfileId(),
         profiles_by_id = profiles_by_id,
-        default_profile_id = BuiltinProfiles.DEFAULT_PROFILE_ID,
     })
     return profile, ProfileResolver.isBookFollowingAllBooks(book_profile_id, profiles_by_id)
 end

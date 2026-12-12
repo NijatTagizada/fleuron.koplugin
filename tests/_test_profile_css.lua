@@ -1,14 +1,14 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_profile_css.lua`.
-local HeadpiecePosition = require("fleuron/headpiece_position")
+local HeadpiecePosition = require("fleuron/core/headpiece_position")
 local HEADPIECE_ID, TAILPIECE_ID = "head", "tail"
 local HEADPIECE_PNG, TAILPIECE_PNG = "HEADPNG", "TAILPNG"
-package.loaded["fleuron/css_builder"] = dofile("fleuron/css_builder.lua")
-package.loaded["fleuron/ornament_catalog"] = {
+package.loaded["fleuron/core/css_builder"] = dofile("fleuron/core/css_builder.lua")
+package.loaded["fleuron/core/ornament_catalog"] = {
     findPngBase64 = function(ornament_id)
         return ({ [HEADPIECE_ID] = HEADPIECE_PNG, [TAILPIECE_ID] = TAILPIECE_PNG })[ornament_id]
     end,
 }
-local ProfileCss = dofile("fleuron/profile_css.lua")
+local ProfileCss = dofile("fleuron/core/profile_css.lua")
 
 
 local passed_count, failed_count = 0, 0

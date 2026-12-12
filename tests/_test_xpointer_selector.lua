@@ -1,5 +1,5 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_xpointer_selector.lua`.
-local XPointerSelector = dofile("fleuron/xpointer_selector.lua")
+local XPointerSelector = dofile("fleuron/core/xpointer_selector.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)

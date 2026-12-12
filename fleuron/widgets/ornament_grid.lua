@@ -1,12 +1,12 @@
 -- Ornament cards in rows of column_count, all the same height, with gaps between them.
--- items: list of { image_path, label, is_selected, callback } (see OrnamentTile).
+-- items: list of { image_path, label, is_selected, callback, hold_callback } (see OrnamentTile).
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local HorizontalSpan = require("ui/widget/horizontalspan")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
-local LayoutMath = require("fleuron/layout_math")
-local UiMetrics = require("fleuron/ui_metrics")
+local LayoutMath = require("fleuron/core/layout_math")
+local UiMetrics = require("fleuron/screens/ui_metrics")
 local OrnamentTile = require("fleuron/widgets/ornament_tile")
 
 local OrnamentGrid = WidgetContainer:extend{
@@ -38,6 +38,7 @@ function OrnamentGrid:init()
             label = item.label,
             is_selected = item.is_selected,
             callback = item.callback,
+            hold_callback = item.hold_callback,
         })
     end
     self[1] = grid

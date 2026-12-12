@@ -1,7 +1,7 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_builtin_profiles.lua`.
-local OrnamentLimits = require("fleuron/ornament_limits")
-local OrnamentRole = require("fleuron/ornament_role")
-local ValueTypes = require("fleuron/value_types")
+local OrnamentLimits = require("fleuron/core/ornament_limits")
+local OrnamentRole = require("fleuron/core/ornament_role")
+local ValueTypes = require("fleuron/core/value_types")
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 package.loaded["libs/libkoreader-lfs"] = {
     attributes = function(path)
@@ -15,8 +15,8 @@ package.loaded["libs/libkoreader-lfs"] = {
     dir = function(folder) return io.popen('ls "' .. folder .. '"'):lines() end,
 }
 package.loaded["ffi/sha2"] = { bin_to_base64 = function(binary_string) return "PNG" .. #binary_string end }
-local OrnamentCatalog = dofile("fleuron/ornament_catalog.lua")
-local BuiltinProfiles = dofile("fleuron/builtin_profiles.lua")
+local OrnamentCatalog = dofile("fleuron/core/ornament_catalog.lua")
+local BuiltinProfiles = dofile("fleuron/core/builtin_profiles.lua")
 
 
 local function describeOrnament(profile, role)
@@ -40,16 +40,6 @@ local function assertEqual(actual_value, expected_value, context)
             .. " got=" .. string.format("%q", tostring(actual_value)), 2)
     end
 end
-
-runTest("default profile is one of the built-in profiles", function()
-    local is_default_found = false
-    for _index, profile in ipairs(BuiltinProfiles.PROFILES) do
-        if profile.id == BuiltinProfiles.DEFAULT_PROFILE_ID then
-            is_default_found = true
-        end
-    end
-    assertEqual(is_default_found, true)
-end)
 
 runTest("every built-in profile has an id, a name and known ornaments", function()
     local seen_ids = {}

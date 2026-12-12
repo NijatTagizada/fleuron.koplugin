@@ -1,8 +1,8 @@
 -- Puts the user's custom profiles and the built-in presets into one list, in menu order (custom ones first,
 -- newest first), plus a lookup by id. A custom profile cannot replace a built-in one with the same id,
 -- and a custom profile without a text id and name (a broken settings file) is ignored.
-local BuiltinProfiles = require("fleuron/builtin_profiles")
-local ValueTypes = require("fleuron/value_types")
+local BuiltinProfiles = require("fleuron/core/builtin_profiles")
+local ValueTypes = require("fleuron/core/value_types")
 local _ = require("fleuron_i18n").gettext
 
 local ProfileCatalog = {}
@@ -34,6 +34,20 @@ function ProfileCatalog.collectProfiles(custom_profiles)
         table.insert(ordered_profiles, profile)
     end
     return ordered_profiles, profiles_by_id
+end
+
+-- True for a profile from the user's list; false for a built-in preset or nil (off). A built-in id always means
+-- the built-in preset, since built-ins win an id clash.
+function ProfileCatalog.isCustomProfile(profile)
+    if profile == nil then
+        return false
+    end
+    for _index, builtin_profile in ipairs(BuiltinProfiles.PROFILES) do
+        if builtin_profile.id == profile.id then
+            return false
+        end
+    end
+    return true
 end
 
 -- The profile's name, or "Off" for no profile.

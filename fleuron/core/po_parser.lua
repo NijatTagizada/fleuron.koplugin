@@ -2,7 +2,7 @@
 -- Handles comments, strings split over several quoted lines and the escapes \n \t \" \\. The header entry
 -- (empty msgid) and untranslated entries (empty msgstr) are left out, so they fall back to English.
 -- Plural forms (msgid_plural) are not read; Fleuron has no plural texts.
-local ValueTypes = require("fleuron/value_types")
+local ValueTypes = require("fleuron/core/value_types")
 
 local PoParser = {}
 

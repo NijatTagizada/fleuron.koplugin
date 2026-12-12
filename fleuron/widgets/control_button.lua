@@ -1,6 +1,6 @@
 -- The settings window's button: a touch target high, with the window's control font. Takes every Button option.
 local Button = require("ui/widget/button")
-local UiMetrics = require("fleuron/ui_metrics")
+local UiMetrics = require("fleuron/screens/ui_metrics")
 
 return Button:extend{
     height = UiMetrics.TOUCH_TARGET_HEIGHT,

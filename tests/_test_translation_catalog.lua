@@ -1,5 +1,5 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_translation_catalog.lua`.
-local TranslationCatalog = dofile("fleuron/translation_catalog.lua")
+local TranslationCatalog = dofile("fleuron/core/translation_catalog.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)

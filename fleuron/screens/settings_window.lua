@@ -2,6 +2,8 @@
 -- Cancel / Apply under every tab. All tabs work on one draft, made from the profile the book shows when the window
 -- opens; the book is not touched until Apply, which saves a changed draft as a custom profile, closes the window
 -- and calls on_apply(profile_id, is_for_all_books). Cancel and the close button drop the draft.
+-- Deleting a profile from the profile menu calls on_profile_delete() so the book re-renders at once; the draft keeps
+-- its choice, or becomes off when its own profile was deleted.
 -- Everything is sized from the current screen and rebuilt when it changes size (window resize, Android rotation).
 local Blitbuffer = require("ffi/blitbuffer")
 local Device = require("device")
@@ -12,18 +14,20 @@ local TitleBar = require("ui/widget/titlebar")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
-local ActiveChoice = require("fleuron/active_choice")
-local CustomProfiles = require("fleuron/custom_profiles")
-local GalleryTab = require("fleuron/gallery_tab")
-local LayoutMath = require("fleuron/layout_math")
-local LayoutTab = require("fleuron/layout_tab")
-local OrnamentRole = require("fleuron/ornament_role")
-local PresetsTab = require("fleuron/presets_tab")
-local ProfileCatalog = require("fleuron/profile_catalog")
-local ProfileDraft = require("fleuron/profile_draft")
-local ProfileNameDialog = require("fleuron/profile_name_dialog")
-local UiMetrics = require("fleuron/ui_metrics")
-local UiTexts = require("fleuron/ui_texts")
+local InfoMessage = require("ui/widget/infomessage")
+local ActiveChoice = require("fleuron/core/active_choice")
+local CustomProfiles = require("fleuron/core/custom_profiles")
+local GalleryTab = require("fleuron/screens/gallery_tab")
+local LayoutMath = require("fleuron/core/layout_math")
+local LayoutTab = require("fleuron/screens/layout_tab")
+local OrnamentRole = require("fleuron/core/ornament_role")
+local PresetsTab = require("fleuron/screens/presets_tab")
+local ProfileCatalog = require("fleuron/core/profile_catalog")
+local ProfileDraft = require("fleuron/core/profile_draft")
+local ProfileMenu = require("fleuron/screens/profile_menu")
+local ProfileNameDialog = require("fleuron/screens/profile_name_dialog")
+local UiMetrics = require("fleuron/screens/ui_metrics")
+local UiTexts = require("fleuron/screens/ui_texts")
 local ChoiceRow = require("fleuron/widgets/choice_row")
 local ControlButton = require("fleuron/widgets/control_button")
 local SeparatorLine = require("fleuron/widgets/separator_line")
@@ -33,6 +37,7 @@ local SettingsWindow = InputContainer:extend{
     title = nil,
     settings_store = nil,
     on_apply = nil,
+    on_profile_delete = nil,
     covers_fullscreen = true,
 }
 
@@ -46,10 +51,14 @@ function SettingsWindow:init()
     local active_profile, is_following_all_books = ActiveChoice.resolve(self.settings_store)
     self.draft = ProfileDraft.new(active_profile)
     self.is_for_all_books = is_following_all_books
-    self.ordered_profiles = ProfileCatalog.collectProfiles(self.settings_store:readCustomProfiles())
+    self:reloadProfiles()
     self.selected_tab_index = PRESETS_TAB_INDEX
     self.selected_role = OrnamentRole.HEADPIECE
     self:buildLayout()
+end
+
+function SettingsWindow:reloadProfiles()
+    self.ordered_profiles, self.profiles_by_id = ProfileCatalog.collectProfiles(self.settings_store:readCustomProfiles())
 end
 
 function SettingsWindow:buildLayout()
@@ -59,6 +68,10 @@ function SettingsWindow:buildLayout()
         width = screen_size.w,
         fullscreen = true,
         title = self.title,
+        left_icon = "appbar.menu",
+        left_icon_tap_callback = function()
+            self:showProfileMenu(self.profiles_by_id[self.draft:getSourceProfileId()])
+        end,
         close_callback = function() self:onClose() end,
         show_parent = self,
     }
@@ -126,6 +139,7 @@ function SettingsWindow:buildTabContent()
             ordered_profiles = self.ordered_profiles,
             is_for_all_books = self.is_for_all_books,
             on_scope_change = function(is_for_all_books) self.is_for_all_books = is_for_all_books end,
+            on_profile_hold = function(profile) self:showProfileMenu(profile) end,
         })
     end
     if self.selected_tab_index == GALLERY_TAB_INDEX then
@@ -157,6 +171,21 @@ function SettingsWindow:onScreenResize()
     return false
 end
 
+-- profile nil means off.
+function SettingsWindow:showProfileMenu(profile)
+    local function showChangedProfiles()
+        self:reloadProfiles()
+        self:redraw()
+    end
+    ProfileMenu.show(self.settings_store, profile, showChangedProfiles, function()
+        self.on_profile_delete()
+        if profile.id == self.draft:getSourceProfileId() then
+            self.draft:chooseProfile(nil)
+        end
+        showChangedProfiles()
+    end)
+end
+
 -- Closes first: applying may re-render the book.
 function SettingsWindow:applyProfile(profile_id)
     self:onClose()
@@ -164,16 +193,17 @@ function SettingsWindow:applyProfile(profile_id)
 end
 
 -- A changed custom profile is saved over itself; a changed built-in preset or off becomes a new custom profile
--- under a name the user gives.
+-- under a name the user gives. A changed draft without any ornament is not saved.
 function SettingsWindow:applyDraft()
     local profile_id = self.draft:getSourceProfileId()
     if not self.draft:isModified() then
         self:applyProfile(profile_id)
-    elseif CustomProfiles.isCustomProfileId(self.settings_store, profile_id) then
-        CustomProfiles.saveOrnaments(self.settings_store, profile_id, self.draft:copyOrnaments())
+    elseif not self.draft:hasOrnament() then
+        UIManager:show(InfoMessage:new{ text = _("Select at least one ornament.") })
+    elseif CustomProfiles.saveOrnaments(self.settings_store, profile_id, self.draft:copyOrnaments()) then
         self:applyProfile(profile_id)
     else
-        ProfileNameDialog.show(function(name)
+        ProfileNameDialog.show(_("Save as profile"), "", function(name)
             self:applyProfile(CustomProfiles.saveNewProfile(self.settings_store, name, self.draft:copyOrnaments()))
         end)
     end

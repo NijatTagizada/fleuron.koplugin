@@ -1,12 +1,12 @@
 -- The settings window's working copy of a profile: tabs change the draft, the book changes only on Apply.
 -- Every ornament in the draft has an image, all sizes inside OrnamentLimits and, for the headpiece, a known
 -- position, so the preview can draw it as it is. A broken or imageless ornament is left out, as the book does.
-local BuiltinProfiles = require("fleuron/builtin_profiles")
-local HeadpiecePosition = require("fleuron/headpiece_position")
-local OrnamentCatalog = require("fleuron/ornament_catalog")
-local OrnamentLimits = require("fleuron/ornament_limits")
-local OrnamentRole = require("fleuron/ornament_role")
-local ProfileResolver = require("fleuron/profile_resolver")
+local BuiltinProfiles = require("fleuron/core/builtin_profiles")
+local HeadpiecePosition = require("fleuron/core/headpiece_position")
+local OrnamentCatalog = require("fleuron/core/ornament_catalog")
+local OrnamentLimits = require("fleuron/core/ornament_limits")
+local OrnamentRole = require("fleuron/core/ornament_role")
+local ProfileResolver = require("fleuron/core/profile_resolver")
 
 local ProfileDraft = {}
 ProfileDraft.__index = ProfileDraft
@@ -79,6 +79,15 @@ end
 function ProfileDraft:isModified()
     for _index, role in ipairs(OrnamentRole.ALL) do
         if not areOrnamentsEqual(self.ornaments[role], self.source_ornaments[role]) then
+            return true
+        end
+    end
+    return false
+end
+
+function ProfileDraft:hasOrnament()
+    for _index, role in ipairs(OrnamentRole.ALL) do
+        if self.ornaments[role] then
             return true
         end
     end

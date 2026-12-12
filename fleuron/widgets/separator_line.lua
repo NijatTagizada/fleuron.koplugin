@@ -2,7 +2,7 @@
 local Blitbuffer = require("ffi/blitbuffer")
 local Geom = require("ui/geometry")
 local LineWidget = require("ui/widget/linewidget")
-local UiMetrics = require("fleuron/ui_metrics")
+local UiMetrics = require("fleuron/screens/ui_metrics")
 
 local SeparatorLine = LineWidget:extend{
     width = nil,

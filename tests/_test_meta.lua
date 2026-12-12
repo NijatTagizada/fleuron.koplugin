@@ -1,5 +1,5 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_meta.lua`.
-local ValueTypes = require("fleuron/value_types")
+local ValueTypes = require("fleuron/core/value_types")
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 
 local plugin_meta = dofile("_meta.lua")

@@ -6,7 +6,7 @@ package.loaded["ffi/util"] = {
         return (template_text:gsub("%%(%d)", function(position) return tostring(values[tonumber(position)]) end))
     end,
 }
-local MainMenu = dofile("fleuron/main_menu.lua")
+local MainMenu = dofile("fleuron/screens/main_menu.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)

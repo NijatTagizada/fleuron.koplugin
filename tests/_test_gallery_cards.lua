@@ -1,8 +1,8 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_gallery_cards.lua`.
-package.loaded["fleuron/ornament_catalog"] = {
+package.loaded["fleuron/core/ornament_catalog"] = {
     findPngPath = function(ornament_id) return "ornaments/" .. ornament_id .. ".png" end,
 }
-local GalleryCards = dofile("fleuron/gallery_cards.lua")
+local GalleryCards = dofile("fleuron/screens/gallery_cards.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)

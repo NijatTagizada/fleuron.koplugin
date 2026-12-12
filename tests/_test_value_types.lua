@@ -1,5 +1,5 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_value_types.lua`.
-local ValueTypes = dofile("fleuron/value_types.lua")
+local ValueTypes = dofile("fleuron/core/value_types.lua")
 
 local SAMPLE_TEXT = "text"
 

@@ -1,5 +1,5 @@
 -- The Gallery tab's cards: every ornament in id order, labelled like "VO-06"; the role's current ornament is selected.
-local OrnamentCatalog = require("fleuron/ornament_catalog")
+local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 
 local GalleryCards = {}
 

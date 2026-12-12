@@ -2,7 +2,7 @@
 local CenterContainer = require("ui/widget/container/centercontainer")
 local Geom = require("ui/geometry")
 local TextWidget = require("ui/widget/textwidget")
-local UiMetrics = require("fleuron/ui_metrics")
+local UiMetrics = require("fleuron/screens/ui_metrics")
 
 local ControlValue = CenterContainer:extend{
     width = nil,

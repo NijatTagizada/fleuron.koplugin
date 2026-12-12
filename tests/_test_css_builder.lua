@@ -1,6 +1,6 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_css_builder.lua`.
-local HeadpiecePosition = require("fleuron/headpiece_position")
-local CssBuilder = dofile("fleuron/css_builder.lua")
+local HeadpiecePosition = require("fleuron/core/headpiece_position")
+local CssBuilder = dofile("fleuron/core/css_builder.lua")
 
 local HEADPIECE_PNG = "HEADPNG"
 local TAILPIECE_PNG = "TAILPNG"

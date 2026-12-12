@@ -16,8 +16,8 @@ end
 package.loaded["ffi/blitbuffer"] = {}
 package.loaded["ui/geometry"] = {}
 package.loaded["ui/uimanager"] = { setDirty = function() end }
-package.loaded["fleuron/layout_math"] = {}
-package.loaded["fleuron/ui_metrics"] = {}
+package.loaded["fleuron/core/layout_math"] = {}
+package.loaded["fleuron/screens/ui_metrics"] = {}
 local ChoiceRow = dofile("fleuron/widgets/choice_row.lua")
 
 local passed_count, failed_count = 0, 0

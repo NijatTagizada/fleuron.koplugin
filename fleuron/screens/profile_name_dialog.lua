@@ -1,17 +1,19 @@
--- Asks for the name of a new custom profile, with the keyboard open.
+-- Asks for a custom profile's name, with the keyboard open.
 local InputDialog = require("ui/widget/inputdialog")
 local UIManager = require("ui/uimanager")
 local util = require("util")
-local UiTexts = require("fleuron/ui_texts")
+local UiTexts = require("fleuron/screens/ui_texts")
 local _ = require("fleuron_i18n").gettext
 
 local ProfileNameDialog = {}
 
--- on_save(name) gets the name trimmed; Save does nothing while the name is empty.
-function ProfileNameDialog.show(on_save)
+-- The box starts with name ("" for a new profile); on_save(name) gets the name trimmed; Save does nothing while
+-- the name is empty.
+function ProfileNameDialog.show(title, name, on_save)
     local dialog
     dialog = InputDialog:new{
-        title = _("Save as profile"),
+        title = title,
+        input = name,
         input_hint = _("Profile name"),
         buttons = {
             {
@@ -24,12 +26,12 @@ function ProfileNameDialog.show(on_save)
                     text = _("Save"),
                     is_enter_default = true,
                     callback = function()
-                        local name = util.trim(dialog:getInputText())
-                        if name == "" then
+                        local new_name = util.trim(dialog:getInputText())
+                        if new_name == "" then
                             return
                         end
                         UIManager:close(dialog)
-                        on_save(name)
+                        on_save(new_name)
                     end,
                 },
             },

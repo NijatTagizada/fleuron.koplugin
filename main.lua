@@ -9,14 +9,14 @@
 -- Only reflowable books (EPUB, FB2, ...) are handled; the plugin stays silent for PDFs and other page-based files.
 local UIManager = require("ui/uimanager")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
-local ActiveChoice = require("fleuron/active_choice")
-local ChapterLocator = require("fleuron/chapter_locator")
-local MainMenu = require("fleuron/main_menu")
-local ProfileCss = require("fleuron/profile_css")
-local SettingsStore = require("fleuron/settings_store")
-local SettingsWindow = require("fleuron/settings_window")
-local StyleInjector = require("fleuron/style_injector")
-local ValueTypes = require("fleuron/value_types")
+local ActiveChoice = require("fleuron/core/active_choice")
+local ChapterLocator = require("fleuron/core/chapter_locator")
+local MainMenu = require("fleuron/screens/main_menu")
+local ProfileCss = require("fleuron/core/profile_css")
+local SettingsStore = require("fleuron/core/settings_store")
+local SettingsWindow = require("fleuron/screens/settings_window")
+local StyleInjector = require("fleuron/core/style_injector")
+local ValueTypes = require("fleuron/core/value_types")
 
 local Fleuron = WidgetContainer:extend{
     name = "fleuron",
@@ -87,6 +87,7 @@ function Fleuron:addToMainMenu(menu_items)
                 title = self.fullname,
                 settings_store = self.settings_store,
                 on_apply = function(profile_id, is_for_all_books) self:applyChoice(profile_id, is_for_all_books) end,
+                on_profile_delete = function() self:refreshOrnaments() end,
             })
         end,
     })

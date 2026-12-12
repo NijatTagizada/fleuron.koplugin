@@ -10,7 +10,7 @@
 --
 -- Example: "/body/DocFragment[3]/body/div/h1/text().0"
 --       -> "DocFragment:nth-of-type(3) > body:nth-of-type(1) > div:nth-of-type(1) > h1:nth-of-type(1)"
-local ValueTypes = require("fleuron/value_types")
+local ValueTypes = require("fleuron/core/value_types")
 
 local XPointerSelector = {}
 

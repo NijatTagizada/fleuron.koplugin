@@ -1,8 +1,8 @@
 -- Finds and reads the plugin's translation file for KOReader's UI language: fleuron/locale/<language>.po.
 -- The full code wins over the bare language ("pt_BR.po" before "pt.po"); "pt-BR" is read as "pt_BR".
-local FileReader = require("fleuron/file_reader")
-local PoParser = require("fleuron/po_parser")
-local ValueTypes = require("fleuron/value_types")
+local FileReader = require("fleuron/core/file_reader")
+local PoParser = require("fleuron/core/po_parser")
+local ValueTypes = require("fleuron/core/value_types")
 
 local TranslationCatalog = {}
 
