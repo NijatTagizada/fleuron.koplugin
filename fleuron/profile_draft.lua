@@ -90,13 +90,23 @@ function ProfileDraft:getOrnamentSettings()
     return self.ornaments
 end
 
+-- A copy of the ornaments to save into a profile; later changes to the draft do not reach it.
+function ProfileDraft:copyOrnaments()
+    return readOrnaments(self.ornaments)
+end
+
 -- Puts the ornament into the role, keeping the role's sizes; an empty role gets the preset sizes.
--- An ornament without an image is ignored.
-function ProfileDraft:chooseOrnament(role, ornament_id)
+-- The role's own ornament empties the role; an ornament without an image is ignored.
+function ProfileDraft:toggleOrnament(role, ornament_id)
+    local ornament = self.ornaments[role]
+    if ornament and ornament.ornament_id == ornament_id then
+        self.ornaments[role] = nil
+        return
+    end
     if not OrnamentCatalog.findPngPath(ornament_id) then
         return
     end
-    local ornament = self.ornaments[role] or BuiltinProfiles.buildDefaultOrnament(role, ornament_id)
+    ornament = ornament or BuiltinProfiles.buildDefaultOrnament(role, ornament_id)
     if ornament then
         ornament.ornament_id = ornament_id
         self.ornaments[role] = ornament

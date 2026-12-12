@@ -26,11 +26,15 @@ local function assertEqual(actual_value, expected_value, context)
     end
 end
 
-runTest("built-in profiles come first, custom ones after", function()
-    local ordered_profiles, profiles_by_id = ProfileCatalog.collectProfiles({ { id = "my_profile", name = "Mine" } })
-    assertEqual(#ordered_profiles, 3)
-    assertEqual(ordered_profiles[1].id, CLASSIC_ID)
-    assertEqual(ordered_profiles[3].id, "my_profile")
+runTest("custom profiles come first, newest first, built-in ones after", function()
+    local ordered_profiles, profiles_by_id = ProfileCatalog.collectProfiles({
+        { id = "my_profile", name = "Mine" },
+        { id = "other_profile", name = "Other" },
+    })
+    assertEqual(#ordered_profiles, 4)
+    assertEqual(ordered_profiles[1].id, "other_profile")
+    assertEqual(ordered_profiles[2].id, "my_profile")
+    assertEqual(ordered_profiles[3].id, CLASSIC_ID)
     assertEqual(profiles_by_id.my_profile.name, "Mine")
 end)
 

@@ -4,8 +4,8 @@ package.loaded["fleuron_i18n"] = { gettext = function(message) return message en
 package.loaded["fleuron/builtin_profiles"] = { DEFAULT_PROFILE_ID = "classic", PROFILES = {} }
 package.loaded["fleuron/ornament_catalog"] = {
     findPngPath = function(ornament_id)
-        if ornament_id == "known" then
-            return "ornaments/known.png"
+        if ornament_id == "known" or ornament_id == "known_tail" then
+            return "ornaments/" .. ornament_id .. ".png"
         end
         return nil
     end,
@@ -33,24 +33,30 @@ end
 local CLASSIC = { id = "classic", name = "Classic", headpiece = { ornament_id = "known" } }
 local MODERN = { id = "modern", name = "Modern", headpiece = { ornament_id = "missing" } }
 local BARE = { id = "bare", name = "Bare" }
-local PROFILES = { CLASSIC, MODERN, BARE }
+local TAIL_ONLY = { id = "tail_only", name = "Tail only", tailpiece = { ornament_id = "known_tail" } }
+local PROFILES = { CLASSIC, MODERN, BARE, TAIL_ONLY }
 
 local function ignoreChoice() end
 
 runTest("Off comes first, then the profiles in order", function()
     local cards = PresetCards.buildCards(PROFILES, CLASSIC.id, ignoreChoice)
-    assertEqual(#cards, 4)
+    assertEqual(#cards, 5)
     assertEqual(cards[1].label, "Off")
     assertEqual(cards[2].label, "Classic")
     assertEqual(cards[4].label, "Bare")
 end)
 
-runTest("each card shows its headpiece; Off, a missing image or no headpiece shows none", function()
+runTest("each card shows its headpiece; Off, a missing image or no ornament shows none", function()
     local cards = PresetCards.buildCards(PROFILES, CLASSIC.id, ignoreChoice)
     assertEqual(cards[1].image_path, nil)
     assertEqual(cards[2].image_path, "ornaments/known.png")
     assertEqual(cards[3].image_path, nil)
     assertEqual(cards[4].image_path, nil)
+end)
+
+runTest("a profile without a headpiece shows its tailpiece", function()
+    local cards = PresetCards.buildCards(PROFILES, CLASSIC.id, ignoreChoice)
+    assertEqual(cards[5].image_path, "ornaments/known_tail.png")
 end)
 
 runTest("only the selected profile's card is selected, also Off", function()

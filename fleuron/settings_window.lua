@@ -1,7 +1,7 @@
 -- Fleuron's settings window: full screen, a title bar with a close button, the Presets · Gallery · Layout tabs and
 -- Cancel / Apply under every tab. All tabs work on one draft, made from the profile the book shows when the window
--- opens; the book is not touched until Apply, which closes the window and calls
--- on_apply(profile_id, is_for_all_books). Cancel and the close button drop the draft.
+-- opens; the book is not touched until Apply, which saves a changed draft as a custom profile, closes the window
+-- and calls on_apply(profile_id, is_for_all_books). Cancel and the close button drop the draft.
 -- Everything is sized from the current screen and rebuilt when it changes size (window resize, Android rotation).
 local Blitbuffer = require("ffi/blitbuffer")
 local Device = require("device")
@@ -13,6 +13,7 @@ local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local ActiveChoice = require("fleuron/active_choice")
+local CustomProfiles = require("fleuron/custom_profiles")
 local GalleryTab = require("fleuron/gallery_tab")
 local LayoutMath = require("fleuron/layout_math")
 local LayoutTab = require("fleuron/layout_tab")
@@ -20,7 +21,9 @@ local OrnamentRole = require("fleuron/ornament_role")
 local PresetsTab = require("fleuron/presets_tab")
 local ProfileCatalog = require("fleuron/profile_catalog")
 local ProfileDraft = require("fleuron/profile_draft")
+local ProfileNameDialog = require("fleuron/profile_name_dialog")
 local UiMetrics = require("fleuron/ui_metrics")
+local UiTexts = require("fleuron/ui_texts")
 local ChoiceRow = require("fleuron/widgets/choice_row")
 local ControlButton = require("fleuron/widgets/control_button")
 local SeparatorLine = require("fleuron/widgets/separator_line")
@@ -82,7 +85,7 @@ function SettingsWindow:buildActionBar()
         SeparatorLine:new{ width = self.dimen.w },
         HorizontalGroup:new{
             ControlButton:new{
-                text = _("Cancel"),
+                text = UiTexts.CANCEL,
                 width = cancel_width,
                 bordersize = 0,
                 show_parent = self,
@@ -155,9 +158,25 @@ function SettingsWindow:onScreenResize()
 end
 
 -- Closes first: applying may re-render the book.
-function SettingsWindow:applyDraft()
+function SettingsWindow:applyProfile(profile_id)
     self:onClose()
-    self.on_apply(self.draft:getSourceProfileId(), self.is_for_all_books)
+    self.on_apply(profile_id, self.is_for_all_books)
+end
+
+-- A changed custom profile is saved over itself; a changed built-in preset or off becomes a new custom profile
+-- under a name the user gives.
+function SettingsWindow:applyDraft()
+    local profile_id = self.draft:getSourceProfileId()
+    if not self.draft:isModified() then
+        self:applyProfile(profile_id)
+    elseif CustomProfiles.isCustomProfileId(self.settings_store, profile_id) then
+        CustomProfiles.saveOrnaments(self.settings_store, profile_id, self.draft:copyOrnaments())
+        self:applyProfile(profile_id)
+    else
+        ProfileNameDialog.show(function(name)
+            self:applyProfile(CustomProfiles.saveNewProfile(self.settings_store, name, self.draft:copyOrnaments()))
+        end)
+    end
 end
 
 function SettingsWindow:onClose()
