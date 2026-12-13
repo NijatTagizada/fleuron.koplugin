@@ -1,17 +1,24 @@
-# Fleuron
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
+    <img src="assets/logo.png" width="340" alt="Fleuron">
+  </picture>
+</p>
 
 A KOReader plugin that adds printer's ornaments to books: a headpiece at the start of each chapter and a tailpiece at its end. The book file is never changed. Works with EPUB and FB2.
 
+<h3 align="center">169 vintage ornaments · 5 ready-made presets · your own profiles</h3>
+
 <p>
-  <img src="screenshots/book_1.png" width="24%" alt="Ornaments in a book">
-  <img src="screenshots/book_2.png" width="24%" alt="Ornaments in a book">
-  <img src="screenshots/book_3.png" width="24%" alt="Ornaments in a book">
-  <img src="screenshots/book_4.png" width="24%" alt="Ornaments in a book">
+  <img src="assets/book_1.png" width="24%" alt="Ornaments in a book">
+  <img src="assets/book_2.png" width="24%" alt="Ornaments in a book">
+  <img src="assets/book_3.png" width="24%" alt="Ornaments in a book">
+  <img src="assets/book_4.png" width="24%" alt="Ornaments in a book">
 </p>
 
 | Presets | Gallery | Layout |
 |---|---|---|
-| ![Presets tab](screenshots/presets.png) | ![Gallery tab](screenshots/gallery.png) | ![Layout tab](screenshots/layout.png) |
+| ![Presets tab](assets/presets.png) | ![Gallery tab](assets/gallery.png) | ![Layout tab](assets/layout.png) |
 
 ## Installation
 
