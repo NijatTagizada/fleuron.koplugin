@@ -128,3 +128,9 @@ msgstr "Заставка"
 
 msgid "Tailpiece"
 msgstr "Концовка"
+
+msgid "Check for updates"
+msgstr "Проверить обновления"
+
+msgid "About"
+msgstr "О плагине"

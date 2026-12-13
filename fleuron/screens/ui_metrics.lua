@@ -15,6 +15,7 @@ local UiMetrics = {
     LABEL_FONT_SIZE = 16,
     CONTENT_PADDING = Size.padding.large,
     GAP = Size.padding.large,
+    MENU_ICON_GAP = Size.padding.default,
     SEPARATOR_LINE_HEIGHT = Size.line.medium,
     BORDER = Size.border.button,
     SELECTED_LINE_THICKNESS = Screen:scaleBySize(3),

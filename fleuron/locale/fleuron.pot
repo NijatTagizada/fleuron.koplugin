@@ -70,16 +70,24 @@ msgstr ""
 msgid "Position"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:17
+#: fleuron/screens/main_menu.lua:20
 msgid "%1 · all books"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:19
+#: fleuron/screens/main_menu.lua:22
 msgid "%1 · this book"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:25
+#: fleuron/screens/main_menu.lua:37
 msgid "%1: %2"
+msgstr ""
+
+#: fleuron/screens/main_menu.lua:41
+msgid "Check for updates"
+msgstr ""
+
+#: fleuron/screens/main_menu.lua:42
+msgid "About"
 msgstr ""
 
 #: fleuron/screens/presets_tab.lua:20
@@ -119,10 +127,6 @@ msgid "Save"
 msgstr ""
 
 #: fleuron/screens/settings_window.lua:43
-msgid "Presets"
-msgstr ""
-
-#: fleuron/screens/settings_window.lua:43
 msgid "Gallery"
 msgstr ""
 
@@ -138,16 +142,20 @@ msgstr ""
 msgid "Select at least one ornament."
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:192
-msgid "OK"
-msgstr ""
-
 #: fleuron/screens/settings_window.lua:197
 msgid "Save as profile"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:5
 msgid "Cancel"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:6
+msgid "OK"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:7
+msgid "Presets"
 msgstr ""
 
 #: fleuron/widgets/ornament_preview.lua:44

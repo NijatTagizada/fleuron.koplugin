@@ -40,7 +40,7 @@ local SettingsWindow = InputContainer:extend{
 }
 
 local PRESETS_TAB_INDEX, GALLERY_TAB_INDEX = 1, 2
-local TAB_TITLES = { _("Presets"), _("Gallery"), _("Layout") }
+local TAB_TITLES = { UiTexts.PRESETS, _("Gallery"), _("Layout") }
 
 function SettingsWindow:init()
     if Device:hasKeys() then
@@ -189,7 +189,7 @@ function SettingsWindow:applyDraft()
     elseif not self.draft:hasOrnament() then
         UIManager:show(PopupDialog:new{
             title = _("Select at least one ornament."),
-            button_rows = { { { text = _("OK") } } },
+            button_rows = { { { text = UiTexts.OK } } },
         })
     elseif CustomProfiles.saveOrnaments(self.settings_store, profile_id, self.draft:copyOrnaments()) then
         self:applyProfile(profile_id)

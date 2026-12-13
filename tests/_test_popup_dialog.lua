@@ -24,7 +24,7 @@ local function stubWidgetClass()
 end
 for _index, module_name in ipairs({
     "ui/widget/container/centercontainer", "ui/widget/container/framecontainer", "ui/widget/container/inputcontainer",
-    "ui/widget/textboxwidget", "ui/widget/verticalgroup", "fleuron/widgets/separator_line",
+    "ui/widget/textboxwidget", "ui/widget/verticalgroup", "ui/widget/verticalspan", "fleuron/widgets/separator_line",
 }) do
     package.loaded[module_name] = stubWidgetClass()
 end
@@ -110,6 +110,21 @@ runTest("a tap outside the box closes the dialog, a tap inside does not", functi
     assertEqual(dialog:onTapClose(nil, buildTap(false)), true)
     assertEqual(#events, 1)
     assertEqual(events[1][1], "close")
+end)
+
+-- The title and message widgets inside the box, in order.
+local function readTextGroup(dialog)
+    return dialog.popup_frame[1][1][1]
+end
+
+runTest("the message sits below the bold title, a dialog without one shows only the title", function()
+    local text_group = readTextGroup(PopupDialog:new{ title = "Title", message = "Message", button_rows = {} })
+    assertEqual(#text_group, 3)
+    assertEqual(text_group[1].text, "Title")
+    assertEqual(text_group[1].bold, true)
+    assertEqual(text_group[3].text, "Message")
+    assertEqual(text_group[3].bold, false)
+    assertEqual(#readTextGroup(buildDialog({})), 1)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

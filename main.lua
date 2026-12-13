@@ -5,13 +5,15 @@
 --   profile, and hook it into the reader's styles, so the ornaments are part of the very first rendering.
 -- - ReaderReady (book rendered, TOC readable): if a profile is active and the book has not been scanned,
 --   find its chapters once, save them in the book's settings and re-render with the ornaments.
--- - Menu row: opens the settings window; a choice applied there is saved and re-renders when the CSS changes.
+-- - Menu row: opens a submenu; its settings window saves an applied choice and re-renders when the CSS changes.
 -- Only reflowable books (EPUB, FB2, ...) are handled; the plugin stays silent for PDFs and other page-based files.
 local UIManager = require("ui/uimanager")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
+local AboutDialog = require("fleuron/screens/about_dialog")
 local ActiveChoice = require("fleuron/core/active_choice")
 local ChapterLocator = require("fleuron/core/chapter_locator")
 local MainMenu = require("fleuron/screens/main_menu")
+local MenuIcons = require("fleuron/screens/menu_icons")
 local ProfileCss = require("fleuron/core/profile_css")
 local SettingsStore = require("fleuron/core/settings_store")
 local SettingsWindow = require("fleuron/screens/settings_window")
@@ -30,6 +32,7 @@ function Fleuron:init()
     self.settings_store = SettingsStore.new(G_reader_settings, self.ui.doc_settings)
     self.ornament_css_text = self:buildOrnamentCss(self:findActiveProfile())
     StyleInjector.install(self.ui, function() return self.ornament_css_text end)
+    MenuIcons.install()
     self.ui.menu:registerToMainMenu(self)
 end
 
@@ -90,6 +93,7 @@ function Fleuron:addToMainMenu(menu_items)
                 on_profile_delete = function() self:refreshOrnaments() end,
             })
         end,
+        openAboutDialog = function() AboutDialog.show(self) end,
     })
 end
 
