@@ -1,4 +1,5 @@
--- A small dialog in the settings window's look, centered over the screen: a bold title, then rows of buttons.
+-- A small dialog in the settings window's look, centered over the screen: a bold title, an optional message,
+-- then rows of buttons.
 -- A tap outside it or the Back key closes it; a button closes it before running its callback, if it has one.
 -- button_rows: list of rows, each a list of { text, callback, is_enabled (default true) }.
 local Blitbuffer = require("ffi/blitbuffer")
@@ -11,12 +12,14 @@ local InputContainer = require("ui/widget/container/inputcontainer")
 local TextBoxWidget = require("ui/widget/textboxwidget")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
+local VerticalSpan = require("ui/widget/verticalspan")
 local UiMetrics = require("fleuron/screens/ui_metrics")
 local ButtonRow = require("fleuron/widgets/button_row")
 local SeparatorLine = require("fleuron/widgets/separator_line")
 
 local PopupDialog = InputContainer:extend{
     title = nil,
+    message = nil,
     button_rows = nil,
 }
 
@@ -27,17 +30,16 @@ function PopupDialog:init()
         self.key_events.Close = { { Device.input.group.Back } }
     end
     self.ges_events.TapClose = { GestureRange:new{ ges = "tap", range = self.dimen } }
+    local text_group = VerticalGroup:new{ self:buildText(self.title, UiMetrics.CONTROL_FONT_SIZE, true) }
+    if self.message then
+        table.insert(text_group, VerticalSpan:new{ width = UiMetrics.GAP })
+        table.insert(text_group, self:buildText(self.message, UiMetrics.LABEL_FONT_SIZE, false))
+    end
     local content = VerticalGroup:new{
         FrameContainer:new{
             bordersize = 0,
             padding = UiMetrics.CONTENT_PADDING,
-            TextBoxWidget:new{
-                text = self.title,
-                face = UiMetrics.getFace(UiMetrics.CONTROL_FONT_SIZE),
-                bold = true,
-                alignment = "center",
-                width = UiMetrics.POPUP_WIDTH - 2 * UiMetrics.CONTENT_PADDING,
-            },
+            text_group,
         },
         SeparatorLine:new{ width = UiMetrics.POPUP_WIDTH },
     }
@@ -62,6 +64,16 @@ function PopupDialog:init()
         content,
     }
     self[1] = CenterContainer:new{ dimen = self.dimen, self.popup_frame }
+end
+
+function PopupDialog:buildText(text, font_size, is_bold)
+    return TextBoxWidget:new{
+        text = text,
+        face = UiMetrics.getFace(font_size),
+        bold = is_bold,
+        alignment = "center",
+        width = UiMetrics.POPUP_WIDTH - 2 * UiMetrics.CONTENT_PADDING,
+    }
 end
 
 -- The same buttons, each closing the dialog before its own callback.

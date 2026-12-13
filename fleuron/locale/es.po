@@ -128,3 +128,9 @@ msgstr "Cabecera"
 
 msgid "Tailpiece"
 msgstr "Culdelámpara"
+
+msgid "Check for updates"
+msgstr "Buscar actualizaciones"
+
+msgid "About"
+msgstr "Acerca de"
