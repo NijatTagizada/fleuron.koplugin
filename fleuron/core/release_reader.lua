@@ -4,13 +4,13 @@
 local ValueTypes = require("fleuron/core/value_types")
 local VersionNumber = require("fleuron/core/version_number")
 
-local ReleaseReader = {
-    ASSET_NAME = "fleuron.koplugin.zip",
-}
+local ReleaseReader = {}
+
+local ASSET_NAME = "fleuron.koplugin.zip"
 
 local function findDownloadUrl(assets)
     for _index, asset in ipairs(ValueTypes.readTable(assets) or {}) do
-        if ValueTypes.isTable(asset) and asset.name == ReleaseReader.ASSET_NAME
+        if ValueTypes.isTable(asset) and asset.name == ASSET_NAME
                 and ValueTypes.isNonEmptyString(asset.browser_download_url) then
             return asset.browser_download_url
         end

@@ -1,9 +1,5 @@
--- Installs a release ZIP over the plugin folder, keeping the old folder until the new one is in place.
--- prepareUpdate (slow) unpacks the ZIP next to the plugin folder and checks it;
--- installPreparedUpdate (fast) swaps the folders with renames, so a failure never leaves a half-written
--- plugin: the old folder is renamed back. KOReader loads only folders ending in ".koplugin", so the work
--- folders next to the plugin are never loaded.
--- Never raises: failures come back as nil and a short error text.
+-- Installs a release ZIP over the plugin folder: the folders are swapped with renames and the old one is renamed back
+-- on failure. Work folders next to the plugin don't end in ".koplugin", so KOReader never loads them. Never raises.
 local Archiver = require("ffi/archiver")
 local FileUtil = require("ffi/util")
 local lfs = require("libs/libkoreader-lfs")
