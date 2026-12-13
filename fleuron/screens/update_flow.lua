@@ -26,9 +26,21 @@ local function showDialog(title, message, button_rows)
     })
 end
 
+-- reason is nil when the subprocess sent nothing back.
 local function showError(title, reason)
-    showDialog(title, tostring(reason) .. "\n\n"
-        .. T(_("You can also download the update from %1"), ProjectLinks.RELEASES_PAGE_URL))
+    local releases_page_text = T(_("You can also download the update from %1"), ProjectLinks.RELEASES_PAGE_URL)
+    showDialog(title, reason and (tostring(reason) .. "\n\n" .. releases_page_text) or releases_page_text)
+end
+
+-- Runs in the subprocess. Returns true and the update (nil when there is none), or nil and an error text.
+-- Only plain values can go back to the main process, and the decoded GitHub answer holds LuaJSON's
+-- null markers, which are functions; so the answer is read here.
+local function fetchUpdate(installed_version)
+    local release_list, error_text = GithubReleases.fetchReleaseList()
+    if not release_list then
+        return nil, error_text
+    end
+    return true, ReleaseReader.readUpdate(release_list, installed_version)
 end
 
 -- Runs in the subprocess. Returns true, or nil and an error text.
@@ -97,16 +109,17 @@ end
 function UpdateFlow.checkForUpdates(plugin)
     NetworkMgr:runWhenOnline(function()
         Trapper:wrap(function()
-            local is_completed, release_list, error_text = Trapper:dismissableRunInSubprocess(
-                GithubReleases.fetchReleaseList, _("Checking for updates…"))
+            local is_completed, is_fetched, update_or_error = Trapper:dismissableRunInSubprocess(function()
+                return fetchUpdate(plugin.version)
+            end, _("Checking for updates…"))
             if not is_completed then
                 return
             end
-            if not release_list then
-                showError(_("Could not check for updates."), error_text)
+            if not is_fetched then
+                showError(_("Could not check for updates."), update_or_error)
                 return
             end
-            local update = ReleaseReader.readUpdate(release_list, plugin.version)
+            local update = update_or_error
             if update then
                 showUpdate(plugin, update)
             else
