@@ -53,12 +53,16 @@ local function fetchUpdate(installed_version)
 end
 
 -- Returns true, or nil and an error text.
-local function downloadAndPrepare(plugin_folder, download_url)
-    local is_downloaded, error_text = GithubReleases.downloadFile(download_url, PluginInstaller.findZipPath(plugin_folder))
+local function downloadAndInstall(plugin_folder, download_url)
+    local is_downloaded, download_error = GithubReleases.downloadFile(download_url, PluginInstaller.findZipPath(plugin_folder))
     if not is_downloaded then
-        return nil, error_text
+        return nil, download_error
     end
-    return PluginInstaller.prepareUpdate(plugin_folder)
+    local is_prepared, prepare_error = PluginInstaller.prepareUpdate(plugin_folder)
+    if not is_prepared then
+        return nil, prepare_error
+    end
+    return PluginInstaller.installPreparedUpdate(plugin_folder)
 end
 
 local function installUpdate(plugin, update)
@@ -68,11 +72,8 @@ local function installUpdate(plugin, update)
         return
     end
     local is_installed, error_text = runWithMessage(_("Downloading the update…"), function()
-        return downloadAndPrepare(plugin.path, update.download_url)
+        return downloadAndInstall(plugin.path, update.download_url)
     end)
-    if is_installed then
-        is_installed, error_text = PluginInstaller.installPreparedUpdate(plugin.path)
-    end
     if not is_installed then
         showError(install_failed_text, error_text)
         return
