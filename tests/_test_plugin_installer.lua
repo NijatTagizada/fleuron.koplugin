@@ -62,16 +62,30 @@ end
 function FakeReader:close() end
 
 package.loaded["ffi/archiver"] = { Reader = FakeReader }
-package.loaded["ffi/util"] = { purgeDir = function(folder) return runShell('rm -rf "' .. folder .. '"') end }
+-- Like KOReader's purgeDir: removes what is inside first (following a link), then the folder itself.
+package.loaded["ffi/util"] = {
+    purgeDir = function(folder)
+        runShell('rm -rf "' .. folder .. '"/* "' .. folder .. '"/.[!.]*')
+        return runShell('rm -rf "' .. folder .. '"')
+    end,
+}
+-- Like LuaFileSystem: attributes follows links, symlinkattributes reports them as "link".
+local function readMode(path)
+    if runShell('test -d "' .. path .. '"') then
+        return "directory"
+    end
+    if runShell('test -f "' .. path .. '"') then
+        return "file"
+    end
+    return nil
+end
 package.loaded["libs/libkoreader-lfs"] = {
-    attributes = function(path)
-        if runShell('test -d "' .. path .. '"') then
-            return "directory"
+    attributes = readMode,
+    symlinkattributes = function(path)
+        if runShell('test -L "' .. path .. '"') then
+            return "link"
         end
-        if runShell('test -f "' .. path .. '"') then
-            return "file"
-        end
-        return nil
+        return readMode(path)
     end,
 }
 local PluginInstaller = dofile("fleuron/core/plugin_installer.lua")
@@ -193,12 +207,19 @@ runTest("a backup left from an earlier run does not block the update", function(
     assertOnlyPluginLeft()
 end)
 
-runTest("work files left by a stopped download are removed, the plugin is kept", function()
+runTest("a plugin folder that links to a development copy is never changed or emptied", function()
     setUpPlugins(NEW_PLUGIN_ENTRIES)
-    writeFile(PLUGINS_FOLDER .. "/fleuron.update/fleuron.koplugin/main.lua", "half unpacked")
-    PluginInstaller.removeWorkFiles(PLUGIN_FOLDER)
-    assertOldPluginKept()
-    assertOnlyPluginLeft()
+    local development_folder = PLUGINS_FOLDER .. "/development"
+    runShell('mv "' .. PLUGIN_FOLDER .. '" "' .. development_folder .. '"')
+    runShell('ln -s "' .. development_folder .. '" "' .. PLUGIN_FOLDER .. '"')
+    assertEqual(PluginInstaller.prepareUpdate(PLUGIN_FOLDER), true)
+    local is_installed, error_text = PluginInstaller.installPreparedUpdate(PLUGIN_FOLDER)
+    assertEqual(is_installed, nil)
+    assertEqual(error_text, "the plugin folder is a link; update the folder it points to")
+    assertEqual(runShell('test -L "' .. PLUGIN_FOLDER .. '"'), true, "link kept")
+    assertEqual(readFile(development_folder .. "/main.lua"), "old main")
+    assertEqual(readFile(development_folder .. "/fleuron/core/old_module.lua"), "old module")
+    assertEqual(isFolder(PLUGINS_FOLDER .. "/fleuron.update"), false, "unpack folder")
 end)
 
 runShell('rm -rf "' .. PLUGINS_FOLDER .. '"')

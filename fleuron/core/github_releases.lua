@@ -1,5 +1,5 @@
 -- Talks to GitHub Releases over HTTP: the release list and the download of a release file.
--- Blocks until the answer arrives or times out, so the caller runs it outside the UI (e.g. in a subprocess).
+-- Blocks until the answer arrives or times out; the caller shows a message meanwhile.
 -- Never raises: failures come back as nil and a short error text.
 local http = require("socket/http")
 local json = require("json")

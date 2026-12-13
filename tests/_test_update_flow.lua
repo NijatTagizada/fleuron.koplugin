@@ -1,9 +1,8 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_update_flow.lua`.
--- KOReader's network, Trapper and widgets are fakes; release reading and version numbers are the real modules.
+-- KOReader's network and widgets are fakes; release reading and version numbers are the real modules.
 local events, shown_widgets = {}, {}
 local fake_github = {}
 local fake_installer = {}
-local is_task_stopped = false
 
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 package.loaded["ffi/util"] = {
@@ -13,48 +12,37 @@ package.loaded["ffi/util"] = {
     end,
 }
 package.loaded["ui/network/manager"] = { runWhenOnline = function(_manager, callback) callback() end }
--- Like KOReader's serializer: functions cannot be sent back from the subprocess.
-local function holdsFunction(value)
-    if type(value) == "function" then
-        return true
-    end
-    if type(value) == "table" then
-        for key, field in pairs(value) do
-            if holdsFunction(key) or holdsFunction(field) then
-                return true
-            end
-        end
-    end
-    return false
-end
--- Like KOReader's Trapper: when the results cannot be sent back, only "completed" comes back.
-package.loaded["ui/trapper"] = {
-    wrap = function(_trapper, wrapped_function) wrapped_function() end,
-    dismissableRunInSubprocess = function(_trapper, task, message)
-        table.insert(events, "subprocess: " .. message)
-        if is_task_stopped then
-            return false
-        end
-        local results = { n = 0 }
-        local function pack(...)
-            results = { n = select("#", ...), ... }
-        end
-        pack(task())
-        if holdsFunction(results) then
-            return true
-        end
-        return true, unpack(results, 1, results.n)
+package.loaded["ui/widget/infomessage"] = {
+    new = function(_message_class, options)
+        table.insert(events, "message: " .. options.text)
+        options.is_message = true
+        return options
     end,
 }
 package.loaded["ui/uimanager"] = {
-    show = function(_uimanager, widget) table.insert(shown_widgets, widget) end,
-    close = function(_uimanager, widget) table.insert(events, { "close", widget }) end,
+    -- The "Checking…"/"Downloading…" messages are only recorded as events, so shown_widgets holds the dialogs.
+    show = function(_uimanager, widget)
+        if not widget.is_message then
+            table.insert(shown_widgets, widget)
+        end
+    end,
+    close = function(_uimanager, widget)
+        if not widget.is_message then
+            table.insert(events, { "close", widget })
+        end
+    end,
+    forceRePaint = function() end,
     restartKOReader = function() table.insert(events, "restart") end,
 }
 package.loaded["ui/widget/textviewer"] = { new = function(_viewer_class, options) options.kind = "viewer" return options end }
 package.loaded["fleuron/widgets/popup_dialog"] = { new = function(_dialog_class, options) options.kind = "dialog" return options end }
 package.loaded["fleuron/core/github_releases"] = {
-    fetchReleaseList = function() return fake_github.release_list, fake_github.error_text end,
+    fetchReleaseList = function()
+        if fake_github.raised_error then
+            error(fake_github.raised_error)
+        end
+        return fake_github.release_list, fake_github.error_text
+    end,
     downloadFile = function(url, file_path)
         table.insert(events, "download " .. url .. " -> " .. file_path)
         return fake_github.is_downloaded, fake_github.download_error
@@ -64,7 +52,6 @@ package.loaded["fleuron/core/plugin_installer"] = {
     findZipPath = function(plugin_folder) return plugin_folder .. ".zip" end,
     prepareUpdate = function() table.insert(events, "prepare") return fake_installer.is_prepared, fake_installer.error_text end,
     installPreparedUpdate = function() table.insert(events, "install") return fake_installer.is_installed, fake_installer.error_text end,
-    removeWorkFiles = function() table.insert(events, "remove work files") end,
 }
 local UpdateFlow = dofile("fleuron/screens/update_flow.lua")
 
@@ -100,7 +87,7 @@ local NEWER_RELEASE_LIST = {
 
 -- Fresh fakes: GitHub answers with release_list, downloads and installs succeed.
 local function startCheck(release_list, error_text)
-    events, shown_widgets, is_task_stopped = {}, {}, false
+    events, shown_widgets = {}, {}
     fake_github = { release_list = release_list, error_text = error_text, is_downloaded = true }
     fake_installer = { is_prepared = true, is_installed = true }
 end
@@ -125,7 +112,7 @@ end
 runTest("without a newer release the installed version is shown as up to date", function()
     startCheck({ { tag_name = "v1.0.0" } })
     UpdateFlow.checkForUpdates(PLUGIN)
-    assertEqual(events[1], "subprocess: Checking for updates…")
+    assertEqual(events[1], "message: Checking for updates…")
     assertEqual(#shown_widgets, 1)
     assertEqual(shown_widgets[1].title, "Fleuron is up to date.")
     assertEqual(shown_widgets[1].message, "v1.0.0")
@@ -150,18 +137,12 @@ runTest("JSON nulls in GitHub's answer do not stop the check", function()
     assertEqual(shown_widgets[1].text, "v1.1.0\n")
 end)
 
-runTest("a check whose subprocess sends nothing back shows only the releases page", function()
-    startCheck(nil, nil)
+runTest("an error while checking comes back as its text", function()
+    startCheck(NEWER_RELEASE_LIST)
+    fake_github.raised_error = "attempt to index a nil value"
     UpdateFlow.checkForUpdates(PLUGIN)
     assertEqual(shown_widgets[1].title, "Could not check for updates.")
-    assertEqual(shown_widgets[1].message:find("nil", 1, true), nil, shown_widgets[1].message)
-end)
-
-runTest("a stopped check shows nothing", function()
-    startCheck(NEWER_RELEASE_LIST)
-    is_task_stopped = true
-    UpdateFlow.checkForUpdates(PLUGIN)
-    assertEqual(#shown_widgets, 0)
+    assertContains(shown_widgets[1].message, "attempt to index a nil value")
 end)
 
 runTest("a newer release shows its notes before anything is downloaded", function()
@@ -180,7 +161,7 @@ runTest("Download and install downloads next to the plugin, installs and offers 
     startCheck(NEWER_RELEASE_LIST)
     downloadAndInstall()
     assertEqual(events[2][1], "close")
-    assertEqual(events[3], "subprocess: Downloading the update…")
+    assertEqual(events[3], "message: Downloading the update…")
     assertEqual(events[4], "download " .. ZIP_URL .. " -> /plugins/fleuron.koplugin.zip")
     assertEqual(events[5], "prepare")
     assertEqual(events[6], "install")
@@ -206,15 +187,6 @@ runTest("a failed install shows the reason", function()
     assertEqual(events[#events], "install")
     assertEqual(shown_widgets[2].title, "Could not install the update.")
     assertContains(shown_widgets[2].message, "permission denied")
-end)
-
-runTest("a stopped download removes its work files and shows nothing", function()
-    startCheck(NEWER_RELEASE_LIST)
-    UpdateFlow.checkForUpdates(PLUGIN)
-    is_task_stopped = true
-    findButton(shown_widgets[1].buttons_table, "Download and install").callback()
-    assertEqual(events[#events], "remove work files")
-    assertEqual(#shown_widgets, 1)
 end)
 
 runTest("a release without the plugin ZIP downloads nothing", function()
