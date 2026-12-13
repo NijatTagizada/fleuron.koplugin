@@ -1,0 +1,175 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: it\n"
+
+msgid "Fleuron"
+msgstr "Fleuron"
+
+msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
+msgstr "Aggiunge fregi tipografici ai libri: testatine all'inizio dei capitoli e finalini alla fine."
+
+msgid "Classic"
+msgstr "Classico"
+
+msgid "Antique"
+msgstr "Antico"
+
+msgid "Modern"
+msgstr "Moderno"
+
+msgid "Poetry"
+msgstr "Poesia"
+
+msgid "Fantasy"
+msgstr "Fantasy"
+
+msgid "Off"
+msgstr "Disattivato"
+
+msgid "Above"
+msgstr "Sopra"
+
+msgid "Below"
+msgstr "Sotto"
+
+msgid "Both"
+msgstr "Entrambi"
+
+msgid "Size"
+msgstr "Dimensione"
+
+msgid "Space above"
+msgstr "Spazio sopra"
+
+msgid "Space below"
+msgstr "Spazio sotto"
+
+msgid "No headpiece: choose one in Gallery."
+msgstr "Nessuna testatina: scegline una nella Galleria."
+
+msgid "No tailpiece: choose one in Gallery."
+msgstr "Nessun finalino: scegline uno nella Galleria."
+
+msgid "Position"
+msgstr "Posizione"
+
+msgid "%1 · all books"
+msgstr "%1 · tutti i libri"
+
+msgid "%1 · this book"
+msgstr "%1 · questo libro"
+
+msgid "%1: %2"
+msgstr "%1: %2"
+
+msgid "All books"
+msgstr "Tutti i libri"
+
+msgid "This book"
+msgstr "Questo libro"
+
+msgid "Applies to"
+msgstr "Si applica a"
+
+msgid "Delete"
+msgstr "Elimina"
+
+msgid "Rename profile"
+msgstr "Rinomina profilo"
+
+msgid "Delete profile \"%1\"?"
+msgstr "Eliminare il profilo «%1»?"
+
+msgid "Rename"
+msgstr "Rinomina"
+
+msgid "Profile name"
+msgstr "Nome del profilo"
+
+msgid "Save"
+msgstr "Salva"
+
+msgid "Presets"
+msgstr "Preimpostazioni"
+
+msgid "Gallery"
+msgstr "Galleria"
+
+msgid "Layout"
+msgstr "Layout"
+
+msgid "Apply"
+msgstr "Applica"
+
+msgid "Select at least one ornament."
+msgstr "Seleziona almeno un fregio."
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Save as profile"
+msgstr "Salva come profilo"
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "Preview"
+msgstr "Anteprima"
+
+msgid "Chapter III"
+msgstr "Capitolo III"
+
+msgid "%1 / %2"
+msgstr "%1 / %2"
+
+msgid "Headpiece"
+msgstr "Testatina"
+
+msgid "Tailpiece"
+msgstr "Finalino"
+
+msgid "Check for updates"
+msgstr "Controlla aggiornamenti"
+
+msgid "About"
+msgstr "Informazioni"
+
+msgid "%1 %2 is available"
+msgstr "%1 %2 è disponibile"
+
+msgid "%1 %2 is installed."
+msgstr "%1 %2 è installato."
+
+msgid "%1 is up to date."
+msgstr "%1 è aggiornato."
+
+msgid "Checking for updates…"
+msgstr "Controllo aggiornamenti…"
+
+msgid "Could not check for updates."
+msgstr "Impossibile controllare gli aggiornamenti."
+
+msgid "Could not install the update."
+msgstr "Impossibile installare l'aggiornamento."
+
+msgid "Download and install"
+msgstr "Scarica e installa"
+
+msgid "Downloading the update…"
+msgstr "Download dell'aggiornamento…"
+
+msgid "Later"
+msgstr "Più tardi"
+
+msgid "Restart"
+msgstr "Riavvia"
+
+msgid "Restart KOReader to use it."
+msgstr "Riavvia KOReader per usarlo."
+
+msgid "This release has no download file."
+msgstr "Questa versione non ha un file da scaricare."
+
+msgid "You can also download the update from %1"
+msgstr "Puoi anche scaricare l'aggiornamento da %1"
