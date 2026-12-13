@@ -1,5 +1,5 @@
 -- Installs a release ZIP over the plugin folder, keeping the old folder until the new one is in place.
--- prepareUpdate (slow, may run in a subprocess) unpacks the ZIP next to the plugin folder and checks it;
+-- prepareUpdate (slow) unpacks the ZIP next to the plugin folder and checks it;
 -- installPreparedUpdate (fast) swaps the folders with renames, so a failure never leaves a half-written
 -- plugin: the old folder is renamed back. KOReader loads only folders ending in ".koplugin", so the work
 -- folders next to the plugin are never loaded.
@@ -22,8 +22,9 @@ local function buildSiblingPath(plugin_folder, name)
     return plugin_folder:match("^(.*)/[^/]+$") .. "/" .. name
 end
 
+-- symlinkattributes does not follow links, so a link is never emptied through.
 local function removeFolder(folder)
-    if lfs.attributes(folder, "mode") == "directory" then
+    if lfs.symlinkattributes(folder, "mode") == "directory" then
         FileUtil.purgeDir(folder)
     end
 end
@@ -37,7 +38,7 @@ local function unpackZip(zip_path, target_folder)
     local error_text
     for entry in archive:iterate() do
         if not archive:extractToPath(entry.path, target_folder .. "/" .. entry.path) then
-            error_text = archive.err or "cannot unpack " .. entry.path
+            error_text = archive.err or ("cannot unpack " .. entry.path)
             break
         end
     end
@@ -56,6 +57,13 @@ local function hasRequiredFiles(folder)
         end
     end
     return true
+end
+
+-- Removes the downloaded ZIP, the unpacked update and the backup.
+local function removeWorkFiles(plugin_folder)
+    os.remove(buildSiblingPath(plugin_folder, ZIP_FILE_NAME))
+    removeFolder(buildSiblingPath(plugin_folder, UNPACK_FOLDER_NAME))
+    removeFolder(buildSiblingPath(plugin_folder, BACKUP_FOLDER_NAME))
 end
 
 -- Where the release ZIP is downloaded to: next to the plugin folder, so the swap stays on one disk.
@@ -84,7 +92,12 @@ function PluginInstaller.prepareUpdate(plugin_folder)
 end
 
 -- Puts the prepared plugin in place of the installed one. Returns true, or nil and an error text.
+-- A plugin folder that is a link (a development setup) is left alone: the swap would replace the link.
 function PluginInstaller.installPreparedUpdate(plugin_folder)
+    if lfs.symlinkattributes(plugin_folder, "mode") == "link" then
+        removeWorkFiles(plugin_folder)
+        return nil, "the plugin folder is a link; update the folder it points to"
+    end
     local unpack_folder = buildSiblingPath(plugin_folder, UNPACK_FOLDER_NAME)
     local backup_folder = buildSiblingPath(plugin_folder, BACKUP_FOLDER_NAME)
     removeFolder(backup_folder)
@@ -99,15 +112,8 @@ function PluginInstaller.installPreparedUpdate(plugin_folder)
         removeFolder(unpack_folder)
         return nil, tostring(install_error)
     end
-    PluginInstaller.removeWorkFiles(plugin_folder)
+    removeWorkFiles(plugin_folder)
     return true
-end
-
--- Removes the downloaded ZIP, the unpacked update and the backup, e.g. after the user stopped the download.
-function PluginInstaller.removeWorkFiles(plugin_folder)
-    os.remove(PluginInstaller.findZipPath(plugin_folder))
-    removeFolder(buildSiblingPath(plugin_folder, UNPACK_FOLDER_NAME))
-    removeFolder(buildSiblingPath(plugin_folder, BACKUP_FOLDER_NAME))
 end
 
 return PluginInstaller
