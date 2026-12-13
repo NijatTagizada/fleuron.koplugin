@@ -3,8 +3,9 @@
 -- Flow:
 -- - init (before the book's first rendering): build the CSS from the saved chapter list and the active
 --   profile, and hook it into the reader's styles, so the ornaments are part of the very first rendering.
--- - ReaderReady (book rendered, TOC readable): if a profile is active and the book has not been scanned,
---   find its chapters once, save them in the book's settings and re-render with the ornaments.
+-- - ReaderReady (book rendered, TOC readable) and TocReset (custom TOC edited, book re-rendered): if a profile is
+--   active and the book was never scanned or its TOC changed since, find its chapters, save them in the book's
+--   settings and re-render with the ornaments.
 -- - Menu row: opens a submenu; its settings window saves an applied choice and re-renders when the CSS changes.
 -- Only reflowable books (EPUB, FB2, ...) are handled; the plugin stays silent for PDFs and other page-based files.
 local UIManager = require("ui/uimanager")
@@ -37,13 +38,16 @@ function Fleuron:init()
     self.ui.menu:registerToMainMenu(self)
 end
 
--- Runs on the next tick so the other modules finish handling ReaderReady before a re-render starts.
-function Fleuron:onReaderReady()
+-- Runs on the next tick so the other modules finish handling the event before a re-render starts.
+function Fleuron:scheduleRefresh()
     if not self.settings_store then
         return
     end
     UIManager:nextTick(function() self:refreshOrnaments() end)
 end
+
+Fleuron.onReaderReady = Fleuron.scheduleRefresh
+Fleuron.onTocReset = Fleuron.scheduleRefresh
 
 -- The active profile for this book, or nil for no ornaments.
 function Fleuron:findActiveProfile()
@@ -64,11 +68,20 @@ function Fleuron:buildOrnamentCss(profile)
     return css_text
 end
 
+-- Finds the chapters when the book was never scanned or its TOC changed since.
+function Fleuron:locateChaptersIfTocChanged()
+    local toc_signature = ChapterLocator.readTocSignature(self.ui)
+    if self.settings_store:readBookChapters() and self.settings_store:readBookTocSignature() == toc_signature then
+        return
+    end
+    self.settings_store:saveBookChapters(ChapterLocator.locateChapters(self.ui), toc_signature)
+end
+
 -- Scans the book if needed and re-renders only when the CSS changed.
 function Fleuron:refreshOrnaments()
     local profile = self:findActiveProfile()
-    if profile and not self.settings_store:readBookChapters() then
-        self.settings_store:saveBookChapters(ChapterLocator.locateChapters(self.ui))
+    if profile then
+        self:locateChaptersIfTocChanged()
     end
     local css_text = self:buildOrnamentCss(profile)
     if css_text ~= self.ornament_css_text then

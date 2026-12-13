@@ -11,6 +11,7 @@ SettingsStore.__index = SettingsStore
 local GLOBAL_SETTINGS_KEY = "fleuron"
 local BOOK_PROFILE_KEY = "fleuron_profile_id"
 local BOOK_CHAPTERS_KEY = "fleuron_chapters"
+local BOOK_TOC_SIGNATURE_KEY = "fleuron_toc_signature"
 
 -- global_settings: G_reader_settings; book_settings: the open book's doc_settings.
 function SettingsStore.new(global_settings, book_settings)
@@ -65,8 +66,14 @@ function SettingsStore:readBookChapters()
     return ValueTypes.readTable(self.book_settings:readSetting(BOOK_CHAPTERS_KEY))
 end
 
-function SettingsStore:saveBookChapters(chapters)
+-- Signature of the TOC the saved chapters were found in; only compared, so a broken value just means "changed".
+function SettingsStore:readBookTocSignature()
+    return self.book_settings:readSetting(BOOK_TOC_SIGNATURE_KEY)
+end
+
+function SettingsStore:saveBookChapters(chapters, toc_signature)
     self.book_settings:saveSetting(BOOK_CHAPTERS_KEY, chapters)
+    self.book_settings:saveSetting(BOOK_TOC_SIGNATURE_KEY, toc_signature)
 end
 
 return SettingsStore

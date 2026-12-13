@@ -15,7 +15,10 @@ package.loaded["libs/libkoreader-lfs"] = {
     end,
     dir = function(folder) return io.popen('ls "' .. folder .. '"'):lines() end,
 }
-package.loaded["ffi/sha2"] = { bin_to_base64 = function(binary_string) return "PNG" .. #binary_string end }
+package.loaded["ffi/sha2"] = {
+    bin_to_base64 = function(binary_string) return "PNG" .. #binary_string end,
+    md5 = function(text) return "md5(" .. text .. ")" end,
+}
 local shown_widgets = {}
 package.loaded["ui/uimanager"] = {
     nextTick = function(_uimanager, scheduled_function) scheduled_function() end,
@@ -91,6 +94,7 @@ local function assertEqual(actual_value, expected_value, context)
 end
 
 -- A reader with one rolling book whose TOC has two chapters, each in its own file.
+-- toc_scan_count counts first-word lookups: the slow part of finding chapters.
 local function buildFakeUi(doc_settings)
     local fake_ui = {
         rolling = {},
@@ -98,18 +102,19 @@ local function buildFakeUi(doc_settings)
         handled_events = {},
         registered_menus = 0,
         toc_scan_count = 0,
+        toc_entries = { { xpointer = "/body/DocFragment[2]" }, { xpointer = "/body/DocFragment[3]" } },
         styletweak = { getCssText = function() return USER_TWEAK_CSS end },
-        document = {
-            getNextVisibleWordStart = function(_document, xpointer)
-                return xpointer .. "/body/h2/text().0"
-            end,
-        },
+    }
+    fake_ui.document = {
+        getNextVisibleWordStart = function(_document, xpointer)
+            if xpointer == fake_ui.toc_entries[1].xpointer then
+                fake_ui.toc_scan_count = fake_ui.toc_scan_count + 1
+            end
+            return xpointer .. "/body/h2/text().0"
+        end,
     }
     fake_ui.toc = {
-        fillToc = function(toc_module)
-            fake_ui.toc_scan_count = fake_ui.toc_scan_count + 1
-            toc_module.toc = { { xpointer = "/body/DocFragment[2]" }, { xpointer = "/body/DocFragment[3]" } }
-        end,
+        fillToc = function(toc_module) toc_module.toc = fake_ui.toc_entries end,
     }
     fake_ui.menu = { registerToMainMenu = function() fake_ui.registered_menus = fake_ui.registered_menus + 1 end }
     fake_ui.handleEvent = function(_ui, event) table.insert(fake_ui.handled_events, event.handler) end
@@ -197,6 +202,62 @@ runTest("choosing a profile for all books scans the book and shows ornaments", f
     assertEqual(G_reader_settings.stored_values[GLOBAL_SETTINGS_KEY].all_books_profile_id, CLASSIC_PROFILE_ID)
     assertEqual(fake_ui.toc_scan_count, 1)
     assertEqual(hasOrnaments(fake_ui), true)
+end)
+
+runTest("a changed TOC finds the chapters again and re-renders with them", function()
+    resetGlobalSettings()
+    G_reader_settings:saveSetting(GLOBAL_SETTINGS_KEY, { all_books_profile_id = CLASSIC_PROFILE_ID })
+    local doc_settings = buildFakeSettings()
+    local plugin, fake_ui = openBook(doc_settings)
+    plugin:onReaderReady()
+    table.insert(fake_ui.toc_entries, { xpointer = "/body/DocFragment[4]" })
+    plugin:onTocReset()
+    assertEqual(fake_ui.toc_scan_count, 2)
+    assertEqual(#doc_settings.stored_values.fleuron_chapters, 3)
+    assertEqual(#fake_ui.handled_events, 2)
+end)
+
+runTest("a TOC reset with the same TOC neither scans nor re-renders", function()
+    resetGlobalSettings()
+    G_reader_settings:saveSetting(GLOBAL_SETTINGS_KEY, { all_books_profile_id = CLASSIC_PROFILE_ID })
+    local plugin, fake_ui = openBook(buildFakeSettings())
+    plugin:onReaderReady()
+    plugin:onTocReset()
+    assertEqual(fake_ui.toc_scan_count, 1)
+    assertEqual(#fake_ui.handled_events, 1)
+end)
+
+runTest("a TOC changed while the book was closed is found again on opening", function()
+    resetGlobalSettings()
+    G_reader_settings:saveSetting(GLOBAL_SETTINGS_KEY, { all_books_profile_id = CLASSIC_PROFILE_ID })
+    local doc_settings = buildFakeSettings()
+    openBook(doc_settings):onReaderReady()
+    local reopened_plugin, reopened_ui = openBook(doc_settings)
+    reopened_ui.toc_entries = { { xpointer = "/body/DocFragment[5]" } }
+    reopened_plugin:onReaderReady()
+    assertEqual(reopened_ui.toc_scan_count, 1)
+    assertEqual(#doc_settings.stored_values.fleuron_chapters, 1)
+    assertEqual(#reopened_ui.handled_events, 1)
+end)
+
+runTest("chapters saved without a TOC signature are found again once", function()
+    resetGlobalSettings()
+    G_reader_settings:saveSetting(GLOBAL_SETTINGS_KEY, { all_books_profile_id = CLASSIC_PROFILE_ID })
+    local doc_settings = buildFakeSettings()
+    openBook(doc_settings):onReaderReady()
+    doc_settings:delSetting("fleuron_toc_signature")
+    local reopened_plugin, reopened_ui = openBook(doc_settings)
+    reopened_plugin:onReaderReady()
+    reopened_plugin:onTocReset()
+    assertEqual(reopened_ui.toc_scan_count, 1)
+    assertEqual(#reopened_ui.handled_events, 0)
+end)
+
+runTest("a TOC reset with ornaments off does not scan", function()
+    resetGlobalSettings()
+    local plugin, fake_ui = openBook(buildFakeSettings())
+    plugin:onTocReset()
+    assertEqual(fake_ui.toc_scan_count, 0)
 end)
 
 -- Taps an entry of the plugin's submenu in the Typeset menu.

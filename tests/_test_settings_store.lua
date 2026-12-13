@@ -97,5 +97,12 @@ runTest("chapter list is kept per book; unscanned and broken read as nil", funct
     assertEqual(SettingsStore.new(buildFakeSettings(), buildFakeSettings({ fleuron_chapters = "broken" })):readBookChapters(), nil)
 end)
 
+runTest("TOC signature is saved with the chapter list", function()
+    local store = SettingsStore.new(buildFakeSettings(), buildFakeSettings())
+    assertEqual(store:readBookTocSignature(), nil)
+    store:saveBookChapters({}, "signature")
+    assertEqual(store:readBookTocSignature(), "signature")
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)
