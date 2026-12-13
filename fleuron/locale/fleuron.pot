@@ -158,55 +158,55 @@ msgstr ""
 msgid "Presets"
 msgstr ""
 
-#: fleuron/screens/update_flow.lua:31
+#: fleuron/screens/update_flow.lua:30
 msgid "You can also download the update from %1"
 msgstr ""
 
-#: fleuron/screens/update_flow.lua:44
+#: fleuron/screens/update_flow.lua:65
 msgid "Could not install the update."
 msgstr ""
 
-#: fleuron/screens/update_flow.lua:46
+#: fleuron/screens/update_flow.lua:67
 msgid "This release has no download file."
 msgstr ""
 
-#: fleuron/screens/update_flow.lua:52
+#: fleuron/screens/update_flow.lua:70
 msgid "Downloading the update…"
 msgstr ""
 
-#: fleuron/screens/update_flow.lua:65
+#: fleuron/screens/update_flow.lua:80
 msgid "%1 %2 is installed."
 msgstr ""
 
-#: fleuron/screens/update_flow.lua:66
+#: fleuron/screens/update_flow.lua:81
 msgid "Restart KOReader to use it."
 msgstr ""
 
-#: fleuron/screens/update_flow.lua:68
+#: fleuron/screens/update_flow.lua:83
 msgid "Later"
 msgstr ""
 
-#: fleuron/screens/update_flow.lua:69
+#: fleuron/screens/update_flow.lua:84
 msgid "Restart"
 msgstr ""
 
-#: fleuron/screens/update_flow.lua:78
+#: fleuron/screens/update_flow.lua:92
 msgid "%1 %2 is available"
 msgstr ""
 
-#: fleuron/screens/update_flow.lua:85
+#: fleuron/screens/update_flow.lua:99
 msgid "Download and install"
 msgstr ""
 
-#: fleuron/screens/update_flow.lua:101
+#: fleuron/screens/update_flow.lua:113
 msgid "Checking for updates…"
 msgstr ""
 
-#: fleuron/screens/update_flow.lua:106
+#: fleuron/screens/update_flow.lua:117
 msgid "Could not check for updates."
 msgstr ""
 
-#: fleuron/screens/update_flow.lua:113
+#: fleuron/screens/update_flow.lua:124
 msgid "%1 is up to date."
 msgstr ""
 
