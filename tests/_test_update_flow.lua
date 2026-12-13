@@ -13,6 +13,21 @@ package.loaded["ffi/util"] = {
     end,
 }
 package.loaded["ui/network/manager"] = { runWhenOnline = function(_manager, callback) callback() end }
+-- Like KOReader's serializer: functions cannot be sent back from the subprocess.
+local function holdsFunction(value)
+    if type(value) == "function" then
+        return true
+    end
+    if type(value) == "table" then
+        for key, field in pairs(value) do
+            if holdsFunction(key) or holdsFunction(field) then
+                return true
+            end
+        end
+    end
+    return false
+end
+-- Like KOReader's Trapper: when the results cannot be sent back, only "completed" comes back.
 package.loaded["ui/trapper"] = {
     wrap = function(_trapper, wrapped_function) wrapped_function() end,
     dismissableRunInSubprocess = function(_trapper, task, message)
@@ -20,7 +35,15 @@ package.loaded["ui/trapper"] = {
         if is_task_stopped then
             return false
         end
-        return true, task()
+        local results = { n = 0 }
+        local function pack(...)
+            results = { n = select("#", ...), ... }
+        end
+        pack(task())
+        if holdsFunction(results) then
+            return true
+        end
+        return true, unpack(results, 1, results.n)
     end,
 }
 package.loaded["ui/uimanager"] = {
@@ -114,6 +137,24 @@ runTest("a failed check shows the reason and the releases page", function()
     assertEqual(shown_widgets[1].title, "Could not check for updates.")
     assertContains(shown_widgets[1].message, "HTTP 503")
     assertContains(shown_widgets[1].message, "https://github.com/NijatTagizada/fleuron.koplugin/releases")
+end)
+
+runTest("JSON nulls in GitHub's answer do not stop the check", function()
+    local json_null = function() end
+    startCheck({
+        { tag_name = "v1.1.0", body = json_null, assets = { { name = "fleuron.koplugin.zip", label = json_null,
+            browser_download_url = ZIP_URL } } },
+    })
+    UpdateFlow.checkForUpdates(PLUGIN)
+    assertEqual(shown_widgets[1].title, "Fleuron v1.1.0 is available")
+    assertEqual(shown_widgets[1].text, "v1.1.0\n")
+end)
+
+runTest("a check whose subprocess sends nothing back shows only the releases page", function()
+    startCheck(nil, nil)
+    UpdateFlow.checkForUpdates(PLUGIN)
+    assertEqual(shown_widgets[1].title, "Could not check for updates.")
+    assertEqual(shown_widgets[1].message:find("nil", 1, true), nil, shown_widgets[1].message)
 end)
 
 runTest("a stopped check shows nothing", function()
