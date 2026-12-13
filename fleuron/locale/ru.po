@@ -134,3 +134,42 @@ msgstr "Проверить обновления"
 
 msgid "About"
 msgstr "О плагине"
+
+msgid "%1 %2 is available"
+msgstr "Доступен %1 %2"
+
+msgid "%1 %2 is installed."
+msgstr "%1 %2 установлен."
+
+msgid "%1 is up to date."
+msgstr "У вас последняя версия %1."
+
+msgid "Checking for updates…"
+msgstr "Проверка обновлений…"
+
+msgid "Could not check for updates."
+msgstr "Не удалось проверить обновления."
+
+msgid "Could not install the update."
+msgstr "Не удалось установить обновление."
+
+msgid "Download and install"
+msgstr "Скачать и установить"
+
+msgid "Downloading the update…"
+msgstr "Загрузка обновления…"
+
+msgid "Later"
+msgstr "Позже"
+
+msgid "Restart"
+msgstr "Перезапустить"
+
+msgid "Restart KOReader to use it."
+msgstr "Перезапустите KOReader, чтобы применить обновление."
+
+msgid "This release has no download file."
+msgstr "У этого выпуска нет файла для загрузки."
+
+msgid "You can also download the update from %1"
+msgstr "Обновление также можно скачать здесь: %1"

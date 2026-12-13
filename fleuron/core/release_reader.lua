@@ -50,7 +50,7 @@ function ReleaseReader.readUpdate(releases_data, installed_version)
     end
     local notes = {}
     for _index, newer_release in ipairs(newer_releases) do
-        table.insert(notes, "v" .. newer_release.version .. "\n" .. readPlainNotes(newer_release.release.body))
+        table.insert(notes, VersionNumber.formatLabel(newer_release.version) .. "\n" .. readPlainNotes(newer_release.release.body))
     end
     return {
         version = newer_releases[1].version,

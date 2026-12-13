@@ -26,6 +26,10 @@ local about_dialog_plugins = {}
 package.loaded["fleuron/screens/about_dialog"] = {
     show = function(plugin_info) table.insert(about_dialog_plugins, plugin_info) end,
 }
+local update_check_plugins = {}
+package.loaded["fleuron/screens/update_flow"] = {
+    checkForUpdates = function(plugin) table.insert(update_check_plugins, plugin) end,
+}
 local menu_icon_install_count = 0
 package.loaded["fleuron/screens/menu_icons"] = {
     ICON_FIELD = "fleuron_icon",
@@ -66,7 +70,7 @@ local CLASSIC_PROFILE_ID = "classic"
 local USER_TWEAK_CSS = "p {}"
 local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 local PLUGIN_FULLNAME = "Fleuron"
-local PRESETS_ITEM_INDEX, ABOUT_ITEM_INDEX = 1, 3
+local PRESETS_ITEM_INDEX, UPDATES_ITEM_INDEX, ABOUT_ITEM_INDEX = 1, 2, 3
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -247,6 +251,13 @@ runTest("About shows the plugin's own name, version and description", function()
     local plugin = openBook(buildFakeSettings())
     tapSubmenuItem(plugin, ABOUT_ITEM_INDEX)
     assertEqual(about_dialog_plugins[#about_dialog_plugins], plugin)
+end)
+
+runTest("Check for updates checks for this plugin", function()
+    resetGlobalSettings()
+    local plugin = openBook(buildFakeSettings())
+    tapSubmenuItem(plugin, UPDATES_ITEM_INDEX)
+    assertEqual(update_check_plugins[#update_check_plugins], plugin)
 end)
 
 runTest("menu icons are installed when a book opens", function()

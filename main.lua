@@ -18,6 +18,7 @@ local ProfileCss = require("fleuron/core/profile_css")
 local SettingsStore = require("fleuron/core/settings_store")
 local SettingsWindow = require("fleuron/screens/settings_window")
 local StyleInjector = require("fleuron/core/style_injector")
+local UpdateFlow = require("fleuron/screens/update_flow")
 local ValueTypes = require("fleuron/core/value_types")
 
 local Fleuron = WidgetContainer:extend{
@@ -93,6 +94,7 @@ function Fleuron:addToMainMenu(menu_items)
                 on_profile_delete = function() self:refreshOrnaments() end,
             })
         end,
+        checkForUpdates = function() UpdateFlow.checkForUpdates(self) end,
         openAboutDialog = function() AboutDialog.show(self) end,
     })
 end

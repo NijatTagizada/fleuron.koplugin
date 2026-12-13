@@ -2,7 +2,7 @@
 -- e.g. "Fleuron: Classic · all books". Tapping it opens a submenu: Presets, Check for updates, About.
 --
 -- menu_actions: resolveActiveChoice() -> profile or nil, is_following_all_books (see ActiveChoice);
---               openSettingsWindow(); openAboutDialog()
+--               openSettingsWindow(); checkForUpdates(); openAboutDialog()
 local ProfileCatalog = require("fleuron/core/profile_catalog")
 local MenuIcons = require("fleuron/screens/menu_icons")
 local UiTexts = require("fleuron/screens/ui_texts")
@@ -26,7 +26,6 @@ local function buildSubmenuItem(text, icon_name, callback)
         text = text,
         [MenuIcons.ICON_FIELD] = icon_name,
         callback = callback,
-        enabled = callback ~= nil,
     }
 end
 
@@ -37,7 +36,7 @@ function MainMenu.buildMenuItem(menu_text, menu_actions)
         sorting_hint = "typeset",
         sub_item_table = {
             buildSubmenuItem(UiTexts.PRESETS, "presets", menu_actions.openSettingsWindow),
-            buildSubmenuItem(_("Check for updates"), "check_for_updates", nil),
+            buildSubmenuItem(_("Check for updates"), "check_for_updates", menu_actions.checkForUpdates),
             buildSubmenuItem(_("About"), "about", menu_actions.openAboutDialog),
         },
     }
