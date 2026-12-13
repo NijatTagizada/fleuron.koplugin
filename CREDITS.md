@@ -9,3 +9,7 @@ The ornament images in `fleuron/ornaments/` are made from the sources below: ren
 | `wc_*` | Wikimedia Commons, Aldus leaf: [Aldus leaf sw](https://commons.wikimedia.org/wiki/File:Aldus_leaf_sw.svg), [Aldus leaf unicode2766](https://commons.wikimedia.org/wiki/File:Aldus_leaf_unicode2766.svg), [Aldus leaf unicode2767](https://commons.wikimedia.org/wiki/File:Aldus_leaf_unicode2767.svg), [Aldus leaf](https://commons.wikimedia.org/wiki/File:Aldus_leaf.svg), [Feuille aldine du XVIe siècle](https://commons.wikimedia.org/wiki/File:Feuille_aldine_du_XVIe_si%C3%A8cle.svg), [Floral heart](https://commons.wikimedia.org/wiki/File:Floral_heart.svg) | Public domain |
 
 These licenses need no attribution; the list is kept as a thank-you and as a record of where each ornament comes from.
+
+The unit tests follow the layout of [Bookends](https://github.com/AndyHazz/bookends.koplugin): one plain Lua script per module, no test framework, KOReader modules replaced by small stubs.
+
+The updater follows the approach of the [Bookshelf](https://github.com/AndyHazz/bookshelf.koplugin) updater: release notes from GitHub Releases first, then the release ZIP is downloaded and installed.
