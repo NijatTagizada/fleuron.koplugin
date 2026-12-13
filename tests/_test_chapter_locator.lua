@@ -63,14 +63,13 @@ runTest("duplicates and entries without a usable pointer are skipped", function(
         { title = "no xpointer" },
         { xpointer = "#_doc_fragment_9" },
         { xpointer = "/body/DocFragment[3]/body/h1" },
-    })
+    }, function() return nil end)
     assertEqual(#chapters, 2)
     assertEqual(chapters[1].start_selector, "DocFragment:nth-of-type(2) > body")
     assertEqual(chapters[2].fragment_index, 3)
 end)
 
 runTest("no TOC gives no chapters", function()
-    assertEqual(#ChapterLocator.buildChapters(nil), 0)
     assertEqual(#ChapterLocator.locateChapters({}), 0)
 end)
 

@@ -20,9 +20,6 @@ local CHAPTER_RULES_VERSION = "2"
 local MAXIMUM_HEADING_WORDS = 40
 
 local function resolveStartXPointer(toc_xpointer, findNextWordXPointer)
-    if not findNextWordXPointer then
-        return toc_xpointer
-    end
     local first_word_xpointer = findNextWordXPointer(toc_xpointer)
     if not first_word_xpointer then
         return toc_xpointer
@@ -49,12 +46,12 @@ local function isDirectlyFollowedBy(chapter_start, next_chapter_start, findNextW
     return false
 end
 
--- Builds the chapter list; findNextWordXPointer (the start of the next visible word after an xpointer) is optional.
+-- Builds the chapter list; findNextWordXPointer gives the start of the next visible word after an xpointer, or nil.
 function ChapterLocator.buildChapters(toc_entries, findNextWordXPointer)
     local chapters = {}
     local seen_selectors = {}
     local previous_chapter_start
-    for _index, toc_entry in ipairs(toc_entries or {}) do
+    for _index, toc_entry in ipairs(toc_entries) do
         local start_xpointer = toc_entry.xpointer and resolveStartXPointer(toc_entry.xpointer, findNextWordXPointer)
         local start_selector = XPointerSelector.convertToSelector(start_xpointer)
         if start_selector and not seen_selectors[start_selector] then
@@ -64,7 +61,7 @@ function ChapterLocator.buildChapters(toc_entries, findNextWordXPointer)
                 start_selector = start_selector,
                 fragment_index = XPointerSelector.readFragmentIndex(start_xpointer),
             }
-            local is_part_of_previous_heading = previous_chapter_start and findNextWordXPointer
+            local is_part_of_previous_heading = previous_chapter_start
                 and isDirectlyFollowedBy(previous_chapter_start, chapter_start, findNextWordXPointer)
             if not is_part_of_previous_heading then
                 table.insert(chapters, { start_selector = start_selector, fragment_index = chapter_start.fragment_index })
