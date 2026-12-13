@@ -1,8 +1,6 @@
--- The Check for updates flow: asks GitHub, then shows "up to date", or the notes of every newer release with
--- Download and install; installing downloads and unpacks the release, swaps the plugin folder and offers a restart.
--- The network work runs in the main process while a message is shown, as simpleui's updater does: a subprocess
--- forked from the reader crashed on the network in the macOS emulator.
--- plugin: the Fleuron plugin (fullname and version from _meta.lua, path set by KOReader's plugin loader).
+-- The Check for updates flow: "up to date", or the notes of every newer release, then download, install, restart.
+-- The network work runs in the main process while a message is shown: a forked subprocess can crash on the
+-- network on macOS. plugin: the Fleuron plugin (fullname, version and path, as KOReader's plugin loader sets them).
 local InfoMessage = require("ui/widget/infomessage")
 local NetworkMgr = require("ui/network/manager")
 local TextViewer = require("ui/widget/textviewer")
