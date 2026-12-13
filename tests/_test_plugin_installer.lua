@@ -193,6 +193,14 @@ runTest("a backup left from an earlier run does not block the update", function(
     assertOnlyPluginLeft()
 end)
 
+runTest("work files left by a stopped download are removed, the plugin is kept", function()
+    setUpPlugins(NEW_PLUGIN_ENTRIES)
+    writeFile(PLUGINS_FOLDER .. "/fleuron.update/fleuron.koplugin/main.lua", "half unpacked")
+    PluginInstaller.removeWorkFiles(PLUGIN_FOLDER)
+    assertOldPluginKept()
+    assertOnlyPluginLeft()
+end)
+
 runShell('rm -rf "' .. PLUGINS_FOLDER .. '"')
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

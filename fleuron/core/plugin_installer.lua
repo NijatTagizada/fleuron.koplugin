@@ -99,9 +99,15 @@ function PluginInstaller.installPreparedUpdate(plugin_folder)
         removeFolder(unpack_folder)
         return nil, tostring(install_error)
     end
-    removeFolder(backup_folder)
-    removeFolder(unpack_folder)
+    PluginInstaller.removeWorkFiles(plugin_folder)
     return true
+end
+
+-- Removes the downloaded ZIP, the unpacked update and the backup, e.g. after the user stopped the download.
+function PluginInstaller.removeWorkFiles(plugin_folder)
+    os.remove(PluginInstaller.findZipPath(plugin_folder))
+    removeFolder(buildSiblingPath(plugin_folder, UNPACK_FOLDER_NAME))
+    removeFolder(buildSiblingPath(plugin_folder, BACKUP_FOLDER_NAME))
 end
 
 return PluginInstaller

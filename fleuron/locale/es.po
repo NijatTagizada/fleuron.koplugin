@@ -134,3 +134,42 @@ msgstr "Buscar actualizaciones"
 
 msgid "About"
 msgstr "Acerca de"
+
+msgid "%1 %2 is available"
+msgstr "%1 %2 está disponible"
+
+msgid "%1 %2 is installed."
+msgstr "%1 %2 está instalado."
+
+msgid "%1 is up to date."
+msgstr "%1 está actualizado."
+
+msgid "Checking for updates…"
+msgstr "Buscando actualizaciones…"
+
+msgid "Could not check for updates."
+msgstr "No se pudo buscar actualizaciones."
+
+msgid "Could not install the update."
+msgstr "No se pudo instalar la actualización."
+
+msgid "Download and install"
+msgstr "Descargar e instalar"
+
+msgid "Downloading the update…"
+msgstr "Descargando la actualización…"
+
+msgid "Later"
+msgstr "Más tarde"
+
+msgid "Restart"
+msgstr "Reiniciar"
+
+msgid "Restart KOReader to use it."
+msgstr "Reinicia KOReader para usarlo."
+
+msgid "This release has no download file."
+msgstr "Esta versión no tiene archivo de descarga."
+
+msgid "You can also download the update from %1"
+msgstr "También puedes descargar la actualización desde %1"

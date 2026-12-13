@@ -36,6 +36,7 @@ local function buildMenuActions(profile, is_following_all_books)
     menu_state.actions = {
         resolveActiveChoice = function() return profile, is_following_all_books end,
         openSettingsWindow = function() table.insert(menu_state.opened_screens, "settings") end,
+        checkForUpdates = function() table.insert(menu_state.opened_screens, "updates") end,
         openAboutDialog = function() table.insert(menu_state.opened_screens, "about") end,
     }
     return menu_state
@@ -67,20 +68,15 @@ runTest("each submenu entry carries its icon", function()
     end
 end)
 
-runTest("Presets opens the settings window and About the about box", function()
+runTest("each entry opens its screen: Presets, Check for updates, About", function()
     local menu_state = buildMenuActions(nil, true)
     local submenu_items = MainMenu.buildMenuItem(MENU_TEXT, menu_state.actions).sub_item_table
-    submenu_items[1].callback()
-    submenu_items[3].callback()
+    for _index, submenu_item in ipairs(submenu_items) do
+        submenu_item.callback()
+    end
     assertEqual(menu_state.opened_screens[1], "settings")
-    assertEqual(menu_state.opened_screens[2], "about")
-end)
-
-runTest("Check for updates is greyed out, the others are enabled", function()
-    local submenu_items = MainMenu.buildMenuItem(MENU_TEXT, buildMenuActions(nil, true).actions).sub_item_table
-    assertEqual(submenu_items[1].enabled, true)
-    assertEqual(submenu_items[2].enabled, false)
-    assertEqual(submenu_items[3].enabled, true)
+    assertEqual(menu_state.opened_screens[2], "updates")
+    assertEqual(menu_state.opened_screens[3], "about")
 end)
 
 runTest("row shows the profile and that it comes from all books", function()

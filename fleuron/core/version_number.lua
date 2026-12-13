@@ -6,6 +6,11 @@ function VersionNumber.readTag(tag)
     return (tostring(tag):gsub("^v", ""))
 end
 
+-- The version as shown to the user, e.g. "v1.2.0".
+function VersionNumber.formatLabel(version)
+    return "v" .. version
+end
+
 local function readParts(version)
     local parts = {}
     for part in VersionNumber.readTag(version):gmatch("[^.]+") do
