@@ -4,6 +4,7 @@ package.loaded["logger"] = {
     dbg = function() end, info = function() end, err = function() end,
     warn = function() warning_count = warning_count + 1 end,
 }
+package.loaded["ffi/sha2"] = { md5 = function(text) return "md5(" .. text .. ")" end }
 package.loaded["fleuron/core/xpointer_selector"] = dofile("fleuron/core/xpointer_selector.lua")
 
 local ChapterLocator = dofile("fleuron/core/chapter_locator.lua")
@@ -109,6 +110,95 @@ runTest("locateChapters treats an empty first word pointer as not found", functi
     }
     local chapters = ChapterLocator.locateChapters(fake_ui)
     assertEqual(chapters[1].start_selector, "DocFragment:nth-of-type(3) > body")
+end)
+
+-- A word walker over a book given as its words' xpointers in reading order: from a word it gives the next one,
+-- from an element pointer the first word inside it, like crengine's getNextVisibleWordStart.
+local function buildWordWalker(word_xpointers)
+    return function(xpointer)
+        for word_index, word_xpointer in ipairs(word_xpointers) do
+            if word_xpointer == xpointer then
+                return word_xpointers[word_index + 1]
+            end
+        end
+        for _index, word_xpointer in ipairs(word_xpointers) do
+            if word_xpointer:sub(1, #xpointer + 1) == xpointer .. "/" then
+                return word_xpointer
+            end
+        end
+        return nil
+    end
+end
+
+local PART_TITLE_XPOINTER = "/body/DocFragment[4]/body/h1"
+local FIRST_CHAPTER_XPOINTER = "/body/DocFragment[4]/body/h2[1]"
+local SECOND_CHAPTER_XPOINTER = "/body/DocFragment[4]/body/h2[2]"
+local PART_FILE_WORDS = {
+    PART_TITLE_XPOINTER .. "/text().0",
+    PART_TITLE_XPOINTER .. "/text().8",
+    FIRST_CHAPTER_XPOINTER .. "/text().0",
+    "/body/DocFragment[4]/body/p[1]/text().0",
+    SECOND_CHAPTER_XPOINTER .. "/text().0",
+    "/body/DocFragment[4]/body/p[2]/text().0",
+}
+
+runTest("a chapter heading right after a part title shares its ornament; one after text keeps its own", function()
+    local chapters = ChapterLocator.buildChapters({
+        { xpointer = PART_TITLE_XPOINTER },
+        { xpointer = FIRST_CHAPTER_XPOINTER },
+        { xpointer = SECOND_CHAPTER_XPOINTER },
+    }, buildWordWalker(PART_FILE_WORDS))
+    assertEqual(#chapters, 2)
+    assertEqual(chapters[1].start_selector, "DocFragment:nth-of-type(4) > body:nth-of-type(1) > h1:nth-of-type(1)")
+    assertEqual(chapters[2].start_selector, "DocFragment:nth-of-type(4) > body:nth-of-type(1) > h2:nth-of-type(2)")
+end)
+
+runTest("three headings in a row with no text between get one ornament", function()
+    local chapters = ChapterLocator.buildChapters({
+        { xpointer = "/body/DocFragment[2]/body/h1" },
+        { xpointer = "/body/DocFragment[2]/body/h2" },
+        { xpointer = "/body/DocFragment[2]/body/h3" },
+    }, buildWordWalker({
+        "/body/DocFragment[2]/body/h1/text().0",
+        "/body/DocFragment[2]/body/h2/text().0",
+        "/body/DocFragment[2]/body/h3/text().0",
+        "/body/DocFragment[2]/body/p/text().0",
+    }))
+    assertEqual(#chapters, 1)
+end)
+
+runTest("a chapter starting the next file keeps its ornament after a part title alone in its file", function()
+    local chapters = ChapterLocator.buildChapters({
+        { xpointer = "/body/DocFragment[3]/body/h1" },
+        { xpointer = "/body/DocFragment[4]/body/h2" },
+    }, buildWordWalker({
+        "/body/DocFragment[3]/body/h1/text().0",
+        "/body/DocFragment[4]/body/h2/text().0",
+        "/body/DocFragment[4]/body/p/text().0",
+    }))
+    assertEqual(#chapters, 2)
+end)
+
+-- A reader whose TOC holds the given entries.
+local function buildFakeUiWithToc(toc_entries)
+    return {
+        toc = {
+            fillToc = function(toc_module) toc_module.toc = toc_entries end,
+        },
+    }
+end
+
+runTest("TOC signature changes only when the TOC entries' positions change", function()
+    local signature = ChapterLocator.readTocSignature(buildFakeUiWithToc({ { xpointer = "/body/DocFragment[2]" } }))
+    assertEqual(signature, ChapterLocator.readTocSignature(buildFakeUiWithToc({ { xpointer = "/body/DocFragment[2]" } })))
+    assertEqual(signature == ChapterLocator.readTocSignature(buildFakeUiWithToc({ { xpointer = "/body/DocFragment[3]" } })), false)
+    assertEqual(signature == ChapterLocator.readTocSignature(buildFakeUiWithToc({
+        { xpointer = "/body/DocFragment[2]" }, { title = "no xpointer" },
+    })), false)
+end)
+
+runTest("TOC signature of a book without a TOC is the empty list's", function()
+    assertEqual(ChapterLocator.readTocSignature({}), ChapterLocator.readTocSignature(buildFakeUiWithToc({})))
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")
