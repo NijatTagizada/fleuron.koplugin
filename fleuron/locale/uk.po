@@ -1,0 +1,175 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: uk\n"
+
+msgid "Fleuron"
+msgstr "Fleuron"
+
+msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
+msgstr "Додає до книжок друкарські прикраси: заставки на початку розділів і кінцівки наприкінці."
+
+msgid "Classic"
+msgstr "Класика"
+
+msgid "Antique"
+msgstr "Старовина"
+
+msgid "Modern"
+msgstr "Модерн"
+
+msgid "Poetry"
+msgstr "Поезія"
+
+msgid "Fantasy"
+msgstr "Фентезі"
+
+msgid "Off"
+msgstr "Вимк."
+
+msgid "Above"
+msgstr "Зверху"
+
+msgid "Below"
+msgstr "Знизу"
+
+msgid "Both"
+msgstr "Обидва"
+
+msgid "Size"
+msgstr "Розмір"
+
+msgid "Space above"
+msgstr "Відступ зверху"
+
+msgid "Space below"
+msgstr "Відступ знизу"
+
+msgid "No headpiece: choose one in Gallery."
+msgstr "Немає заставки: виберіть її в Галереї."
+
+msgid "No tailpiece: choose one in Gallery."
+msgstr "Немає кінцівки: виберіть її в Галереї."
+
+msgid "Position"
+msgstr "Положення"
+
+msgid "%1 · all books"
+msgstr "%1 · усі книжки"
+
+msgid "%1 · this book"
+msgstr "%1 · ця книжка"
+
+msgid "%1: %2"
+msgstr "%1: %2"
+
+msgid "All books"
+msgstr "Усі книжки"
+
+msgid "This book"
+msgstr "Ця книжка"
+
+msgid "Applies to"
+msgstr "Застосовується до"
+
+msgid "Delete"
+msgstr "Видалити"
+
+msgid "Rename profile"
+msgstr "Перейменувати профіль"
+
+msgid "Delete profile \"%1\"?"
+msgstr "Видалити профіль «%1»?"
+
+msgid "Rename"
+msgstr "Перейменувати"
+
+msgid "Profile name"
+msgstr "Назва профілю"
+
+msgid "Save"
+msgstr "Зберегти"
+
+msgid "Presets"
+msgstr "Набори"
+
+msgid "Gallery"
+msgstr "Галерея"
+
+msgid "Layout"
+msgstr "Макет"
+
+msgid "Apply"
+msgstr "Застосувати"
+
+msgid "Select at least one ornament."
+msgstr "Виберіть хоча б одну прикрасу."
+
+msgid "OK"
+msgstr "ОК"
+
+msgid "Save as profile"
+msgstr "Зберегти як профіль"
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Preview"
+msgstr "Попередній перегляд"
+
+msgid "Chapter III"
+msgstr "Розділ III"
+
+msgid "%1 / %2"
+msgstr "%1 / %2"
+
+msgid "Headpiece"
+msgstr "Заставка"
+
+msgid "Tailpiece"
+msgstr "Кінцівка"
+
+msgid "Check for updates"
+msgstr "Перевірити оновлення"
+
+msgid "About"
+msgstr "Про плагін"
+
+msgid "%1 %2 is available"
+msgstr "Доступна версія %1 %2"
+
+msgid "%1 %2 is installed."
+msgstr "%1 %2 встановлено."
+
+msgid "%1 is up to date."
+msgstr "У вас найновіша версія %1."
+
+msgid "Checking for updates…"
+msgstr "Перевірка оновлень…"
+
+msgid "Could not check for updates."
+msgstr "Не вдалося перевірити оновлення."
+
+msgid "Could not install the update."
+msgstr "Не вдалося встановити оновлення."
+
+msgid "Download and install"
+msgstr "Завантажити та встановити"
+
+msgid "Downloading the update…"
+msgstr "Завантаження оновлення…"
+
+msgid "Later"
+msgstr "Пізніше"
+
+msgid "Restart"
+msgstr "Перезапустити"
+
+msgid "Restart KOReader to use it."
+msgstr "Перезапустіть KOReader, щоб застосувати оновлення."
+
+msgid "This release has no download file."
+msgstr "У цьому випуску немає файлу для завантаження."
+
+msgid "You can also download the update from %1"
+msgstr "Оновлення також можна завантажити тут: %1"

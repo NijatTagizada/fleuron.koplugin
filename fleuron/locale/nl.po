@@ -1,0 +1,175 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: nl\n"
+
+msgid "Fleuron"
+msgstr "Fleuron"
+
+msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
+msgstr "Voegt typografische ornamenten toe aan boeken: kopvignetten aan het begin en slotvignetten aan het einde van hoofdstukken."
+
+msgid "Classic"
+msgstr "Klassiek"
+
+msgid "Antique"
+msgstr "Antiek"
+
+msgid "Modern"
+msgstr "Modern"
+
+msgid "Poetry"
+msgstr "Poëzie"
+
+msgid "Fantasy"
+msgstr "Fantasy"
+
+msgid "Off"
+msgstr "Uit"
+
+msgid "Above"
+msgstr "Boven"
+
+msgid "Below"
+msgstr "Onder"
+
+msgid "Both"
+msgstr "Beide"
+
+msgid "Size"
+msgstr "Grootte"
+
+msgid "Space above"
+msgstr "Ruimte boven"
+
+msgid "Space below"
+msgstr "Ruimte onder"
+
+msgid "No headpiece: choose one in Gallery."
+msgstr "Geen kopvignet: kies er een in de Galerij."
+
+msgid "No tailpiece: choose one in Gallery."
+msgstr "Geen slotvignet: kies er een in de Galerij."
+
+msgid "Position"
+msgstr "Positie"
+
+msgid "%1 · all books"
+msgstr "%1 · alle boeken"
+
+msgid "%1 · this book"
+msgstr "%1 · dit boek"
+
+msgid "%1: %2"
+msgstr "%1: %2"
+
+msgid "All books"
+msgstr "Alle boeken"
+
+msgid "This book"
+msgstr "Dit boek"
+
+msgid "Applies to"
+msgstr "Geldt voor"
+
+msgid "Delete"
+msgstr "Verwijderen"
+
+msgid "Rename profile"
+msgstr "Profiel hernoemen"
+
+msgid "Delete profile \"%1\"?"
+msgstr "Profiel \"%1\" verwijderen?"
+
+msgid "Rename"
+msgstr "Hernoemen"
+
+msgid "Profile name"
+msgstr "Profielnaam"
+
+msgid "Save"
+msgstr "Opslaan"
+
+msgid "Presets"
+msgstr "Voorinstellingen"
+
+msgid "Gallery"
+msgstr "Galerij"
+
+msgid "Layout"
+msgstr "Opmaak"
+
+msgid "Apply"
+msgstr "Toepassen"
+
+msgid "Select at least one ornament."
+msgstr "Selecteer ten minste één ornament."
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Save as profile"
+msgstr "Opslaan als profiel"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Preview"
+msgstr "Voorbeeld"
+
+msgid "Chapter III"
+msgstr "Hoofdstuk III"
+
+msgid "%1 / %2"
+msgstr "%1 / %2"
+
+msgid "Headpiece"
+msgstr "Kopvignet"
+
+msgid "Tailpiece"
+msgstr "Slotvignet"
+
+msgid "Check for updates"
+msgstr "Controleren op updates"
+
+msgid "About"
+msgstr "Over"
+
+msgid "%1 %2 is available"
+msgstr "%1 %2 is beschikbaar"
+
+msgid "%1 %2 is installed."
+msgstr "%1 %2 is geïnstalleerd."
+
+msgid "%1 is up to date."
+msgstr "%1 is up-to-date."
+
+msgid "Checking for updates…"
+msgstr "Controleren op updates…"
+
+msgid "Could not check for updates."
+msgstr "Kan niet controleren op updates."
+
+msgid "Could not install the update."
+msgstr "Kan de update niet installeren."
+
+msgid "Download and install"
+msgstr "Downloaden en installeren"
+
+msgid "Downloading the update…"
+msgstr "Update downloaden…"
+
+msgid "Later"
+msgstr "Later"
+
+msgid "Restart"
+msgstr "Herstarten"
+
+msgid "Restart KOReader to use it."
+msgstr "Herstart KOReader om deze te gebruiken."
+
+msgid "This release has no download file."
+msgstr "Deze versie heeft geen downloadbestand."
+
+msgid "You can also download the update from %1"
+msgstr "Je kunt de update ook downloaden via %1"
