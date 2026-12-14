@@ -70,7 +70,7 @@ msgid "This book"
 msgstr "Эта книга"
 
 msgid "Applies to"
-msgstr "Применить к"
+msgstr "Применяется к"
 
 msgid "Delete"
 msgstr "Удалить"
@@ -154,7 +154,7 @@ msgid "Could not install the update."
 msgstr "Не удалось установить обновление."
 
 msgid "Download and install"
-msgstr "Скачать и установить"
+msgstr "Загрузить и установить"
 
 msgid "Downloading the update…"
 msgstr "Загрузка обновления…"
@@ -172,4 +172,4 @@ msgid "This release has no download file."
 msgstr "У этого выпуска нет файла для загрузки."
 
 msgid "You can also download the update from %1"
-msgstr "Обновление также можно скачать здесь: %1"
+msgstr "Обновление также можно загрузить здесь: %1"

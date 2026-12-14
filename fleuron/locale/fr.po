@@ -166,7 +166,7 @@ msgid "Restart"
 msgstr "Redémarrer"
 
 msgid "Restart KOReader to use it."
-msgstr "Redémarrez KOReader pour l'utiliser."
+msgstr "Redémarrez KOReader pour appliquer la mise à jour."
 
 msgid "This release has no download file."
 msgstr "Cette version n'a pas de fichier à télécharger."

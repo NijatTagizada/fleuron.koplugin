@@ -7,7 +7,7 @@ msgid "Fleuron"
 msgstr "Fleuron"
 
 msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
-msgstr "Añade ornamentos tipográficos a los libros: cabeceras al inicio de los capítulos y culdelámparas al final."
+msgstr "Añade ornamentos tipográficos a los libros: cabeceras al inicio de los capítulos y viñetas de cierre al final."
 
 msgid "Classic"
 msgstr "Clásico"
@@ -46,10 +46,10 @@ msgid "Space below"
 msgstr "Espacio inferior"
 
 msgid "No headpiece: choose one in Gallery."
-msgstr "Sin cabecera: elige una en Galería."
+msgstr "Sin cabecera: elija una en la Galería."
 
 msgid "No tailpiece: choose one in Gallery."
-msgstr "Sin culdelámpara: elige uno en Galería."
+msgstr "Sin viñeta de cierre: elija una en la Galería."
 
 msgid "Position"
 msgstr "Posición"
@@ -103,7 +103,7 @@ msgid "Apply"
 msgstr "Aplicar"
 
 msgid "Select at least one ornament."
-msgstr "Selecciona al menos un ornamento."
+msgstr "Seleccione al menos un ornamento."
 
 msgid "OK"
 msgstr "Aceptar"
@@ -127,7 +127,7 @@ msgid "Headpiece"
 msgstr "Cabecera"
 
 msgid "Tailpiece"
-msgstr "Culdelámpara"
+msgstr "Viñeta de cierre"
 
 msgid "Check for updates"
 msgstr "Buscar actualizaciones"
@@ -166,10 +166,10 @@ msgid "Restart"
 msgstr "Reiniciar"
 
 msgid "Restart KOReader to use it."
-msgstr "Reinicia KOReader para usarlo."
+msgstr "Reinicie KOReader para aplicar la actualización."
 
 msgid "This release has no download file."
 msgstr "Esta versión no tiene archivo de descarga."
 
 msgid "You can also download the update from %1"
-msgstr "También puedes descargar la actualización desde %1"
+msgstr "También puede descargar la actualización desde %1"
