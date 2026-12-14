@@ -154,10 +154,10 @@ msgid "Could not install the update."
 msgstr "Não foi possível instalar a atualização."
 
 msgid "Download and install"
-msgstr "Transferir e instalar"
+msgstr "Descarregar e instalar"
 
 msgid "Downloading the update…"
-msgstr "A transferir a atualização…"
+msgstr "A descarregar a atualização…"
 
 msgid "Later"
 msgstr "Mais tarde"
@@ -166,10 +166,10 @@ msgid "Restart"
 msgstr "Reiniciar"
 
 msgid "Restart KOReader to use it."
-msgstr "Reinicie o KOReader para o utilizar."
+msgstr "Reinicie o KOReader para aplicar a atualização."
 
 msgid "This release has no download file."
-msgstr "Esta versão não tem ficheiro para transferir."
+msgstr "Esta versão não tem ficheiro para descarregar."
 
 msgid "You can also download the update from %1"
-msgstr "Também pode transferir a atualização em %1"
+msgstr "Também pode descarregar a atualização em %1"

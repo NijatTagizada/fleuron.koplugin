@@ -7,7 +7,7 @@ msgid "Fleuron"
 msgstr "Fleuron"
 
 msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
-msgstr "Додає до книжок друкарські прикраси: заставки на початку розділів і кінцівки наприкінці."
+msgstr "Додає до книг друкарські прикраси: заставки на початку розділів і кінцівки наприкінці."
 
 msgid "Classic"
 msgstr "Класика"
@@ -25,7 +25,7 @@ msgid "Fantasy"
 msgstr "Фентезі"
 
 msgid "Off"
-msgstr "Вимк."
+msgstr "Вимкнено"
 
 msgid "Above"
 msgstr "Зверху"
@@ -55,19 +55,19 @@ msgid "Position"
 msgstr "Положення"
 
 msgid "%1 · all books"
-msgstr "%1 · усі книжки"
+msgstr "%1 · усі книги"
 
 msgid "%1 · this book"
-msgstr "%1 · ця книжка"
+msgstr "%1 · ця книга"
 
 msgid "%1: %2"
 msgstr "%1: %2"
 
 msgid "All books"
-msgstr "Усі книжки"
+msgstr "Усі книги"
 
 msgid "This book"
-msgstr "Ця книжка"
+msgstr "Ця книга"
 
 msgid "Applies to"
 msgstr "Застосовується до"
@@ -106,7 +106,7 @@ msgid "Select at least one ornament."
 msgstr "Виберіть хоча б одну прикрасу."
 
 msgid "OK"
-msgstr "ОК"
+msgstr "Гаразд"
 
 msgid "Save as profile"
 msgstr "Зберегти як профіль"

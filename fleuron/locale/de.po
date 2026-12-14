@@ -46,10 +46,10 @@ msgid "Space below"
 msgstr "Abstand unten"
 
 msgid "No headpiece: choose one in Gallery."
-msgstr "Keine Kopfvignette: Wähle eine in der Galerie."
+msgstr "Keine Kopfvignette: Wählen Sie eine in der Galerie."
 
 msgid "No tailpiece: choose one in Gallery."
-msgstr "Keine Schlussvignette: Wähle eine in der Galerie."
+msgstr "Keine Schlussvignette: Wählen Sie eine in der Galerie."
 
 msgid "Position"
 msgstr "Position"
@@ -103,7 +103,7 @@ msgid "Apply"
 msgstr "Anwenden"
 
 msgid "Select at least one ornament."
-msgstr "Wähle mindestens eine Vignette aus."
+msgstr "Wählen Sie mindestens eine Vignette aus."
 
 msgid "OK"
 msgstr "OK"
@@ -130,7 +130,7 @@ msgid "Tailpiece"
 msgstr "Schlussvignette"
 
 msgid "Check for updates"
-msgstr "Nach Updates suchen"
+msgstr "Nach Aktualisierungen suchen"
 
 msgid "About"
 msgstr "Über"
@@ -145,19 +145,19 @@ msgid "%1 is up to date."
 msgstr "%1 ist auf dem neuesten Stand."
 
 msgid "Checking for updates…"
-msgstr "Suche nach Updates…"
+msgstr "Suche nach Aktualisierungen…"
 
 msgid "Could not check for updates."
-msgstr "Suche nach Updates fehlgeschlagen."
+msgstr "Suche nach Aktualisierungen fehlgeschlagen."
 
 msgid "Could not install the update."
-msgstr "Das Update konnte nicht installiert werden."
+msgstr "Die Aktualisierung konnte nicht installiert werden."
 
 msgid "Download and install"
 msgstr "Herunterladen und installieren"
 
 msgid "Downloading the update…"
-msgstr "Update wird heruntergeladen…"
+msgstr "Aktualisierung wird heruntergeladen…"
 
 msgid "Later"
 msgstr "Später"
@@ -166,10 +166,10 @@ msgid "Restart"
 msgstr "Neu starten"
 
 msgid "Restart KOReader to use it."
-msgstr "Starte KOReader neu, um es zu verwenden."
+msgstr "Starten Sie KOReader neu, um die Aktualisierung zu verwenden."
 
 msgid "This release has no download file."
 msgstr "Diese Version hat keine Download-Datei."
 
 msgid "You can also download the update from %1"
-msgstr "Du kannst das Update auch hier herunterladen: %1"
+msgstr "Sie können die Aktualisierung auch hier herunterladen: %1"
