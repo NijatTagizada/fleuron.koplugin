@@ -19,7 +19,7 @@ local _ = require("fleuron_i18n").gettext
 
 local LayoutTab = PreviewGridTab:extend{
     column_count = 1,
-    row_height = UiMetrics.TOUCH_TARGET_HEIGHT,
+    row_height = UiMetrics.LAYOUT_ROW_HEIGHT,
 }
 
 local POSITIONS = { HeadpiecePosition.ABOVE, HeadpiecePosition.BELOW, HeadpiecePosition.BOTH }
@@ -53,10 +53,12 @@ end
 function LayoutTab:buildPositionRow(position)
     return LabeledRow:new{
         width = self.inner_width,
+        height = self.row_height,
         label = _("Position"),
         buildControl = function(control_width)
             return ChoiceRow:new{
                 width = control_width,
+                height = self.row_height,
                 choice_texts = POSITION_TEXTS,
                 selected_index = ChoiceRow.findChoiceIndex(POSITIONS, position),
                 style = ChoiceRow.STYLE.SEGMENTED,
@@ -71,6 +73,7 @@ end
 function LayoutTab:buildSizeStepper(size_control, ornament)
     return ValueStepper:new{
         width = self.inner_width,
+        height = self.row_height,
         label = size_control.label,
         value = ornament[size_control.field_name],
         step = OrnamentLimits.STEP_IN_EM,

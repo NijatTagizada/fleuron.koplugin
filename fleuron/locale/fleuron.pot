@@ -66,7 +66,7 @@ msgstr ""
 msgid "No tailpiece: choose one in Gallery."
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:56
+#: fleuron/screens/layout_tab.lua:57
 msgid "Position"
 msgstr ""
 

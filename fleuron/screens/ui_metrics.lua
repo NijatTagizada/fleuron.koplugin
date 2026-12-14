@@ -1,5 +1,6 @@
 -- Sizes, font and refresh mode shared by the settings window and its widgets, scaled to the screen like
--- KOReader's own Size. Touch targets stay at least about 8 mm high on a 300 dpi screen.
+-- KOReader's own Size. Touch targets stay at least about 8 mm high on a 300 dpi screen, the Layout tab's rows
+-- about 6 mm.
 -- Redraws use the "ui" refresh: fast and without a full-screen flash. Closing a window that showed images
 -- flashes once, as KOReader's own image windows do, so no ghost of the images stays on e-ink.
 local Font = require("ui/font")
@@ -11,6 +12,7 @@ local UiMetrics = {
     REFRESH_MODE = "ui",
     CLOSE_REFRESH_MODE = "flashpartial",
     TOUCH_TARGET_HEIGHT = Size.item.height_large,
+    LAYOUT_ROW_HEIGHT = Size.item.height_big,
     CONTROL_FONT_SIZE = 18,
     LABEL_FONT_SIZE = 16,
     CONTENT_PADDING = Size.padding.large,

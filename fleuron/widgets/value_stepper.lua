@@ -11,6 +11,7 @@ local LabeledRow = require("fleuron/widgets/labeled_row")
 
 local ValueStepper = InputContainer:extend{
     width = nil,
+    height = UiMetrics.TOUCH_TARGET_HEIGHT,
     label = nil,
     value = nil,
     step = nil,
@@ -35,6 +36,7 @@ function ValueStepper:buildStepButton(text, direction, button_width)
     return ControlButton:new{
         text = text,
         width = button_width,
+        height = self.height,
         enabled = self:findNextValue(direction) ~= self.value,
         show_parent = self.show_parent,
         callback = function() self:changeValue(direction) end,
@@ -45,7 +47,7 @@ function ValueStepper:buildControls(controls_width)
     local decrease_width, value_width, increase_width = unpack(LayoutMath.splitWidth(controls_width, 3, 0))
     return HorizontalGroup:new{
         self:buildStepButton(DECREASE_TEXT, DECREASE, decrease_width),
-        ControlValue:new{ width = value_width, text = tostring(self.value) },
+        ControlValue:new{ width = value_width, height = self.height, text = tostring(self.value) },
         self:buildStepButton(INCREASE_TEXT, INCREASE, increase_width),
     }
 end
@@ -53,6 +55,7 @@ end
 function ValueStepper:buildStepper()
     self[1] = LabeledRow:new{
         width = self.width,
+        height = self.height,
         label = self.label,
         buildControl = function(controls_width) return self:buildControls(controls_width) end,
     }

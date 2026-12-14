@@ -18,6 +18,7 @@ local SeparatorLine = require("fleuron/widgets/separator_line")
 
 local ChoiceRow = InputContainer:extend{
     width = nil,
+    height = UiMetrics.TOUCH_TARGET_HEIGHT,
     choice_texts = nil,
     selected_index = 1,
     style = nil,
@@ -61,6 +62,7 @@ function ChoiceRow:buildChoiceButton(choice_index, choice_width)
     return ControlButton:new{
         text = self.choice_texts[choice_index],
         width = choice_width,
+        height = self.height,
         bordersize = 0,
         radius = 0,
         text_font_bold = self:isSelected(choice_index),
