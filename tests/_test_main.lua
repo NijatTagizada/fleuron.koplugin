@@ -322,6 +322,21 @@ runTest("night mode with Invert Images off keeps normal images and does not re-r
     fake_ui.document.configurable.nightmode_images = 1
 end)
 
+-- At init the reader holds KOReader's default "Invert Images" (on); the book's own value loads after it.
+runTest("a book with Invert Images off opens in night mode with normal images and no re-render", function()
+    resetGlobalSettings()
+    G_reader_settings:saveSetting(GLOBAL_SETTINGS_KEY, { all_books_profile_id = CLASSIC_PROFILE_ID })
+    local doc_settings = buildFakeSettings()
+    openBook(doc_settings):onReaderReady()
+    fake_screen.night_mode = true
+    local fake_ui = buildFakeUi(doc_settings)
+    local plugin = Fleuron:new{ ui = fake_ui }
+    fake_ui.document.configurable.nightmode_images = 0
+    assertEqual(hasNightOrnaments(fake_ui), false)
+    plugin:onReaderReady()
+    assertEqual(#fake_ui.handled_events, 0)
+end)
+
 runTest("an UpdatePos without a night change does not re-render", function()
     resetGlobalSettings()
     local plugin, fake_ui = openDecoratedBook()

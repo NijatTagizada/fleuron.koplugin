@@ -36,7 +36,7 @@ function Fleuron:init()
     end
     self.settings_store = SettingsStore.new(G_reader_settings, self.ui.doc_settings)
     self.ornament_css_text = self:buildOrnamentCss(self:findActiveProfile())
-    StyleInjector.install(self.ui, function() return self.ornament_css_text end)
+    StyleInjector.install(self.ui, function() return self:readOrnamentCss() end)
     MenuIcons.install()
     self.ui.menu:registerToMainMenu(self)
 end
@@ -66,6 +66,16 @@ Fleuron.onUpdatePos = Fleuron.scheduleNightRefresh
 -- True when crengine pre-inverts the book's images: night mode with "Invert Images" on.
 function Fleuron:isInvertingImages()
     return Screen.night_mode and self.ui.document.configurable.nightmode_images == 1
+end
+
+-- The book's settings ("Invert Images") load after init, so the CSS built there may use the wrong images;
+-- it is rebuilt when KOReader asks for it. Otherwise ReaderReady would re-render, KOReader would reload the book
+-- and init would start the same loop again.
+function Fleuron:readOrnamentCss()
+    if self:isInvertingImages() ~= self.is_inverting_images then
+        self.ornament_css_text = self:buildOrnamentCss(self:findActiveProfile())
+    end
+    return self.ornament_css_text
 end
 
 -- The active profile for this book, or nil for no ornaments.
