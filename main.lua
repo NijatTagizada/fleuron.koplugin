@@ -7,9 +7,12 @@
 --   active and the book was never scanned or its TOC changed since, find its chapters, save them in the book's
 --   settings and re-render with the ornaments.
 -- - Menu row: opens a submenu; its settings window saves an applied choice and re-renders when the CSS changes.
+-- - Night mode with "Invert Images" on uses night versions of the ornament images; when either changes, the CSS is
+--   rebuilt. "Invert Images" sends no event to plugins (ReaderTypeset handles it), only the UpdatePos after it.
 -- Only reflowable books (EPUB, FB2, ...) are handled; the plugin stays silent for PDFs and other page-based files.
 local UIManager = require("ui/uimanager")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
+local Screen = require("device").screen
 local AboutDialog = require("fleuron/screens/about_dialog")
 local ActiveChoice = require("fleuron/core/active_choice")
 local ChapterLocator = require("fleuron/core/chapter_locator")
@@ -33,21 +36,47 @@ function Fleuron:init()
     end
     self.settings_store = SettingsStore.new(G_reader_settings, self.ui.doc_settings)
     self.ornament_css_text = self:buildOrnamentCss(self:findActiveProfile())
-    StyleInjector.install(self.ui, function() return self.ornament_css_text end)
+    StyleInjector.install(self.ui, function() return self:readOrnamentCss() end)
     MenuIcons.install()
     self.ui.menu:registerToMainMenu(self)
 end
 
 -- Runs on the next tick so the other modules finish handling the event before a re-render starts.
-function Fleuron:scheduleRefresh()
+function Fleuron:scheduleCall(method)
     if not self.settings_store then
         return
     end
-    UIManager:nextTick(function() self:refreshOrnaments() end)
+    UIManager:nextTick(function() method(self) end)
+end
+
+function Fleuron:scheduleRefresh()
+    self:scheduleCall(self.refreshOrnaments)
+end
+
+function Fleuron:scheduleNightRefresh()
+    self:scheduleCall(self.refreshNightOrnaments)
 end
 
 Fleuron.onReaderReady = Fleuron.scheduleRefresh
 Fleuron.onTocReset = Fleuron.scheduleRefresh
+Fleuron.onToggleNightMode = Fleuron.scheduleNightRefresh
+Fleuron.onSetNightMode = Fleuron.scheduleNightRefresh
+Fleuron.onUpdatePos = Fleuron.scheduleNightRefresh
+
+-- True when crengine pre-inverts the book's images: night mode with "Invert Images" on.
+function Fleuron:isInvertingImages()
+    return Screen.night_mode and self.ui.document.configurable.nightmode_images == 1
+end
+
+-- The book's settings ("Invert Images") load after init, so the CSS built there may use the wrong images;
+-- it is rebuilt when KOReader asks for it. Otherwise ReaderReady would re-render, KOReader would reload the book
+-- and init would start the same loop again.
+function Fleuron:readOrnamentCss()
+    if self:isInvertingImages() ~= self.is_inverting_images then
+        self.ornament_css_text = self:buildOrnamentCss(self:findActiveProfile())
+    end
+    return self.ornament_css_text
+end
 
 -- The active profile for this book, or nil for no ornaments.
 function Fleuron:findActiveProfile()
@@ -57,11 +86,12 @@ end
 
 -- CSS for the profile and the saved chapters, or nil when there is none.
 function Fleuron:buildOrnamentCss(profile)
+    self.is_inverting_images = self:isInvertingImages()
     local chapters = self.settings_store:readBookChapters()
     if not profile or not chapters then
         return nil
     end
-    local css_text = ProfileCss.buildProfileCss(profile, chapters)
+    local css_text = ProfileCss.buildProfileCss(profile, chapters, self.is_inverting_images)
     if not ValueTypes.isNonEmptyString(css_text) then
         return nil
     end
@@ -77,16 +107,27 @@ function Fleuron:locateChaptersIfTocChanged()
     self.settings_store:saveBookChapters(ChapterLocator.locateChapters(self.ui), toc_signature)
 end
 
+-- Re-renders only when the CSS changed.
+function Fleuron:applyOrnamentCss(profile)
+    local css_text = self:buildOrnamentCss(profile)
+    if css_text ~= self.ornament_css_text then
+        self.ornament_css_text = css_text
+        StyleInjector.reapply(self.ui)
+    end
+end
+
 -- Scans the book if needed and re-renders only when the CSS changed.
 function Fleuron:refreshOrnaments()
     local profile = self:findActiveProfile()
     if profile then
         self:locateChaptersIfTocChanged()
     end
-    local css_text = self:buildOrnamentCss(profile)
-    if css_text ~= self.ornament_css_text then
-        self.ornament_css_text = css_text
-        StyleInjector.reapply(self.ui)
+    self:applyOrnamentCss(profile)
+end
+
+function Fleuron:refreshNightOrnaments()
+    if self:isInvertingImages() ~= self.is_inverting_images then
+        self:applyOrnamentCss(self:findActiveProfile())
     end
 end
 
