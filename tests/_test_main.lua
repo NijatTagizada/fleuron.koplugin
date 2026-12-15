@@ -33,6 +33,11 @@ local update_check_plugins = {}
 package.loaded["fleuron/screens/update_flow"] = {
     checkForUpdates = function(plugin) table.insert(update_check_plugins, plugin) end,
 }
+local fake_screen = { night_mode = false }
+package.loaded["device"] = { screen = fake_screen }
+package.loaded["fleuron/core/night_ornament_image"] = {
+    findPngBase64 = function(ornament_id) return "NIGHT_" .. ornament_id end,
+}
 local menu_icon_install_count = 0
 package.loaded["fleuron/screens/menu_icons"] = {
     ICON_FIELD = "fleuron_icon",
@@ -106,6 +111,7 @@ local function buildFakeUi(doc_settings)
         styletweak = { getCssText = function() return USER_TWEAK_CSS end },
     }
     fake_ui.document = {
+        configurable = { nightmode_images = 1 },
         getNextVisibleWordStart = function(_document, xpointer)
             if xpointer == fake_ui.toc_entries[1].xpointer then
                 fake_ui.toc_scan_count = fake_ui.toc_scan_count + 1
@@ -133,6 +139,19 @@ end
 
 local function resetGlobalSettings()
     G_reader_settings = buildFakeSettings()
+    fake_screen.night_mode = false
+end
+
+local function hasNightOrnaments(fake_ui)
+    return fake_ui.styletweak:getCssText():find("NIGHT_", 1, true) ~= nil
+end
+
+-- A book with ornaments, already scanned and rendered.
+local function openDecoratedBook()
+    G_reader_settings:saveSetting(GLOBAL_SETTINGS_KEY, { all_books_profile_id = CLASSIC_PROFILE_ID })
+    local plugin, fake_ui = openBook(buildFakeSettings())
+    plugin:onReaderReady()
+    return plugin, fake_ui
 end
 
 runTest("page-based documents are left alone", function()
@@ -258,6 +277,56 @@ runTest("a TOC reset with ornaments off does not scan", function()
     local plugin, fake_ui = openBook(buildFakeSettings())
     plugin:onTocReset()
     assertEqual(fake_ui.toc_scan_count, 0)
+end)
+
+runTest("turning night mode on re-renders with night images", function()
+    resetGlobalSettings()
+    local plugin, fake_ui = openDecoratedBook()
+    assertEqual(hasNightOrnaments(fake_ui), false)
+    fake_screen.night_mode = true
+    plugin:onToggleNightMode()
+    assertEqual(hasNightOrnaments(fake_ui), true)
+    assertEqual(#fake_ui.handled_events, 2)
+end)
+
+runTest("turning night mode off re-renders with normal images", function()
+    resetGlobalSettings()
+    fake_screen.night_mode = true
+    local plugin, fake_ui = openDecoratedBook()
+    assertEqual(hasNightOrnaments(fake_ui), true)
+    fake_screen.night_mode = false
+    plugin:onSetNightMode(false)
+    assertEqual(hasNightOrnaments(fake_ui), false)
+    assertEqual(#fake_ui.handled_events, 2)
+end)
+
+runTest("turning Invert Images off in night mode re-renders with normal images", function()
+    resetGlobalSettings()
+    fake_screen.night_mode = true
+    local plugin, fake_ui = openDecoratedBook()
+    fake_ui.document.configurable.nightmode_images = 0
+    plugin:onUpdatePos()
+    assertEqual(hasNightOrnaments(fake_ui), false)
+    assertEqual(#fake_ui.handled_events, 2)
+    fake_ui.document.configurable.nightmode_images = 1
+end)
+
+runTest("night mode with Invert Images off keeps normal images and does not re-render", function()
+    resetGlobalSettings()
+    local plugin, fake_ui = openDecoratedBook()
+    fake_ui.document.configurable.nightmode_images = 0
+    fake_screen.night_mode = true
+    plugin:onToggleNightMode()
+    assertEqual(hasNightOrnaments(fake_ui), false)
+    assertEqual(#fake_ui.handled_events, 1)
+    fake_ui.document.configurable.nightmode_images = 1
+end)
+
+runTest("an UpdatePos without a night change does not re-render", function()
+    resetGlobalSettings()
+    local plugin, fake_ui = openDecoratedBook()
+    plugin:onUpdatePos()
+    assertEqual(#fake_ui.handled_events, 1)
 end)
 
 -- Taps an entry of the plugin's submenu in the Typeset menu.
