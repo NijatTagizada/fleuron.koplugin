@@ -50,9 +50,7 @@ The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** se
 
 ## Night mode
 
-In night mode KOReader inverts images by default, so the ornaments appear inside a white box. To show them like the text, turn image inversion off while night mode is on: tap the bottom of the screen and go to `Bottom menu → ⚙ (gear tab) → Invert Images → off`.
-
-The option only appears in night mode. It also shows the book's own pictures inverted.
+In night mode the ornaments look like the text, light on the dark page, with KOReader's Invert Images on or off.
 
 ## Known limits
 
