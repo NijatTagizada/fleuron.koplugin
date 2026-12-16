@@ -35,6 +35,12 @@ package.loaded["fleuron/screens/update_flow"] = {
 }
 local fake_screen = { night_mode = false }
 package.loaded["device"] = { screen = fake_screen }
+local custom_folder_create_count = 0
+package.loaded["fleuron/core/custom_ornament_folder"] = {
+    createFolder = function() custom_folder_create_count = custom_folder_create_count + 1 end,
+    findImagePath = function() return nil end,
+    listOrnamentIds = function() return {} end,
+}
 package.loaded["fleuron/core/night_ornament_image"] = {
     findPngBase64 = function(ornament_id) return "NIGHT_" .. ornament_id end,
 }
@@ -409,6 +415,12 @@ runTest("menu icons are installed when a book opens", function()
     local install_count_before = menu_icon_install_count
     openBook(buildFakeSettings())
     assertEqual(menu_icon_install_count, install_count_before + 1)
+end)
+
+runTest("the custom ornament folder is made when a book opens", function()
+    local create_count_before = custom_folder_create_count
+    openBook(buildFakeSettings())
+    assertEqual(custom_folder_create_count, create_count_before + 1)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

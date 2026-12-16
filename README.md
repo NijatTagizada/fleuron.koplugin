@@ -7,7 +7,7 @@
 
 A KOReader plugin that adds printer's ornaments to books: a headpiece at the start of each chapter and a tailpiece at its end. The book file is never changed. Works with EPUB and FB2.
 
-<h3 align="center">169 vintage ornaments · 5 ready-made presets · your own profiles</h3>
+<h3 align="center">173 ornaments · 5 ready-made presets · your own profiles</h3>
 
 <p>
   <img src="assets/book_1.png" width="24%" alt="Ornaments in a book">
@@ -48,6 +48,13 @@ The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** se
 - **Changing your profile:** changes are saved into it on Apply.
 - **Rename or delete:** tap ☰ in the window's title bar, or hold a profile's card.
 
+### Your own ornaments
+
+- **Where:** put PNG or JPG images in `settings/fleuron/ornaments/` inside KOReader's folder, next to `plugins` (see [Installation](#installation); on Kobo: `/mnt/onboard/.adds/koreader/settings/fleuron/ornaments/`). Fleuron creates this folder the first time you open a book.
+- **In Gallery:** your images come first, named after their file, and are picked like any other ornament. New files show up without restarting KOReader.
+- **Size:** a few hundred pixels wide is enough. A large image slows down opening a book, even more in night mode.
+- **Transparency:** a PNG with a transparent background fits any page; a JPG always has a background. For night mode, draw the lines in pure black: they turn white with the text, while other colors stay as they are.
+
 ## Night mode
 
 In night mode the ornaments look like the text, light on the dark page, with KOReader's Invert Images on or off.
@@ -58,7 +65,7 @@ Fleuron finds chapters through the book's table of contents. Some books do not m
 
 ## Credits
 
-The ornaments come from public-domain and CC0 sources; see [CREDITS.md](CREDITS.md).
+The ornaments come from public-domain and CC0 sources, plus a few sci-fi ones drawn for Fleuron under CC BY 4.0; see [CREDITS.md](CREDITS.md).
 
 ## License
 

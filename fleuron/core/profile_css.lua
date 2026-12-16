@@ -9,15 +9,15 @@ local OrnamentLimits = require("fleuron/core/ornament_limits")
 local ProfileCss = {}
 
 -- The night image falls back to the normal one when it cannot be made.
-local function findPngBase64(ornament_id, is_inverting_images)
+local function findImageBase64(ornament_id, is_inverting_images)
     return is_inverting_images and NightOrnamentImage.findPngBase64(ornament_id)
-        or OrnamentCatalog.findPngBase64(ornament_id)
+        or OrnamentCatalog.findImageBase64(ornament_id)
 end
 
 local function buildOrnamentStyle(ornament_settings, is_inverting_images)
     local ornament_style = OrnamentLimits.clampOrnament(ornament_settings)
     if ornament_style then
-        ornament_style.png_base64 = findPngBase64(ornament_style.ornament_id, is_inverting_images)
+        ornament_style.image_base64 = findImageBase64(ornament_style.ornament_id, is_inverting_images)
     end
     return ornament_style
 end

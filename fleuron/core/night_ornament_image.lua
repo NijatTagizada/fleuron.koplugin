@@ -3,6 +3,8 @@
 -- In night mode with "Invert Images" on, crengine paints transparent pixels white (a white box on the dark page)
 -- and shows opaque pixels in their own colors. So the night version is opaque on black: grays are inverted to
 -- match the inverted text, other colors stay as they are.
+-- Only PNGs get a night version. A JPG has no transparency and its compression leaves near-gray pixels that would
+-- stay light around the ornament, so it is shown as it is, with its own background.
 local Blitbuffer = require("ffi/blitbuffer")
 local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 local PluginLogger = require("fleuron/core/plugin_logger")

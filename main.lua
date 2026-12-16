@@ -16,6 +16,7 @@ local Screen = require("device").screen
 local AboutDialog = require("fleuron/screens/about_dialog")
 local ActiveChoice = require("fleuron/core/active_choice")
 local ChapterLocator = require("fleuron/core/chapter_locator")
+local CustomOrnamentFolder = require("fleuron/core/custom_ornament_folder")
 local MainMenu = require("fleuron/screens/main_menu")
 local MenuIcons = require("fleuron/screens/menu_icons")
 local ProfileCss = require("fleuron/core/profile_css")
@@ -38,6 +39,7 @@ function Fleuron:init()
     self.ornament_css_text = self:buildOrnamentCss(self:findActiveProfile())
     StyleInjector.install(self.ui, function() return self:readOrnamentCss() end)
     MenuIcons.install()
+    CustomOrnamentFolder.createFolder()
     self.ui.menu:registerToMainMenu(self)
 end
 

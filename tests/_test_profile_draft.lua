@@ -11,7 +11,7 @@ local PROFILE_ID = "mine"
 local KNOWN_ORNAMENT_IDS = { [HEADPIECE_ID] = true, [TAILPIECE_ID] = true, [OTHER_ORNAMENT_ID] = true }
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 package.loaded["fleuron/core/ornament_catalog"] = {
-    findPngPath = function(ornament_id)
+    findImagePath = function(ornament_id)
         if KNOWN_ORNAMENT_IDS[ornament_id] then
             return "ornaments/" .. ornament_id .. ".png"
         end
