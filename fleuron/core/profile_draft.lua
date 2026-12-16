@@ -13,7 +13,7 @@ ProfileDraft.__index = ProfileDraft
 
 local function readOrnament(role, ornament_settings)
     local ornament = OrnamentLimits.clampOrnament(ornament_settings)
-    if not ornament or not OrnamentCatalog.findPngPath(ornament.ornament_id) then
+    if not ornament or not OrnamentCatalog.findImagePath(ornament.ornament_id) then
         return nil
     end
     if role == OrnamentRole.HEADPIECE then
@@ -112,7 +112,7 @@ function ProfileDraft:toggleOrnament(role, ornament_id)
         self.ornaments[role] = nil
         return
     end
-    if not OrnamentCatalog.findPngPath(ornament_id) then
+    if not OrnamentCatalog.findImagePath(ornament_id) then
         return
     end
     ornament = ornament or BuiltinProfiles.buildDefaultOrnament(role, ornament_id)

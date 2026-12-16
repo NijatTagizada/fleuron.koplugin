@@ -68,8 +68,8 @@ local function encodePng(image)
     return png_bytes
 end
 
-local function makeNightPngBase64(png_path)
-    local source_image = RenderImage:renderImageFile(png_path, false)
+local function makeNightPngBase64(image_path)
+    local source_image = RenderImage:renderImageFile(image_path, false)
     if not source_image then
         return nil
     end
@@ -86,11 +86,11 @@ function NightOrnamentImage.findPngBase64(ornament_id)
     if cached_png_base64 then
         return cached_png_base64
     end
-    local png_path = OrnamentCatalog.findPngPath(ornament_id)
-    if not png_path then
+    local image_path = OrnamentCatalog.findImagePath(ornament_id)
+    if not image_path then
         return nil
     end
-    local has_succeeded, png_base64 = pcall(makeNightPngBase64, png_path)
+    local has_succeeded, png_base64 = pcall(makeNightPngBase64, image_path)
     if not has_succeeded then
         PluginLogger.warn("cannot make night ornament", ornament_id, png_base64)
         return nil

@@ -130,7 +130,7 @@ function OrnamentPreview:addOrnament(role)
     self:addSpace(ornament_style.space_above_in_em)
     local image_height = math.floor(ornament_style.height_in_em * self.em)
     self:addToPage(OrnamentImage:new{
-        png_path = OrnamentCatalog.findPngPath(ornament_style.ornament_id),
+        image_path = OrnamentCatalog.findImagePath(ornament_style.ornament_id),
         width = self.inner_width,
         height = image_height,
     }, image_height)

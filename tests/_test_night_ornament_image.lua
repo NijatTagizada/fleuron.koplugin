@@ -7,7 +7,7 @@ package.loaded["fleuron/core/plugin_logger"] = {
     warn = function(...) table.insert(logged_warnings, { ... }) end,
 }
 package.loaded["fleuron/core/ornament_catalog"] = {
-    findPngPath = function(ornament_id)
+    findImagePath = function(ornament_id)
         if ornament_id == KNOWN_ORNAMENT_ID or ornament_id == BROKEN_ORNAMENT_ID then
             return ornament_id .. ".png"
         end

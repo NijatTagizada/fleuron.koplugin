@@ -15,6 +15,10 @@ package.loaded["libs/libkoreader-lfs"] = {
     dir = function(folder) return io.popen('ls "' .. folder .. '"'):lines() end,
 }
 package.loaded["ffi/sha2"] = { bin_to_base64 = function(binary_string) return "PNG" .. #binary_string end }
+package.loaded["fleuron/core/custom_ornament_folder"] = {
+    findImagePath = function() return nil end,
+    listOrnamentIds = function() return {} end,
+}
 local OrnamentCatalog = dofile("fleuron/core/ornament_catalog.lua")
 local BuiltinProfiles = dofile("fleuron/core/builtin_profiles.lua")
 
@@ -52,7 +56,7 @@ runTest("every built-in profile has an id, a name and known ornaments", function
             local ornament_settings = profile[role]
             local context = describeOrnament(profile, role)
             if ornament_settings then
-                assertEqual(ValueTypes.isString(OrnamentCatalog.findPngBase64(ornament_settings.ornament_id)), true, context)
+                assertEqual(ValueTypes.isString(OrnamentCatalog.findImageBase64(ornament_settings.ornament_id)), true, context)
                 assertEqual(ValueTypes.isNumber(ornament_settings.height_in_em), true, context)
             end
         end

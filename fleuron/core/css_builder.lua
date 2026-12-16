@@ -2,12 +2,13 @@
 --
 -- Input:
 --   chapters:  list of { start_selector, fragment_index } from ChapterLocator
---   headpiece: { png_base64, height_in_em, space_above_in_em, space_below_in_em, position (HeadpiecePosition) }
---   tailpiece: { png_base64, height_in_em, space_above_in_em, space_below_in_em }
+--   headpiece: { image_base64, height_in_em, space_above_in_em, space_below_in_em, position (HeadpiecePosition) }
+--   tailpiece: { image_base64, height_in_em, space_above_in_em, space_below_in_em }
 --
--- Each ornament becomes one rule listing all its targets, so its PNG is embedded only once.
+-- Each ornament becomes one rule listing all its targets, so its image is embedded only once.
 -- The ornament box holds a single line (a no-break space) whose line-height gives the ornament height:
 -- crengine never splits a single line across pages, while an empty box with a height can be split.
+-- The data URL always says image/png: crengine reads the format from the bytes, so a JPG works too.
 local HeadpiecePosition = require("fleuron/core/headpiece_position")
 local ValueTypes = require("fleuron/core/value_types")
 local XPointerSelector = require("fleuron/core/xpointer_selector")
@@ -26,12 +27,12 @@ local function buildOrnamentDeclarations(ornament_style, keep_with_declaration)
         .. "background-position: center center; background-size: contain;",
         NO_BREAK_SPACE, tostring(ornament_style.height_in_em), keep_with_declaration,
         tostring(ornament_style.space_above_in_em), tostring(ornament_style.space_below_in_em),
-        ornament_style.png_base64)
+        ornament_style.image_base64)
 end
 
 -- A missing image or size would break the reader's style code, so such an ornament is skipped.
 local function isUsableOrnament(ornament_style)
-    return ValueTypes.isTable(ornament_style) and ValueTypes.isString(ornament_style.png_base64)
+    return ValueTypes.isTable(ornament_style) and ValueTypes.isString(ornament_style.image_base64)
         and ValueTypes.isNumber(ornament_style.height_in_em)
         and ValueTypes.isNumber(ornament_style.space_above_in_em)
         and ValueTypes.isNumber(ornament_style.space_below_in_em)

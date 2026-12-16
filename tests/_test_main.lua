@@ -35,6 +35,10 @@ package.loaded["fleuron/screens/update_flow"] = {
 }
 local fake_screen = { night_mode = false }
 package.loaded["device"] = { screen = fake_screen }
+package.loaded["fleuron/core/custom_ornament_folder"] = {
+    findImagePath = function() return nil end,
+    listOrnamentIds = function() return {} end,
+}
 package.loaded["fleuron/core/night_ornament_image"] = {
     findPngBase64 = function(ornament_id) return "NIGHT_" .. ornament_id end,
 }
