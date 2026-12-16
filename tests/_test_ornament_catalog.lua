@@ -37,19 +37,33 @@ package.loaded["libs/libkoreader-lfs"] = {
     dir = function(folder) return io.popen('ls "' .. folder .. '"'):lines() end,
 }
 
+local warned_messages = {}
+package.loaded["fleuron/core/plugin_logger"] = {
+    warn = function(...) table.insert(warned_messages, table.concat({ ... }, " ")) end,
+}
+
+local function writeTemporaryFile(file_content)
+    local file_path = os.tmpname()
+    local file = assert(io.open(file_path, "wb"))
+    file:write(file_content)
+    file:close()
+    return file_path
+end
+
+local JPG_BYTES = "\255\216\255\224jpg"
 local CUSTOM_ORNAMENT_ID = "custom_6d616e2e6a7067"
-local CUSTOM_IMAGE_PATH = os.tmpname()
-local custom_image_file = assert(io.open(CUSTOM_IMAGE_PATH, "wb"))
-custom_image_file:write("Man")
-custom_image_file:close()
+local BROKEN_ORNAMENT_ID = "custom_62726f6b656e2e706e67"
+local EMPTY_ORNAMENT_ID = "custom_656d7074792e706e67"
+local image_path_by_custom_ornament_id = {
+    [CUSTOM_ORNAMENT_ID] = writeTemporaryFile(JPG_BYTES),
+    [BROKEN_ORNAMENT_ID] = writeTemporaryFile("this is not an image"),
+    [EMPTY_ORNAMENT_ID] = writeTemporaryFile(""),
+}
+local UPPERCASE_PNG_ORNAMENT_ID = "custom_4c4541462e504e47"
+image_path_by_custom_ornament_id[UPPERCASE_PNG_ORNAMENT_ID] = "/ornaments/LEAF.PNG"
 local custom_ornament_ids = { CUSTOM_ORNAMENT_ID }
 package.loaded["fleuron/core/custom_ornament_folder"] = {
-    findImagePath = function(ornament_id)
-        if ornament_id == CUSTOM_ORNAMENT_ID then
-            return CUSTOM_IMAGE_PATH
-        end
-        return nil
-    end,
+    findImagePath = function(ornament_id) return image_path_by_custom_ornament_id[ornament_id] end,
     listOrnamentIds = function()
         local ornament_ids = {}
         for index, ornament_id in ipairs(custom_ornament_ids) do
@@ -122,8 +136,24 @@ runTest("the user's folder is listed again on every call", function()
 end)
 
 runTest("a custom ornament is found in the user's folder", function()
-    assertEqual(OrnamentCatalog.findImagePath(CUSTOM_ORNAMENT_ID), CUSTOM_IMAGE_PATH)
-    assertEqual(OrnamentCatalog.findImageBase64(CUSTOM_ORNAMENT_ID), "TWFu")
+    assertEqual(OrnamentCatalog.findImagePath(CUSTOM_ORNAMENT_ID), image_path_by_custom_ornament_id[CUSTOM_ORNAMENT_ID])
+    assertEqual(OrnamentCatalog.findImageBase64(CUSTOM_ORNAMENT_ID), encodeBase64(JPG_BYTES))
+end)
+
+runTest("only PNG images have a png path", function()
+    assertEqual(OrnamentCatalog.findPngPath(KNOWN_ORNAMENT_ID), OrnamentCatalog.findImagePath(KNOWN_ORNAMENT_ID))
+    assertEqual(OrnamentCatalog.findPngPath(UPPERCASE_PNG_ORNAMENT_ID), "/ornaments/LEAF.PNG")
+    assertEqual(OrnamentCatalog.findPngPath(CUSTOM_ORNAMENT_ID), nil)
+    assertEqual(OrnamentCatalog.findPngPath("missing_ornament"), nil)
+end)
+
+runTest("a file that is not a PNG or JPG gives no image and is logged", function()
+    warned_messages = {}
+    assertEqual(OrnamentCatalog.findImageBase64(BROKEN_ORNAMENT_ID), nil)
+    assertEqual(OrnamentCatalog.findImageBase64(EMPTY_ORNAMENT_ID), nil)
+    assertEqual(#warned_messages, 2)
+    local broken_image_path = image_path_by_custom_ornament_id[BROKEN_ORNAMENT_ID]
+    assertEqual(warned_messages[1]:find(broken_image_path, 1, true) ~= nil, true, warned_messages[1])
 end)
 
 runTest("known ornament has a png path, unknown or unsafe ids have none", function()
@@ -139,7 +169,9 @@ runTest("unknown or unsafe ids give nil", function()
     assertEqual(OrnamentCatalog.findImageBase64(KNOWN_ORNAMENT_ID .. ".png"), nil)
 end)
 
-os.remove(CUSTOM_IMAGE_PATH)
+for _ornament_id, image_path in pairs(image_path_by_custom_ornament_id) do
+    os.remove(image_path)
+end
 
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

@@ -6,6 +6,7 @@
 -- built-in id list is read once; the user's folder is read on every listing, so new files show up without a restart.
 local CustomOrnamentFolder = require("fleuron/core/custom_ornament_folder")
 local FileReader = require("fleuron/core/file_reader")
+local PluginLogger = require("fleuron/core/plugin_logger")
 local PluginPaths = require("fleuron/core/plugin_paths")
 local ValueTypes = require("fleuron/core/value_types")
 local lfs = require("libs/libkoreader-lfs")
@@ -14,6 +15,7 @@ local sha2 = require("ffi/sha2")
 local OrnamentCatalog = {}
 
 local PNG_EXTENSION = ".png"
+local IMAGE_SIGNATURES = { "\137PNG\r\n\26\n", "\255\216" }
 
 local image_base64_by_ornament_id = {}
 local builtin_ornament_ids = nil
@@ -34,6 +36,10 @@ local function findBuiltinImagePath(ornament_id)
     return image_path
 end
 
+local function hasPngExtension(file_name)
+    return file_name:lower():sub(-#PNG_EXTENSION) == PNG_EXTENSION
+end
+
 local function listBuiltinOrnamentIds()
     if builtin_ornament_ids then
         return builtin_ornament_ids
@@ -41,7 +47,7 @@ local function listBuiltinOrnamentIds()
     builtin_ornament_ids = {}
     for file_name in lfs.dir(PluginPaths.ORNAMENT_FOLDER) do
         local ornament_id = file_name:sub(1, -#PNG_EXTENSION - 1)
-        if file_name:sub(-#PNG_EXTENSION) == PNG_EXTENSION and isValidOrnamentId(ornament_id) then
+        if hasPngExtension(file_name) and isValidOrnamentId(ornament_id) then
             table.insert(builtin_ornament_ids, ornament_id)
         end
     end
@@ -49,9 +55,27 @@ local function listBuiltinOrnamentIds()
     return builtin_ornament_ids
 end
 
+local function hasImageSignature(image_bytes)
+    for _index, signature in ipairs(IMAGE_SIGNATURES) do
+        if image_bytes:sub(1, #signature) == signature then
+            return true
+        end
+    end
+    return false
+end
+
 -- Path of the ornament's image, or nil for an unknown or unsafe id.
 function OrnamentCatalog.findImagePath(ornament_id)
     return CustomOrnamentFolder.findImagePath(ornament_id) or findBuiltinImagePath(ornament_id)
+end
+
+-- Path of the ornament's image when it is a PNG, or nil; a JPG is told by its file extension.
+function OrnamentCatalog.findPngPath(ornament_id)
+    local image_path = OrnamentCatalog.findImagePath(ornament_id)
+    if image_path and hasPngExtension(image_path) then
+        return image_path
+    end
+    return nil
 end
 
 -- All ornament ids: the user's own first, then the built-in ones, each part sorted.
@@ -63,7 +87,8 @@ function OrnamentCatalog.listOrnamentIds()
     return ornament_ids
 end
 
--- Base64 image of the ornament, or nil for an unknown id.
+-- Base64 image of the ornament, or nil for an unknown id or a file that is not a PNG or JPG.
+-- crengine would draw a framed placeholder box for bytes it cannot read, so those are left out here.
 function OrnamentCatalog.findImageBase64(ornament_id)
     local cached_image_base64 = image_base64_by_ornament_id[ornament_id]
     if cached_image_base64 then
@@ -74,7 +99,8 @@ function OrnamentCatalog.findImageBase64(ornament_id)
         return nil
     end
     local image_bytes = FileReader.readFile(image_path)
-    if not ValueTypes.isNonEmptyString(image_bytes) then
+    if not ValueTypes.isString(image_bytes) or not hasImageSignature(image_bytes) then
+        PluginLogger.warn("not a PNG or JPG image:", image_path)
         return nil
     end
     local image_base64 = sha2.bin_to_base64(image_bytes)

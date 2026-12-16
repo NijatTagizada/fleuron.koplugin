@@ -3,6 +3,7 @@ local OrnamentLimits = require("fleuron/core/ornament_limits")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local ValueTypes = require("fleuron/core/value_types")
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+package.loaded["fleuron/core/plugin_logger"] = { warn = function() end }
 package.loaded["libs/libkoreader-lfs"] = {
     attributes = function(path)
         local file = io.open(path, "rb")

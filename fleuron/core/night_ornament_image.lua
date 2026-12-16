@@ -3,6 +3,8 @@
 -- In night mode with "Invert Images" on, crengine paints transparent pixels white (a white box on the dark page)
 -- and shows opaque pixels in their own colors. So the night version is opaque on black: grays are inverted to
 -- match the inverted text, other colors stay as they are.
+-- Only PNGs get a night version. A JPG has no transparency and its compression leaves near-gray pixels that would
+-- stay light around the ornament, so it is shown as it is, with its own background.
 local Blitbuffer = require("ffi/blitbuffer")
 local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 local PluginLogger = require("fleuron/core/plugin_logger")
@@ -68,8 +70,8 @@ local function encodePng(image)
     return png_bytes
 end
 
-local function makeNightPngBase64(image_path)
-    local source_image = RenderImage:renderImageFile(image_path, false)
+local function makeNightPngBase64(png_path)
+    local source_image = RenderImage:renderImageFile(png_path, false)
     if not source_image then
         return nil
     end
@@ -86,11 +88,11 @@ function NightOrnamentImage.findPngBase64(ornament_id)
     if cached_png_base64 then
         return cached_png_base64
     end
-    local image_path = OrnamentCatalog.findImagePath(ornament_id)
-    if not image_path then
+    local png_path = OrnamentCatalog.findPngPath(ornament_id)
+    if not png_path then
         return nil
     end
-    local has_succeeded, png_base64 = pcall(makeNightPngBase64, image_path)
+    local has_succeeded, png_base64 = pcall(makeNightPngBase64, png_path)
     if not has_succeeded then
         PluginLogger.warn("cannot make night ornament", ornament_id, png_base64)
         return nil

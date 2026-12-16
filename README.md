@@ -48,6 +48,13 @@ The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** se
 - **Changing your profile:** changes are saved into it on Apply.
 - **Rename or delete:** tap ☰ in the window's title bar, or hold a profile's card.
 
+### Your own ornaments
+
+- **Where:** put PNG or JPG images in `settings/fleuron/ornaments/` inside KOReader's folder, next to `plugins` (see [Installation](#installation); on Kobo: `/mnt/onboard/.adds/koreader/settings/fleuron/ornaments/`). Fleuron create this folder the first time you open a book.
+- **In Gallery:** your images come first, named after their file, and are picked like any other ornament. New files show up without restarting KOReader.
+- **Size:** a few hundred pixels wide is enough. A large image slows down opening a book, even more in night mode.
+- **Transparency:** a PNG with a transparent background fits any page; a JPG always has a background.
+
 ## Night mode
 
 In night mode the ornaments look like the text, light on the dark page, with KOReader's Invert Images on or off.
