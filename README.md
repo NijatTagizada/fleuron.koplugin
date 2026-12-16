@@ -53,7 +53,7 @@ The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** se
 - **Where:** put PNG or JPG images in `settings/fleuron/ornaments/` inside KOReader's folder, next to `plugins` (see [Installation](#installation); on Kobo: `/mnt/onboard/.adds/koreader/settings/fleuron/ornaments/`). Fleuron create this folder the first time you open a book.
 - **In Gallery:** your images come first, named after their file, and are picked like any other ornament. New files show up without restarting KOReader.
 - **Size:** a few hundred pixels wide is enough. A large image slows down opening a book, even more in night mode.
-- **Transparency:** a PNG with a transparent background fits any page; a JPG always has a background.
+- **Transparency:** a PNG with a transparent background fits any page; a JPG always has a background. For night mode, draw the lines in pure black: they turn white with the text, while other colors stay as they are.
 
 ## Night mode
 
