@@ -7,7 +7,7 @@
 
 A KOReader plugin that adds printer's ornaments to books: a headpiece at the start of each chapter and a tailpiece at its end. The book file is never changed. Works with EPUB and FB2.
 
-<h3 align="center">169 vintage ornaments · 5 ready-made presets · your own profiles</h3>
+<h3 align="center">173 ornaments · 5 ready-made presets · your own profiles</h3>
 
 <p>
   <img src="assets/book_1.png" width="24%" alt="Ornaments in a book">
@@ -58,7 +58,7 @@ Fleuron finds chapters through the book's table of contents. Some books do not m
 
 ## Credits
 
-The ornaments come from public-domain and CC0 sources; see [CREDITS.md](CREDITS.md).
+The ornaments come from public-domain and CC0 sources, plus a few sci-fi ones drawn for Fleuron under CC BY 4.0; see [CREDITS.md](CREDITS.md).
 
 ## License
 
