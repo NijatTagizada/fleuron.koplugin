@@ -57,7 +57,7 @@ The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** se
 
 ## Night mode
 
-In night mode the ornaments look like the text, light on the dark page, with KOReader's Invert Images on or off.
+In night mode the ornaments look like the text, light on the dark page.
 
 ## Known limits
 

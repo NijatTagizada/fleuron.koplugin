@@ -7,5 +7,5 @@ return {
     name = "fleuron",
     fullname = _("Fleuron"),
     description = _("Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."),
-    version = "1.0.0",
+    version = "1.1.0",
 }
