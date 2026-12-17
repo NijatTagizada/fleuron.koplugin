@@ -12,7 +12,7 @@ local PresetCards = {}
 local function findCardImagePath(profile)
     for _index, role in ipairs(OrnamentRole.ALL) do
         local ornament = profile and ValueTypes.readTable(profile[role])
-        local image_path = ornament and OrnamentCatalog.findPngPath(ornament.ornament_id)
+        local image_path = ornament and OrnamentCatalog.findImagePath(ornament.ornament_id)
         if image_path then
             return image_path
         end

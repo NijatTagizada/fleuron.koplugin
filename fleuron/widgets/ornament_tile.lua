@@ -46,7 +46,7 @@ function OrnamentTile:init()
     local image_height = inner_height - label_height
     local image_widget
     if self.image_path then
-        image_widget = OrnamentImage:new{ png_path = self.image_path, width = inner_width, height = image_height }
+        image_widget = OrnamentImage:new{ image_path = self.image_path, width = inner_width, height = image_height }
     else
         image_widget = CenterContainer:new{
             dimen = Geom:new{ w = inner_width, h = image_height },

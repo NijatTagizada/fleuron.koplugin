@@ -3,7 +3,7 @@ local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 package.loaded["fleuron/core/builtin_profiles"] = { PROFILES = {} }
 package.loaded["fleuron/core/ornament_catalog"] = {
-    findPngPath = function(ornament_id)
+    findImagePath = function(ornament_id)
         if ornament_id == "known" or ornament_id == "known_tail" then
             return "ornaments/" .. ornament_id .. ".png"
         end

@@ -48,9 +48,9 @@ local CHAPTERS = {
 }
 
 local function buildHeadpiece(position)
-    return { png_base64 = HEADPIECE_PNG, height_in_em = 3, space_above_in_em = 0.5, space_below_in_em = 0.8, position = position }
+    return { image_base64 = HEADPIECE_PNG, height_in_em = 3, space_above_in_em = 0.5, space_below_in_em = 0.8, position = position }
 end
-local TAILPIECE = { png_base64 = TAILPIECE_PNG, height_in_em = 2.2, space_above_in_em = 1, space_below_in_em = 0 }
+local TAILPIECE = { image_base64 = TAILPIECE_PNG, height_in_em = 2.2, space_above_in_em = 1, space_below_in_em = 0 }
 
 runTest("headpiece above goes before every chapter start in one rule", function()
     local css_text = CssBuilder.buildCss({ chapters = CHAPTERS, headpiece = buildHeadpiece(HeadpiecePosition.ABOVE) })
@@ -136,7 +136,7 @@ runTest("incomplete ornament is skipped instead of failing", function()
     })
     assertEqual(css_text:find("::before", 1, true), nil)
     assertContains(css_text, TAILPIECE_PNG)
-    assertEqual(CssBuilder.buildCss({ chapters = CHAPTERS, headpiece = { png_base64 = HEADPIECE_PNG } }), "")
+    assertEqual(CssBuilder.buildCss({ chapters = CHAPTERS, headpiece = { image_base64 = HEADPIECE_PNG } }), "")
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

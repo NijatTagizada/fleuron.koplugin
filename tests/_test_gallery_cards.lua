@@ -1,6 +1,15 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_gallery_cards.lua`.
 package.loaded["fleuron/core/ornament_catalog"] = {
-    findPngPath = function(ornament_id) return "ornaments/" .. ornament_id .. ".png" end,
+    findImagePath = function(ornament_id) return "ornaments/" .. ornament_id .. ".png" end,
+}
+local CUSTOM_ORNAMENT_ID = "custom_6c6561662e706e67"
+package.loaded["fleuron/core/custom_ornament_folder"] = {
+    findDisplayName = function(ornament_id)
+        if ornament_id == CUSTOM_ORNAMENT_ID then
+            return "leaf"
+        end
+        return nil
+    end,
 }
 local GalleryCards = dofile("fleuron/screens/gallery_cards.lua")
 
@@ -31,6 +40,11 @@ runTest("one card per ornament, in the given order, labelled like VO-06", functi
     assertEqual(cards[1].label, "VD-36")
     assertEqual(cards[2].label, "VO-06")
     assertEqual(cards[2].image_path, "ornaments/vo_06.png")
+end)
+
+runTest("the user's own ornament is labelled by its file name", function()
+    local cards = GalleryCards.buildCards({ CUSTOM_ORNAMENT_ID }, nil, ignoreChoice)
+    assertEqual(cards[1].label, "leaf")
 end)
 
 runTest("only the role's ornament is selected; an empty role selects none", function()
