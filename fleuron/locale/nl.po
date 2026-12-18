@@ -179,3 +179,36 @@ msgstr "Deze versie heeft geen downloadbestand."
 
 msgid "You can also download the update from %1"
 msgstr "Je kunt de update ook downloaden via %1"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Category"
+msgstr "Categorie"
+
+msgid "Emblems"
+msgstr "Emblemen"
+
+msgid "Figures"
+msgstr "Figuren"
+
+msgid "Floral"
+msgstr "Bloemen"
+
+msgid "Geometric"
+msgstr "Geometrisch"
+
+msgid "Mine"
+msgstr "Eigen"
+
+msgid "Objects"
+msgstr "Voorwerpen"
+
+msgid "Scrolls"
+msgstr "Krullen"
+
+msgid "Scenes"
+msgstr "Taferelen"
+
+msgid "Sci-fi"
+msgstr "Sciencefiction"

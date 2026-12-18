@@ -98,10 +98,14 @@ function PreviewGridTab:buildTab()
     }
 end
 
--- Headpiece | Tailpiece, for the tabs that edit one role's ornament.
 function PreviewGridTab:buildHeader()
+    return self:buildRoleRow(self.inner_width)
+end
+
+-- Headpiece | Tailpiece, for the tabs that edit one role's ornament.
+function PreviewGridTab:buildRoleRow(width)
     return ChoiceRow:new{
-        width = self.inner_width,
+        width = width,
         choice_texts = ROLE_CHOICE_TEXTS,
         selected_index = ChoiceRow.findChoiceIndex(OrnamentRole.ALL, self.focus_role),
         style = ChoiceRow.STYLE.SEGMENTED,

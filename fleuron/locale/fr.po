@@ -179,3 +179,36 @@ msgstr "Cette version n'a pas de fichier à télécharger."
 
 msgid "You can also download the update from %1"
 msgstr "Vous pouvez aussi télécharger la mise à jour depuis %1"
+
+msgid "All"
+msgstr "Tous"
+
+msgid "Category"
+msgstr "Catégorie"
+
+msgid "Emblems"
+msgstr "Emblèmes"
+
+msgid "Figures"
+msgstr "Figures"
+
+msgid "Floral"
+msgstr "Floraux"
+
+msgid "Geometric"
+msgstr "Géométriques"
+
+msgid "Mine"
+msgstr "Les miens"
+
+msgid "Objects"
+msgstr "Objets"
+
+msgid "Scrolls"
+msgstr "Rinceaux"
+
+msgid "Scenes"
+msgstr "Scènes"
+
+msgid "Sci-fi"
+msgstr "Science-fiction"

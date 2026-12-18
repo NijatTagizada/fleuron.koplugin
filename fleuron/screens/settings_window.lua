@@ -17,6 +17,7 @@ local ActiveChoice = require("fleuron/core/active_choice")
 local CustomProfiles = require("fleuron/core/custom_profiles")
 local GalleryTab = require("fleuron/screens/gallery_tab")
 local LayoutTab = require("fleuron/screens/layout_tab")
+local OrnamentCategories = require("fleuron/core/ornament_categories")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local PresetsTab = require("fleuron/screens/presets_tab")
 local ProfileCatalog = require("fleuron/core/profile_catalog")
@@ -52,6 +53,7 @@ function SettingsWindow:init()
     self:reloadProfiles()
     self.selected_tab_index = PRESETS_TAB_INDEX
     self.selected_role = OrnamentRole.HEADPIECE
+    self.selected_category_id = OrnamentCategories.ALL
     self:buildLayout()
 end
 
@@ -133,6 +135,8 @@ function SettingsWindow:buildTabContent()
     if self.selected_tab_index == GALLERY_TAB_INDEX then
         local gallery_options = self:buildRoleTabOptions()
         gallery_options.is_preview_shown = self.settings_store:readIsGalleryPreviewShown()
+        gallery_options.category_id = self.selected_category_id
+        gallery_options.on_category_change = function(category_id) self.selected_category_id = category_id end
         return GalleryTab:new(gallery_options)
     end
     return LayoutTab:new(self:buildRoleTabOptions())

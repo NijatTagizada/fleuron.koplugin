@@ -58,6 +58,7 @@ package.loaded["ui/uimanager"] = {
 }
 package.loaded["fleuron/core/builtin_profiles"] = { PROFILES = { CLASSIC } }
 package.loaded["fleuron/core/ornament_role"] = { HEADPIECE = "headpiece" }
+package.loaded["fleuron/core/ornament_categories"] = { ALL = "all" }
 package.loaded["fleuron/core/custom_profiles"] = {
     saveOrnaments = function(_settings_store, profile_id)
         table.insert(saved_ornaments_ids, profile_id)
@@ -160,6 +161,15 @@ runTest("only the Gallery tab follows the gallery preview setting", function()
     assertEqual(window:buildTabContent().is_preview_shown, true)
     window.selected_tab_index = 3
     assertEqual(window:buildTabContent().is_preview_shown, nil)
+end)
+
+runTest("the Gallery tab opens on All and keeps the category chosen while the window is open", function()
+    local window = openWindow(CLASSIC)
+    window.selected_tab_index = 2
+    local gallery_tab = window:buildTabContent()
+    assertEqual(gallery_tab.category_id, "all")
+    gallery_tab.on_category_change("floral")
+    assertEqual(window:buildTabContent().category_id, "floral")
 end)
 
 runTest("an unchanged draft is applied as it is and closes the window", function()
