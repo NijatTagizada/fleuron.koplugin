@@ -129,6 +129,12 @@ msgstr "Kopvignet"
 msgid "Tailpiece"
 msgstr "Slotvignet"
 
+msgid "Settings"
+msgstr "Instellingen"
+
+msgid "Show preview in Gallery"
+msgstr "Voorbeeld tonen in Galerij"
+
 msgid "Check for updates"
 msgstr "Controleren op updates"
 

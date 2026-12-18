@@ -1,5 +1,6 @@
--- Layout arithmetic for any screen size: splitting a width into equal parts, and how many rows of a card grid fit
--- in a height. Split parts always fill the whole width: the last part takes the pixels left over by rounding.
+-- Layout arithmetic for any screen size: splitting a width into equal parts, how many columns and rows of a card
+-- grid fit and how tall the rows are when they fill the height. Split parts always fill the whole width: the last
+-- part takes the pixels left over by rounding.
 local LayoutMath = {}
 
 -- Returns a list of part_count widths.
@@ -14,9 +15,14 @@ function LayoutMath.splitWidth(total_width, part_count, gap)
     return widths
 end
 
--- Rows of row_height with gaps between them that fit in the height; 0 when not even one fits.
-function LayoutMath.countFittingRows(height, row_height, gap)
-    return math.max(0, math.floor((height + gap) / (row_height + gap)))
+-- Parts of part_length with gaps between them that fit in the length; at least 1, even without room.
+function LayoutMath.countFittingParts(length, part_length, gap)
+    return math.max(1, math.floor((length + gap) / (part_length + gap)))
+end
+
+-- Height of each of row_count rows that, with the gaps between them, fill the height; never below minimum_row_height.
+function LayoutMath.stretchRowHeight(height, row_count, gap, minimum_row_height)
+    return math.max(minimum_row_height, math.floor((height - gap * (row_count - 1)) / row_count))
 end
 
 -- grid: item_count, column_count, height, row_height, gap, navigator_height.
@@ -24,7 +30,7 @@ end
 -- fit next to a page navigator of navigator_height.
 function LayoutMath.countItemsPerPage(grid)
     local function countFittingItems(height)
-        return math.max(1, LayoutMath.countFittingRows(height, grid.row_height, grid.gap)) * grid.column_count
+        return LayoutMath.countFittingParts(height, grid.row_height, grid.gap) * grid.column_count
     end
     if countFittingItems(grid.height) >= grid.item_count then
         return grid.item_count

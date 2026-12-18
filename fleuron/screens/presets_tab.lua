@@ -2,13 +2,14 @@
 -- Off and every profile. A card tap changes only the draft and this tab; the book changes on Apply. Holding a card
 -- calls on_profile_hold(profile), with nil for Off.
 local PresetCards = require("fleuron/screens/preset_cards")
+local UiMetrics = require("fleuron/screens/ui_metrics")
 local ChoiceRow = require("fleuron/widgets/choice_row")
 local LabeledRow = require("fleuron/widgets/labeled_row")
 local PreviewGridTab = require("fleuron/widgets/preview_grid_tab")
 local _ = require("fleuron_i18n").gettext
 
 local PresetsTab = PreviewGridTab:extend{
-    column_count = 3,
+    minimum_column_width = UiMetrics.MINIMUM_PRESET_CARD_WIDTH,
     ordered_profiles = nil,
     is_for_all_books = true,
     on_scope_change = nil,

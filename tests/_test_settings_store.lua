@@ -97,6 +97,22 @@ runTest("chapter list is kept per book; unscanned and broken read as nil", funct
     assertEqual(SettingsStore.new(buildFakeSettings(), buildFakeSettings({ fleuron_chapters = "broken" })):readBookChapters(), nil)
 end)
 
+runTest("gallery preview is shown until turned off, and kept for all books", function()
+    local global_settings = buildFakeSettings()
+    local store = SettingsStore.new(global_settings, buildFakeSettings())
+    assertEqual(store:readIsGalleryPreviewShown(), true)
+    store:saveIsGalleryPreviewShown(false)
+    assertEqual(SettingsStore.new(global_settings, buildFakeSettings()):readIsGalleryPreviewShown(), false)
+    store:saveIsGalleryPreviewShown(true)
+    assertEqual(store:readIsGalleryPreviewShown(), true)
+end)
+
+runTest("broken gallery preview value reads as shown", function()
+    local store = SettingsStore.new(buildFakeSettings({ [GLOBAL_SETTINGS_KEY] = { is_gallery_preview_shown = "no" } }),
+        buildFakeSettings())
+    assertEqual(store:readIsGalleryPreviewShown(), true)
+end)
+
 runTest("TOC signature is saved with the chapter list", function()
     local store = SettingsStore.new(buildFakeSettings(), buildFakeSettings())
     assertEqual(store:readBookTocSignature(), nil)

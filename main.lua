@@ -150,6 +150,8 @@ function Fleuron:addToMainMenu(menu_items)
                 on_profile_delete = function() self:refreshOrnaments() end,
             })
         end,
+        isGalleryPreviewShown = function() return self.settings_store:readIsGalleryPreviewShown() end,
+        saveIsGalleryPreviewShown = function(is_shown) self.settings_store:saveIsGalleryPreviewShown(is_shown) end,
         checkForUpdates = function() UpdateFlow.checkForUpdates(self) end,
         openAboutDialog = function() AboutDialog.show(self) end,
     })

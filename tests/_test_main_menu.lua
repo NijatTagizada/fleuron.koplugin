@@ -6,6 +6,14 @@ package.loaded["ffi/util"] = {
         return (template_text:gsub("%%(%d)", function(position) return tostring(values[tonumber(position)]) end))
     end,
 }
+package.loaded["ui/widget/menu"] = {
+    getMenuText = function(item)
+        if item.sub_item_table then
+            return item.text .. " ▸"
+        end
+        return item.text
+    end,
+}
 package.loaded["fleuron/screens/menu_icons"] = { ICON_FIELD = "fleuron_icon" }
 local MainMenu = dofile("fleuron/screens/main_menu.lua")
 
@@ -32,10 +40,12 @@ local CLASSIC = { name = "Classic" }
 
 -- Fake menu_actions answering with a fixed choice; records which screens were opened.
 local function buildMenuActions(profile, is_following_all_books)
-    local menu_state = { opened_screens = {} }
+    local menu_state = { opened_screens = {}, is_gallery_preview_shown = true }
     menu_state.actions = {
         resolveActiveChoice = function() return profile, is_following_all_books end,
         openSettingsWindow = function() table.insert(menu_state.opened_screens, "settings") end,
+        isGalleryPreviewShown = function() return menu_state.is_gallery_preview_shown end,
+        saveIsGalleryPreviewShown = function(is_shown) menu_state.is_gallery_preview_shown = is_shown end,
         checkForUpdates = function() table.insert(menu_state.opened_screens, "updates") end,
         openAboutDialog = function() table.insert(menu_state.opened_screens, "about") end,
     }
@@ -46,21 +56,23 @@ local function readRowText(profile, is_following_all_books)
     return MainMenu.buildMenuItem(MENU_TEXT, buildMenuActions(profile, is_following_all_books).actions).text_func()
 end
 
-runTest("row sits in the typeset menu and opens Presets, Check for updates and About", function()
+runTest("row sits in the typeset menu and opens Presets, Settings, Check for updates and About", function()
     local menu_item = MainMenu.buildMenuItem(MENU_TEXT, buildMenuActions(nil, true).actions)
     assertEqual(menu_item.sorting_hint, "typeset")
     assertEqual(menu_item.callback, nil)
-    assertEqual(#menu_item.sub_item_table, 3)
-    assertEqual(menu_item.sub_item_table[1].text, "Presets")
-    assertEqual(menu_item.sub_item_table[2].text, "Check for updates")
-    assertEqual(menu_item.sub_item_table[3].text, "About")
+    assertEqual(#menu_item.sub_item_table, 4)
+    assertEqual(menu_item.sub_item_table[1].text, "Presets ▸")
+    assertEqual(menu_item.sub_item_table[2].text, "Settings")
+    assertEqual(menu_item.sub_item_table[3].text, "Check for updates")
+    assertEqual(menu_item.sub_item_table[4].text, "About")
 end)
 
 runTest("each submenu entry carries its icon", function()
     local submenu_items = MainMenu.buildMenuItem(MENU_TEXT, buildMenuActions(nil, true).actions).sub_item_table
     assertEqual(submenu_items[1].fleuron_icon, "presets")
-    assertEqual(submenu_items[2].fleuron_icon, "check_for_updates")
-    assertEqual(submenu_items[3].fleuron_icon, "about")
+    assertEqual(submenu_items[2].fleuron_icon, "settings")
+    assertEqual(submenu_items[3].fleuron_icon, "check_for_updates")
+    assertEqual(submenu_items[4].fleuron_icon, "about")
     for _index, submenu_item in ipairs(submenu_items) do
         local icon_file = io.open("fleuron/icons/" .. submenu_item.fleuron_icon .. ".svg", "r")
         assertEqual(icon_file ~= nil, true, submenu_item.fleuron_icon)
@@ -72,11 +84,28 @@ runTest("each entry opens its screen: Presets, Check for updates, About", functi
     local menu_state = buildMenuActions(nil, true)
     local submenu_items = MainMenu.buildMenuItem(MENU_TEXT, menu_state.actions).sub_item_table
     for _index, submenu_item in ipairs(submenu_items) do
-        submenu_item.callback()
+        if submenu_item.callback then
+            submenu_item.callback()
+        end
     end
+    assertEqual(#menu_state.opened_screens, 3)
     assertEqual(menu_state.opened_screens[1], "settings")
     assertEqual(menu_state.opened_screens[2], "updates")
     assertEqual(menu_state.opened_screens[3], "about")
+end)
+
+runTest("Settings holds a gallery preview checkbox that turns the preview off and on", function()
+    local menu_state = buildMenuActions(nil, true)
+    local settings_items = MainMenu.buildMenuItem(MENU_TEXT, menu_state.actions).sub_item_table[2].sub_item_table
+    assertEqual(#settings_items, 1)
+    local preview_item = settings_items[1]
+    assertEqual(preview_item.text, "Show preview in Gallery")
+    assertEqual(preview_item.checked_func(), true)
+    preview_item.callback()
+    assertEqual(menu_state.is_gallery_preview_shown, false)
+    assertEqual(preview_item.checked_func(), false)
+    preview_item.callback()
+    assertEqual(menu_state.is_gallery_preview_shown, true)
 end)
 
 runTest("row shows the profile and that it comes from all books", function()

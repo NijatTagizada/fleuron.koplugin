@@ -129,6 +129,12 @@ msgstr "Vinheta de abertura"
 msgid "Tailpiece"
 msgstr "Vinheta de fecho"
 
+msgid "Settings"
+msgstr "Configurações"
+
+msgid "Show preview in Gallery"
+msgstr "Mostrar pré-visualização na Galeria"
+
 msgid "Check for updates"
 msgstr "Verificar atualizações"
 

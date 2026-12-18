@@ -129,6 +129,12 @@ msgstr "Cabecera"
 msgid "Tailpiece"
 msgstr "Viñeta de cierre"
 
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Show preview in Gallery"
+msgstr "Mostrar vista previa en la Galería"
+
 msgid "Check for updates"
 msgstr "Buscar actualizaciones"
 

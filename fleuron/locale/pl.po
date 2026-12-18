@@ -129,6 +129,12 @@ msgstr "Winieta"
 msgid "Tailpiece"
 msgstr "Finalik"
 
+msgid "Settings"
+msgstr "Ustawienia"
+
+msgid "Show preview in Gallery"
+msgstr "Pokaż podgląd w Galerii"
+
 msgid "Check for updates"
 msgstr "Sprawdź aktualizacje"
 

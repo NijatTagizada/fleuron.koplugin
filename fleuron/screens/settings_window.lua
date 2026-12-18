@@ -131,7 +131,9 @@ function SettingsWindow:buildTabContent()
         })
     end
     if self.selected_tab_index == GALLERY_TAB_INDEX then
-        return GalleryTab:new(self:buildRoleTabOptions())
+        local gallery_options = self:buildRoleTabOptions()
+        gallery_options.is_preview_shown = self.settings_store:readIsGalleryPreviewShown()
+        return GalleryTab:new(gallery_options)
     end
     return LayoutTab:new(self:buildRoleTabOptions())
 end

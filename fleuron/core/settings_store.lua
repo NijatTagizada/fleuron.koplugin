@@ -1,8 +1,8 @@
 -- Reads and saves Fleuron's settings; holds no rules about what they mean.
 --
--- Two places, like KOReader's own style tweaks: the global settings hold the all-books choice and the user's
--- custom profiles; the book's settings hold its own choice and the chapter list found in it, kept so the
--- ornaments are ready before the book is first rendered.
+-- Two places, like KOReader's own style tweaks: the global settings hold the all-books choice, the user's
+-- custom profiles and the plugin's preferences; the book's settings hold its own choice and the chapter list found
+-- in it, kept so the ornaments are ready before the book is first rendered.
 local ValueTypes = require("fleuron/core/value_types")
 
 local SettingsStore = {}
@@ -45,6 +45,15 @@ end
 
 function SettingsStore:saveCustomProfiles(custom_profiles)
     self:updateGlobalState(function(global_state) global_state.custom_profiles = custom_profiles end)
+end
+
+-- Shown unless the user turned it off; a missing or broken value counts as shown.
+function SettingsStore:readIsGalleryPreviewShown()
+    return self:readGlobalState().is_gallery_preview_shown ~= false
+end
+
+function SettingsStore:saveIsGalleryPreviewShown(is_shown)
+    self:updateGlobalState(function(global_state) global_state.is_gallery_preview_shown = is_shown end)
 end
 
 -- nil means "same as all books".
