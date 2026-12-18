@@ -135,8 +135,9 @@ local function openWindow(profile, custom_profiles)
     menu_calls, name_dialog_calls, created_presets_tabs = {}, {}, {}
     saved_ornaments_ids, new_profile_names = {}, {}
     active_profile, is_following_all_books = profile, true
-    local settings_store = { custom_profiles = custom_profiles or {} }
+    local settings_store = { custom_profiles = custom_profiles or {}, is_gallery_preview_shown = true }
     function settings_store:readCustomProfiles() return self.custom_profiles end
+    function settings_store:readIsGalleryPreviewShown() return self.is_gallery_preview_shown end
     local applied_choices = {}
     local delete_counter = { count = 0 }
     local window = SettingsWindow:new{
@@ -149,6 +150,17 @@ local function openWindow(profile, custom_profiles)
     }
     return window, applied_choices, delete_counter
 end
+
+runTest("only the Gallery tab follows the gallery preview setting", function()
+    local window = openWindow(CLASSIC)
+    window.settings_store.is_gallery_preview_shown = false
+    window.selected_tab_index = 2
+    assertEqual(window:buildTabContent().is_preview_shown, false)
+    window.settings_store.is_gallery_preview_shown = true
+    assertEqual(window:buildTabContent().is_preview_shown, true)
+    window.selected_tab_index = 3
+    assertEqual(window:buildTabContent().is_preview_shown, nil)
+end)
 
 runTest("an unchanged draft is applied as it is and closes the window", function()
     local window, applied_choices = openWindow(CLASSIC)

@@ -129,6 +129,12 @@ msgstr "Заставка"
 msgid "Tailpiece"
 msgstr "Кінцівка"
 
+msgid "Settings"
+msgstr "Налаштування"
+
+msgid "Show preview in Gallery"
+msgstr "Показувати попередній перегляд у Галереї"
+
 msgid "Check for updates"
 msgstr "Перевірити оновлення"
 

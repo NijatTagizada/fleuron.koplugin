@@ -129,6 +129,12 @@ msgstr "Kopfvignette"
 msgid "Tailpiece"
 msgstr "Schlussvignette"
 
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Show preview in Gallery"
+msgstr "Vorschau in der Galerie zeigen"
+
 msgid "Check for updates"
 msgstr "Nach Aktualisierungen suchen"
 

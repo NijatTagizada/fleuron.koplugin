@@ -129,6 +129,12 @@ msgstr "Bandeau"
 msgid "Tailpiece"
 msgstr "Cul-de-lampe"
 
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "Show preview in Gallery"
+msgstr "Afficher l'aperçu dans la Galerie"
+
 msgid "Check for updates"
 msgstr "Rechercher des mises à jour"
 

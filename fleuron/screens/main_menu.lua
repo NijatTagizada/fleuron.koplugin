@@ -1,11 +1,13 @@
 -- Builds Fleuron's row in the reader's Typeset menu: the plugin name and the current choice,
--- e.g. "Fleuron: Classic · all books". Tapping it opens a submenu: Presets, Check for updates, About.
+-- e.g. "Fleuron: Classic · all books". Tapping it opens a submenu: Presets, Settings, Check for updates, About.
 --
 -- menu_actions: resolveActiveChoice() -> profile or nil, is_following_all_books (see ActiveChoice);
---               openSettingsWindow(); checkForUpdates(); openAboutDialog()
+--               openSettingsWindow(); isGalleryPreviewShown(); saveIsGalleryPreviewShown(is_shown);
+--               checkForUpdates(); openAboutDialog()
 local ProfileCatalog = require("fleuron/core/profile_catalog")
 local MenuIcons = require("fleuron/screens/menu_icons")
 local UiTexts = require("fleuron/screens/ui_texts")
+local Menu = require("ui/widget/menu")
 local _ = require("fleuron_i18n").gettext
 local T = require("ffi/util").template
 
@@ -29,13 +31,34 @@ local function buildSubmenuItem(text, icon_name, callback)
     }
 end
 
+-- The text with KOReader's own submenu arrow (on the side its text direction puts it), as Settings gets it.
+local function addSubmenuArrow(text)
+    return Menu.getMenuText{ text = text, sub_item_table = {} }
+end
+
+-- Plugin-wide preferences, each a checkbox row; a tap keeps the menu open and shows the new state.
+local function buildSettingsItems(menu_actions)
+    return {
+        {
+            text = _("Show preview in Gallery"),
+            checked_func = menu_actions.isGalleryPreviewShown,
+            callback = function()
+                menu_actions.saveIsGalleryPreviewShown(not menu_actions.isGalleryPreviewShown())
+            end,
+        },
+    }
+end
+
 -- Returns the plugin's menu item; menu_text is the plugin's name from _meta.lua.
 function MainMenu.buildMenuItem(menu_text, menu_actions)
+    local settings_item = buildSubmenuItem(_("Settings"), "settings")
+    settings_item.sub_item_table = buildSettingsItems(menu_actions)
     return {
         text_func = function() return T(_("%1: %2"), menu_text, describeCurrentChoice(menu_actions)) end,
         sorting_hint = "typeset",
         sub_item_table = {
-            buildSubmenuItem(UiTexts.PRESETS, "presets", menu_actions.openSettingsWindow),
+            buildSubmenuItem(addSubmenuArrow(UiTexts.PRESETS), "presets", menu_actions.openSettingsWindow),
+            settings_item,
             buildSubmenuItem(_("Check for updates"), "check_for_updates", menu_actions.checkForUpdates),
             buildSubmenuItem(_("About"), "about", menu_actions.openAboutDialog),
         },

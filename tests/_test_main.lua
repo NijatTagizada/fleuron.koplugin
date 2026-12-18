@@ -45,6 +45,7 @@ package.loaded["fleuron/core/night_ornament_image"] = {
     findPngBase64 = function(ornament_id) return "NIGHT_" .. ornament_id end,
 }
 local menu_icon_install_count = 0
+package.loaded["ui/widget/menu"] = { getMenuText = function(item) return item.text end }
 package.loaded["fleuron/screens/menu_icons"] = {
     ICON_FIELD = "fleuron_icon",
     install = function() menu_icon_install_count = menu_icon_install_count + 1 end,
@@ -84,7 +85,7 @@ local CLASSIC_PROFILE_ID = "classic"
 local USER_TWEAK_CSS = "p {}"
 local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 local PLUGIN_FULLNAME = "Fleuron"
-local PRESETS_ITEM_INDEX, UPDATES_ITEM_INDEX, ABOUT_ITEM_INDEX = 1, 2, 3
+local PRESETS_ITEM_INDEX, SETTINGS_ITEM_INDEX, UPDATES_ITEM_INDEX, ABOUT_ITEM_INDEX = 1, 2, 3, 4
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -409,6 +410,19 @@ runTest("Check for updates checks for this plugin", function()
     local plugin = openBook(buildFakeSettings())
     tapSubmenuItem(plugin, UPDATES_ITEM_INDEX)
     assertEqual(update_check_plugins[#update_check_plugins], plugin)
+end)
+
+runTest("the gallery preview checkbox under Settings is saved in the global settings", function()
+    resetGlobalSettings()
+    local plugin = openBook(buildFakeSettings())
+    plugin.fullname = PLUGIN_FULLNAME
+    local menu_items = {}
+    plugin:addToMainMenu(menu_items)
+    local preview_item = menu_items[Fleuron.name].sub_item_table[SETTINGS_ITEM_INDEX].sub_item_table[1]
+    assertEqual(preview_item.checked_func(), true)
+    preview_item.callback()
+    assertEqual(G_reader_settings.stored_values[GLOBAL_SETTINGS_KEY].is_gallery_preview_shown, false)
+    assertEqual(preview_item.checked_func(), false)
 end)
 
 runTest("menu icons are installed when a book opens", function()
