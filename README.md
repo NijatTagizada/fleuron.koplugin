@@ -7,7 +7,7 @@
 
 A KOReader plugin that adds printer's ornaments to books: a headpiece at the start of each chapter and a tailpiece at its end. The book file is never changed. Works with EPUB and FB2.
 
-<h3 align="center">173 ornaments · 5 ready-made presets · your own profiles</h3>
+<h3 align="center">211 ornaments · 5 ready-made presets · your own profiles</h3>
 
 <p>
   <img src="assets/book_1.png" width="24%" alt="Ornaments in a book">
@@ -57,7 +57,7 @@ The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** se
 
 ## Night mode
 
-In night mode the ornaments look like the text, light on the dark page, with KOReader's Invert Images on or off.
+In night mode the ornaments look like the text, light on the dark page.
 
 ## Known limits
 
@@ -70,3 +70,4 @@ The ornaments come from public-domain and CC0 sources, plus a few sci-fi ones dr
 ## License
 
 GPL-3.0, see [LICENSE](LICENSE).
+
