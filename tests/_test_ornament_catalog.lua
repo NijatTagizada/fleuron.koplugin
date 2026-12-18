@@ -77,7 +77,7 @@ local OrnamentCatalog = dofile("fleuron/core/ornament_catalog.lua")
 
 local KNOWN_ORNAMENT_ID = "vd_36"
 local NOT_YET_READ_ORNAMENT_ID = "vo_01"
-local ORNAMENT_FILE_COUNT = 186
+local ORNAMENT_FILE_COUNT = 211
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
