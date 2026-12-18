@@ -30,8 +30,52 @@ msgstr ""
 msgid "Fantasy"
 msgstr ""
 
+#: fleuron/core/ornament_categories.lua:12
+msgid "All"
+msgstr ""
+
+#: fleuron/core/ornament_categories.lua:13
+msgid "Mine"
+msgstr ""
+
+#: fleuron/core/ornament_categories.lua:18
+msgid "Floral"
+msgstr ""
+
+#: fleuron/core/ornament_categories.lua:30
+msgid "Scrolls"
+msgstr ""
+
+#: fleuron/core/ornament_categories.lua:38
+msgid "Geometric"
+msgstr ""
+
+#: fleuron/core/ornament_categories.lua:46
+msgid "Emblems"
+msgstr ""
+
+#: fleuron/core/ornament_categories.lua:57
+msgid "Figures"
+msgstr ""
+
+#: fleuron/core/ornament_categories.lua:65
+msgid "Scenes"
+msgstr ""
+
+#: fleuron/core/ornament_categories.lua:74
+msgid "Objects"
+msgstr ""
+
+#: fleuron/core/ornament_categories.lua:82
+msgid "Sci-fi"
+msgstr ""
+
 #: fleuron/core/profile_catalog.lua:58
 msgid "Off"
+msgstr ""
+
+#: fleuron/screens/gallery_tab.lua:78
+msgid "Category"
 msgstr ""
 
 #: fleuron/screens/layout_tab.lua:26
@@ -98,15 +142,15 @@ msgstr ""
 msgid "About"
 msgstr ""
 
-#: fleuron/screens/presets_tab.lua:20
+#: fleuron/screens/presets_tab.lua:21
 msgid "All books"
 msgstr ""
 
-#: fleuron/screens/presets_tab.lua:21
+#: fleuron/screens/presets_tab.lua:22
 msgid "This book"
 msgstr ""
 
-#: fleuron/screens/presets_tab.lua:27
+#: fleuron/screens/presets_tab.lua:28
 msgid "Applies to"
 msgstr ""
 
@@ -134,23 +178,23 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:43
+#: fleuron/screens/settings_window.lua:44
 msgid "Gallery"
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:43
+#: fleuron/screens/settings_window.lua:44
 msgid "Layout"
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:100
+#: fleuron/screens/settings_window.lua:102
 msgid "Apply"
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:193
+#: fleuron/screens/settings_window.lua:197
 msgid "Select at least one ornament."
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:199
+#: fleuron/screens/settings_window.lua:203
 msgid "Save as profile"
 msgstr ""
 
@@ -158,11 +202,11 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: fleuron/screens/ui_texts.lua:6
+#: fleuron/screens/ui_texts.lua:7
 msgid "OK"
 msgstr ""
 
-#: fleuron/screens/ui_texts.lua:7
+#: fleuron/screens/ui_texts.lua:8
 msgid "Presets"
 msgstr ""
 
@@ -230,10 +274,10 @@ msgstr ""
 msgid "%1 / %2"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:34
+#: fleuron/widgets/preview_grid_tab.lua:37
 msgid "Headpiece"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:35
+#: fleuron/widgets/preview_grid_tab.lua:38
 msgid "Tailpiece"
 msgstr ""

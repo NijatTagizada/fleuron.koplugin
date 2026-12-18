@@ -179,3 +179,36 @@ msgstr "У цьому випуску немає файлу для заванта
 
 msgid "You can also download the update from %1"
 msgstr "Оновлення також можна завантажити тут: %1"
+
+msgid "All"
+msgstr "Усі"
+
+msgid "Category"
+msgstr "Категорія"
+
+msgid "Emblems"
+msgstr "Емблеми"
+
+msgid "Figures"
+msgstr "Фігури"
+
+msgid "Floral"
+msgstr "Квіткові"
+
+msgid "Geometric"
+msgstr "Геометричні"
+
+msgid "Mine"
+msgstr "Мої"
+
+msgid "Objects"
+msgstr "Предмети"
+
+msgid "Scrolls"
+msgstr "Завитки"
+
+msgid "Scenes"
+msgstr "Сцени"
+
+msgid "Sci-fi"
+msgstr "Фантастика"

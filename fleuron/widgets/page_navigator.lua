@@ -3,6 +3,7 @@
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local LayoutMath = require("fleuron/core/layout_math")
+local Pagination = require("fleuron/core/pagination")
 local ControlButton = require("fleuron/widgets/control_button")
 local ControlValue = require("fleuron/widgets/control_value")
 local _ = require("fleuron_i18n").gettext
@@ -34,9 +35,9 @@ function PageNavigator:init()
         unpack(LayoutMath.splitWidth(self.width, PART_COUNT, 0))
     self[1] = HorizontalGroup:new{
         self:buildPageButton("«", 1, first_width),
-        self:buildPageButton("‹", math.max(1, self.page_number - 1), previous_width),
+        self:buildPageButton("‹", Pagination.stepPage(self.page_number, self.page_count, -1), previous_width),
         ControlValue:new{ width = counter_width, text = T(_("%1 / %2"), self.page_number, self.page_count) },
-        self:buildPageButton("›", math.min(self.page_count, self.page_number + 1), next_width),
+        self:buildPageButton("›", Pagination.stepPage(self.page_number, self.page_count, 1), next_width),
         self:buildPageButton("»", self.page_count, last_width),
     }
 end

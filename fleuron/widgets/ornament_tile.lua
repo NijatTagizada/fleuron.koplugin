@@ -10,6 +10,7 @@ local Size = require("ui/size")
 local TextWidget = require("ui/widget/textwidget")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local UiMetrics = require("fleuron/screens/ui_metrics")
+local UiTexts = require("fleuron/screens/ui_texts")
 local OrnamentImage = require("fleuron/widgets/ornament_image")
 
 local OrnamentTile = InputContainer:extend{
@@ -22,7 +23,6 @@ local OrnamentTile = InputContainer:extend{
     hold_callback = nil,
 }
 
-local CHECK_MARK = "✓ "
 local NO_ORNAMENT_MARK = "—"
 
 function OrnamentTile:init()
@@ -37,7 +37,7 @@ function OrnamentTile:init()
     local inner_height = self.height - 2 * (border_size + padding)
     local label_face = UiMetrics.getFace(UiMetrics.LABEL_FONT_SIZE)
     local label_widget = TextWidget:new{
-        text = (self.is_selected and CHECK_MARK or "") .. self.label,
+        text = (self.is_selected and UiTexts.CHECK_MARK or "") .. self.label,
         face = label_face,
         bold = self.is_selected,
         max_width = inner_width,

@@ -179,3 +179,36 @@ msgstr "У этого выпуска нет файла для загрузки."
 
 msgid "You can also download the update from %1"
 msgstr "Обновление также можно загрузить здесь: %1"
+
+msgid "All"
+msgstr "Все"
+
+msgid "Category"
+msgstr "Категория"
+
+msgid "Emblems"
+msgstr "Эмблемы"
+
+msgid "Figures"
+msgstr "Фигуры"
+
+msgid "Floral"
+msgstr "Цветочные"
+
+msgid "Geometric"
+msgstr "Геометрические"
+
+msgid "Mine"
+msgstr "Мои"
+
+msgid "Objects"
+msgstr "Предметы"
+
+msgid "Scrolls"
+msgstr "Завитки"
+
+msgid "Scenes"
+msgstr "Сцены"
+
+msgid "Sci-fi"
+msgstr "Фантастика"
