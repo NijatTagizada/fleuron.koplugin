@@ -75,14 +75,14 @@ function PagedGrid:init()
     self[1] = grid_group
 end
 
--- Returns false for an up or down swipe, so the window can still use it.
+-- Returns false for a swipe that is not west or east, so the window can still use it.
 function PagedGrid:onSwipe(_arguments, gesture)
     local page_step = PAGE_STEP_BY_SWIPE_DIRECTION[BD.flipDirectionIfMirroredUILayout(gesture.direction)]
     if not page_step then
         return false
     end
-    local target_page = self.page_number + page_step
-    if target_page >= 1 and target_page <= self.page_count then
+    local target_page = Pagination.stepPage(self.page_number, self.page_count, page_step)
+    if target_page ~= self.page_number then
         self.on_page_change(target_page)
     end
     return true
