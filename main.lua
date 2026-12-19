@@ -16,6 +16,7 @@ local Screen = require("device").screen
 local AboutDialog = require("fleuron/screens/about_dialog")
 local ActiveChoice = require("fleuron/core/active_choice")
 local ChapterLocator = require("fleuron/core/chapter_locator")
+local CornerOrnaments = require("fleuron/widgets/corner_ornaments")
 local CustomOrnamentFolder = require("fleuron/core/custom_ornament_folder")
 local MainMenu = require("fleuron/screens/main_menu")
 local MenuIcons = require("fleuron/screens/menu_icons")
@@ -41,6 +42,14 @@ function Fleuron:init()
     MenuIcons.install()
     CustomOrnamentFolder.createFolder()
     self.ui.menu:registerToMainMenu(self)
+    self.corner_ornaments = CornerOrnaments:new{}
+    self.ui.view:registerViewModule("fleuron_corner_ornaments", self.corner_ornaments)
+end
+
+function Fleuron:onCloseDocument()
+    if self.corner_ornaments then
+        self.corner_ornaments:free()
+    end
 end
 
 -- Runs on the next tick so the other modules finish handling the event before a re-render starts.

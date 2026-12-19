@@ -51,6 +51,14 @@ package.loaded["fleuron/screens/menu_icons"] = {
     install = function() menu_icon_install_count = menu_icon_install_count + 1 end,
 }
 
+local corner_ornaments_free_count = 0
+package.loaded["fleuron/widgets/corner_ornaments"] = {
+    new = function(_widget_class, widget)
+        widget.free = function() corner_ornaments_free_count = corner_ornaments_free_count + 1 end
+        return widget
+    end,
+}
+
 local WidgetContainer = {}
 function WidgetContainer:extend(subclass)
     subclass.__index = subclass
@@ -113,6 +121,7 @@ local function buildFakeUi(doc_settings)
         doc_settings = doc_settings,
         handled_events = {},
         registered_menus = 0,
+        registered_view_modules = 0,
         toc_scan_count = 0,
         toc_entries = { { xpointer = "/body/DocFragment[2]" }, { xpointer = "/body/DocFragment[3]" } },
         styletweak = { getCssText = function() return USER_TWEAK_CSS end },
@@ -130,6 +139,11 @@ local function buildFakeUi(doc_settings)
         fillToc = function(toc_module) toc_module.toc = fake_ui.toc_entries end,
     }
     fake_ui.menu = { registerToMainMenu = function() fake_ui.registered_menus = fake_ui.registered_menus + 1 end }
+    fake_ui.view = {
+        registerViewModule = function()
+            fake_ui.registered_view_modules = fake_ui.registered_view_modules + 1
+        end,
+    }
     fake_ui.handleEvent = function(_ui, event) table.insert(fake_ui.handled_events, event.handler) end
     return fake_ui
 end
@@ -167,7 +181,9 @@ runTest("page-based documents are left alone", function()
     fake_ui.rolling = nil
     local plugin = Fleuron:new{ ui = fake_ui }
     plugin:onReaderReady()
+    plugin:onCloseDocument()
     assertEqual(fake_ui.registered_menus, 0)
+    assertEqual(fake_ui.registered_view_modules, 0)
     assertEqual(fake_ui.styletweak:getCssText(), USER_TWEAK_CSS)
     assertEqual(#fake_ui.handled_events, 0)
 end)
@@ -435,6 +451,14 @@ runTest("the custom ornament folder is made when a book opens", function()
     local create_count_before = custom_folder_create_count
     openBook(buildFakeSettings())
     assertEqual(custom_folder_create_count, create_count_before + 1)
+end)
+
+runTest("corner ornaments are registered when a book opens and freed when it closes", function()
+    local free_count_before = corner_ornaments_free_count
+    local plugin, fake_ui = openBook(buildFakeSettings())
+    assertEqual(fake_ui.registered_view_modules, 1)
+    plugin:onCloseDocument()
+    assertEqual(corner_ornaments_free_count, free_count_before + 1)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")
