@@ -1,5 +1,5 @@
 -- A row of equally wide choices with exactly one chosen.
--- Two looks: STYLE.TABS (chosen text bold and underlined, a gray line under the row) for the window's tabs, and
+-- Two looks: STYLE.TABS (chosen text bold with a line under it) for the window's tabs, and
 -- STYLE.SEGMENTED (one frame split by thin lines, the chosen part black) for options such as All books | This book.
 -- A tap always redraws the row: KOReader's tap highlight clears the invert flag the chosen segment is drawn with.
 -- Only a changed choice calls on_choose(choice_index); the owner redraws the rest.
@@ -14,7 +14,6 @@ local VerticalGroup = require("ui/widget/verticalgroup")
 local LayoutMath = require("fleuron/core/layout_math")
 local UiMetrics = require("fleuron/screens/ui_metrics")
 local ControlButton = require("fleuron/widgets/control_button")
-local SeparatorLine = require("fleuron/widgets/separator_line")
 
 local ChoiceRow = InputContainer:extend{
     width = nil,
@@ -72,20 +71,18 @@ function ChoiceRow:buildChoiceButton(choice_index, choice_width)
     }
 end
 
--- Tabs: each choice above its underline (black when chosen), a gray line under the whole row.
+-- Every tab keeps the room of the line, so the texts stay at the same height.
 function ChoiceRow:buildTabs()
     local tab_group = HorizontalGroup:new{}
     for choice_index, choice_width in ipairs(LayoutMath.splitWidth(self.width, #self.choice_texts, 0)) do
+        local tab_button = self:buildChoiceButton(choice_index, choice_width)
         table.insert(tab_group, VerticalGroup:new{
-            self:buildChoiceButton(choice_index, choice_width),
-            buildLine(choice_width, UiMetrics.SELECTED_LINE_THICKNESS,
+            tab_button,
+            buildLine(tab_button.label_widget:getSize().w, UiMetrics.SELECTED_LINE_THICKNESS,
                 self:isSelected(choice_index) and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_WHITE),
         })
     end
-    return VerticalGroup:new{
-        tab_group,
-        SeparatorLine:new{ width = self.width },
-    }
+    return tab_group
 end
 
 -- Segments: one frame around all choices, thin lines between them.

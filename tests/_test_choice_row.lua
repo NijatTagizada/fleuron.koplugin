@@ -9,7 +9,6 @@ end
 for _index, module_name in ipairs({
     "ui/widget/container/framecontainer", "ui/widget/horizontalgroup", "ui/widget/container/inputcontainer",
     "ui/widget/linewidget", "ui/widget/verticalgroup", "fleuron/widgets/control_button",
-    "fleuron/widgets/separator_line",
 }) do
     package.loaded[module_name] = stubWidgetClass()
 end

@@ -1,4 +1,4 @@
--- The thin gray line between parts of the settings window (under the tabs, above Cancel and Apply).
+-- The thin gray line between the parts of a popup.
 local Blitbuffer = require("ffi/blitbuffer")
 local Geom = require("ui/geometry")
 local LineWidget = require("ui/widget/linewidget")
