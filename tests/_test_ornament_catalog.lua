@@ -127,6 +127,11 @@ runTest("the user's ornaments come first, then every built-in ornament file once
     end
 end)
 
+runTest("a built-in ornament's image is told from the user's own", function()
+    assertEqual(OrnamentCatalog.isBuiltinImagePath(OrnamentCatalog.findImagePath(KNOWN_ORNAMENT_ID)), true)
+    assertEqual(OrnamentCatalog.isBuiltinImagePath(OrnamentCatalog.findImagePath(CUSTOM_ORNAMENT_ID)), false)
+end)
+
 runTest("the user's folder is listed again on every call", function()
     table.insert(custom_ornament_ids, "custom_6e65772e706e67")
     local ornament_ids = OrnamentCatalog.listOrnamentIds()

@@ -1,9 +1,12 @@
--- An ornament image scaled to fit a box without stretching, centered in it, with its transparency kept.
--- With no image_path, or a box with no room, the box stays empty.
+-- An ornament image scaled to fit a box without stretching, centered in it on a white ground.
+-- With no image_path, or a box with no room, nothing is drawn.
+-- In night mode a built-in ornament turns light with the texts: it has only black and grays. The user's own keeps its
+-- colors, and so a light box behind it.
+local Blitbuffer = require("ffi/blitbuffer")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local Geom = require("ui/geometry")
 local ImageWidget = require("ui/widget/imagewidget")
-local VerticalSpan = require("ui/widget/verticalspan")
+local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 
 local OrnamentImage = CenterContainer:extend{
     image_path = nil,
@@ -20,10 +23,22 @@ function OrnamentImage:init()
             height = self.height,
             scale_factor = 0,
             alpha = true,
+            original_in_nightmode = not OrnamentCatalog.isBuiltinImagePath(self.image_path),
         }
-    else
-        self[1] = VerticalSpan:new{ width = 0 }
     end
+end
+
+-- Drawn on its own buffer first: on a screen that KOReader inverts itself (night mode without hardware support),
+-- it turns every half-transparent pixel white, and the fine lines run together.
+function OrnamentImage:paintTo(blitbuffer, left, top)
+    if not self[1] then
+        return
+    end
+    local box_buffer = Blitbuffer.new(self.width, self.height, blitbuffer:getType())
+    box_buffer:fill(Blitbuffer.COLOR_WHITE)
+    CenterContainer.paintTo(self, box_buffer, 0, 0)
+    blitbuffer:blitFrom(box_buffer, left, top, 0, 0, self.width, self.height)
+    box_buffer:free()
 end
 
 return OrnamentImage
