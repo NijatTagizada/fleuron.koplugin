@@ -19,7 +19,8 @@ local function stubWidgetClass()
     return widget_class
 end
 for _index, module_name in ipairs({
-    "ui/widget/container/inputcontainer", "ui/widget/verticalgroup", "ui/widget/verticalspan",
+    "ui/widget/container/inputcontainer", "ui/widget/horizontalgroup", "ui/widget/horizontalspan",
+    "ui/widget/verticalgroup", "ui/widget/verticalspan",
     "fleuron/widgets/page_navigator",
 }) do
     package.loaded[module_name] = stubWidgetClass()
@@ -57,7 +58,9 @@ local function assertEqual(actual_value, expected_value, context)
 end
 
 -- 2 columns of 100 px rows in 280 px: 2 rows per page next to the navigator, so 10 items make 3 pages.
-local function buildGrid(item_count, page_number)
+-- options (optional): heading and is_filling_height.
+local function buildGrid(item_count, page_number, options)
+    options = options or {}
     local items = {}
     for item_index = 1, item_count do
         items[item_index] = {}
@@ -69,7 +72,9 @@ local function buildGrid(item_count, page_number)
         column_count = 2,
         row_height = 100,
         items = items,
-        buildPage = function() return {} end,
+        buildPage = function(_page_items, row_height) return { row_height = row_height } end,
+        heading = options.heading,
+        is_filling_height = options.is_filling_height,
         page_number = page_number,
         on_page_change = function(target_page) table.insert(changed_pages, target_page) end,
     }
@@ -116,6 +121,56 @@ runTest("a grid on one page does not listen to swipes", function()
     assertEqual(grid.ges_events.Swipe, nil)
     grid = buildGrid(10)
     assertEqual(grid.ges_events.Swipe ~= nil, true)
+end)
+
+local HEADING = { getSize = function() return { w = 200, h = 50 } end }
+
+-- The parts of the grid from top to bottom: the line above the page (nil without one), the page, the empty rows.
+local function readParts(grid)
+    local parts = grid[1]
+    if #parts == 2 then
+        return nil, parts[1], parts[2]
+    end
+    return parts[1], parts[3], parts[4]
+end
+
+runTest("without a heading the page buttons stand above the page and only when there are more pages", function()
+    local top_line = readParts(buildGrid(10))
+    assertEqual(top_line.page_count, 3)
+    assertEqual(top_line.width, 600)
+    top_line = readParts(buildGrid(4))
+    assertEqual(top_line, nil)
+end)
+
+runTest("a heading takes its width, the page buttons the rest", function()
+    local top_line = readParts(buildGrid(10, 1, { heading = HEADING }))
+    assertEqual(top_line[1], HEADING)
+    assertEqual(top_line[3].page_count, 3)
+    assertEqual(top_line[3].width, 390)
+end)
+
+runTest("a heading stays at its place without page buttons when all items fit", function()
+    local top_line = readParts(buildGrid(2, 1, { heading = HEADING }))
+    assertEqual(top_line[1], HEADING)
+    assertEqual(top_line[3].page_count, nil)
+    assertEqual(top_line[3].width, 390)
+end)
+
+runTest("missing rows are left empty, so the line above never moves", function()
+    local _top_line, _page, empty_rows = readParts(buildGrid(10, 1))
+    assertEqual(empty_rows.width, 0)
+    _top_line, _page, empty_rows = readParts(buildGrid(10, 3))
+    assertEqual(empty_rows.width, 110, "last page")
+    _top_line, _page, empty_rows = readParts(buildGrid(2, 1, { heading = HEADING }))
+    assertEqual(empty_rows.width, 110, "one page with a heading")
+end)
+
+runTest("rows filling the height are equally high in a full and in a short list", function()
+    local filling_options = { heading = HEADING, is_filling_height = true }
+    local _top_line, page = readParts(buildGrid(10, 1, filling_options))
+    assertEqual(page.row_height, 105)
+    _top_line, page = readParts(buildGrid(2, 1, filling_options))
+    assertEqual(page.row_height, 105)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

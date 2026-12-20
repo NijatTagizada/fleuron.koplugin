@@ -1,10 +1,8 @@
--- The Gallery tab: pick the ornament for the headpiece or the tailpiece, with a preview of that ornament's place.
+-- The Gallery tab: pick the ornament for the headpiece or the tailpiece, with a preview of the page.
 -- A tap on the chosen ornament takes it out of the role. A tap changes only the draft and this tab; browsing never
 -- re-renders the book. Without the preview the cards are taller.
--- The header holds the role choice and a button that shows one category of ornaments; the chosen ornament stays
--- chosen when its category is not shown.
-local HorizontalGroup = require("ui/widget/horizontalgroup")
-local HorizontalSpan = require("ui/widget/horizontalspan")
+-- A button on the page buttons' line shows one category of ornaments; the chosen ornament stays chosen when its
+-- category is not shown.
 local UIManager = require("ui/uimanager")
 local GalleryCards = require("fleuron/screens/gallery_cards")
 local LayoutMath = require("fleuron/core/layout_math")
@@ -24,8 +22,8 @@ local GalleryTab = PreviewGridTab:extend{
     on_category_change = nil,
 }
 
--- The role choice takes two of these parts, the category button one.
-local HEADER_PART_COUNT = 3
+-- The category button takes one of these parts, the page buttons the others.
+local TOP_LINE_PART_COUNT = 3
 local CATEGORY_COLUMN_COUNT = 2
 local DROPDOWN_MARK = " ▾"
 
@@ -36,18 +34,16 @@ function GalleryTab:init()
     PreviewGridTab.init(self)
 end
 
-function GalleryTab:buildHeader()
-    local part_widths = LayoutMath.splitWidth(self.inner_width, HEADER_PART_COUNT, UiMetrics.GAP)
-    return HorizontalGroup:new{
-        self:buildRoleRow(self.inner_width - UiMetrics.GAP - part_widths[HEADER_PART_COUNT]),
-        HorizontalSpan:new{ width = UiMetrics.GAP },
-        ControlButton:new{
-            text = OrnamentCategories.findText(self.category_id) .. DROPDOWN_MARK,
-            width = part_widths[HEADER_PART_COUNT],
-            text_font_bold = true,
-            show_parent = self.show_parent,
-            callback = function() self:showCategoryDialog() end,
-        },
+function GalleryTab:buildHeading()
+    return ControlButton:new{
+        text = OrnamentCategories.findText(self.category_id) .. DROPDOWN_MARK,
+        width = LayoutMath.splitWidth(self.inner_width, TOP_LINE_PART_COUNT, UiMetrics.GAP)[1],
+        -- KOReader's Button adds its border around the given height.
+        height = UiMetrics.TOUCH_TARGET_HEIGHT - 2 * UiMetrics.BORDER,
+        radius = UiMetrics.BUTTON_RADIUS,
+        text_font_bold = true,
+        show_parent = self.show_parent,
+        callback = function() self:showCategoryDialog() end,
     }
 end
 
@@ -83,7 +79,6 @@ function GalleryTab:chooseCategory(category_id)
     self.category_id = category_id
     self.page_number = nil
     self.on_category_change(category_id)
-    self.header = self:buildHeader()
     self:redraw()
 end
 

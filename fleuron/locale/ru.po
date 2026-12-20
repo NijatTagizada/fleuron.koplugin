@@ -69,9 +69,6 @@ msgstr "Все книги"
 msgid "This book"
 msgstr "Эта книга"
 
-msgid "Applies to"
-msgstr "Применяется к"
-
 msgid "Delete"
 msgstr "Удалить"
 
@@ -113,9 +110,6 @@ msgstr "Сохранить как профиль"
 
 msgid "Cancel"
 msgstr "Отмена"
-
-msgid "Preview"
-msgstr "Предпросмотр"
 
 msgid "Chapter III"
 msgstr "Глава III"

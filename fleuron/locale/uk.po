@@ -69,9 +69,6 @@ msgstr "Усі книги"
 msgid "This book"
 msgstr "Ця книга"
 
-msgid "Applies to"
-msgstr "Застосовується до"
-
 msgid "Delete"
 msgstr "Видалити"
 
@@ -113,9 +110,6 @@ msgstr "Зберегти як профіль"
 
 msgid "Cancel"
 msgstr "Скасувати"
-
-msgid "Preview"
-msgstr "Попередній перегляд"
 
 msgid "Chapter III"
 msgstr "Розділ III"

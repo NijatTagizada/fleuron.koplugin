@@ -1,6 +1,6 @@
--- The Layout tab: the headpiece's position and the chosen role's ornament size and spacing, with a preview of that
--- ornament's place. Changes go to the draft only; the book changes on Apply. A role without an ornament shows a
--- hint instead of the controls.
+-- The Layout tab: the headpiece's position and the chosen role's ornament size and spacing, with a preview of the
+-- page. Changes go to the draft only; the book changes on Apply. A role without an ornament shows a hint instead of
+-- the controls.
 local Geom = require("ui/geometry")
 local LeftContainer = require("ui/widget/container/leftcontainer")
 local TextWidget = require("ui/widget/textwidget")

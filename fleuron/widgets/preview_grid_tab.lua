@@ -1,20 +1,24 @@
--- Base of the settings tabs that show a header, a preview and paged items under it (Presets, Gallery, Layout).
--- The preview takes the height the header and the items leave, never less than MINIMUM_PREVIEW_HEIGHT; items that
--- do not fit under it go on pages. Without the preview (is_preview_shown false) the items fill all of that height.
--- A tab sets column_count, or minimum_column_width to fit as many columns as the width allows, and focus_role (nil
--- previews the whole page) and defines buildItems(). The header, built once so its controls keep their state, is the
--- role selector unless the tab defines its own buildHeader(). Items are ornament cards unless the tab sets row_height
--- and buildPage(page_items, row_height).
+-- Base of the settings tabs (Presets, Gallery, Layout): a page preview with two choice cards beside it, then paged
+-- items. The preview takes the height the items leave, never less than MINIMUM_PREVIEW_HEIGHT; items that do not fit
+-- under it go on pages. Without the preview (is_preview_shown false) the cards stand side by side and the items fill
+-- the height.
+-- A tab sets column_count, or minimum_column_width to fit as many columns as the width allows, and defines
+-- buildItems(). The cards choose focus_role, the role the tab edits, unless the tab defines its own buildChoices().
+-- buildHeading() may return a widget to stand on the page buttons' line. Items are ornament cards unless the tab sets
+-- row_height and buildPage(page_items, row_height).
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
+local HorizontalGroup = require("ui/widget/horizontalgroup")
+local HorizontalSpan = require("ui/widget/horizontalspan")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
 local LayoutMath = require("fleuron/core/layout_math")
+local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local UiMetrics = require("fleuron/screens/ui_metrics")
-local ChoiceRow = require("fleuron/widgets/choice_row")
+local ChoiceCard = require("fleuron/widgets/choice_card")
 local OrnamentGrid = require("fleuron/widgets/ornament_grid")
 local OrnamentPreview = require("fleuron/widgets/ornament_preview")
 local PagedGrid = require("fleuron/widgets/paged_grid")
@@ -38,10 +42,7 @@ local ROLE_TEXTS = {
     [OrnamentRole.TAILPIECE] = _("Tailpiece"),
 }
 
-local ROLE_CHOICE_TEXTS = {}
-for role_index, role in ipairs(OrnamentRole.ALL) do
-    ROLE_CHOICE_TEXTS[role_index] = ROLE_TEXTS[role]
-end
+local MAXIMUM_PREVIEW_WIDTH_RATIO = 0.45
 
 function PreviewGridTab:init()
     self.dimen = Geom:new{ w = self.width, h = self.height }
@@ -49,7 +50,6 @@ function PreviewGridTab:init()
     if self.minimum_column_width then
         self.column_count = LayoutMath.countFittingParts(self.inner_width, self.minimum_column_width, UiMetrics.GAP)
     end
-    self.header = self:buildHeader()
     self:buildTab()
 end
 
@@ -63,14 +63,15 @@ function PreviewGridTab:buildPage(page_items, row_height)
 end
 
 function PreviewGridTab:buildTab()
-    local free_height = self.height - 2 * UiMetrics.CONTENT_PADDING - UiMetrics.GAP - self.header:getSize().h
-    local preview_room = self.is_preview_shown and UiMetrics.MINIMUM_PREVIEW_HEIGHT + UiMetrics.GAP or 0
+    local free_height = self.height - 2 * UiMetrics.CONTENT_PADDING - UiMetrics.GAP
+    local minimum_top_height = self.is_preview_shown and UiMetrics.MINIMUM_PREVIEW_HEIGHT or UiMetrics.CHOICE_CARD_HEIGHT
     local paged_grid = PagedGrid:new{
         width = self.inner_width,
-        max_height = free_height - preview_room,
+        max_height = free_height - minimum_top_height,
         column_count = self.column_count,
         row_height = self.row_height,
         is_filling_height = not self.is_preview_shown,
+        heading = self:buildHeading(),
         items = self:buildItems(),
         buildPage = function(page_items, row_height) return self:buildPage(page_items, row_height) end,
         page_number = self.page_number,
@@ -78,40 +79,69 @@ function PreviewGridTab:buildTab()
         show_parent = self.show_parent,
     }
     self.page_number = paged_grid.page_number
-    local content = VerticalGroup:new{ self.header, VerticalSpan:new{ width = UiMetrics.GAP } }
-    if self.is_preview_shown then
-        table.insert(content, OrnamentPreview:new{
-            width = self.inner_width,
-            height = free_height - UiMetrics.GAP - paged_grid:getSize().h,
-            ornament_settings = self.draft:getOrnamentSettings(),
-            focus_role = self.focus_role,
-        })
-        table.insert(content, VerticalSpan:new{ width = UiMetrics.GAP })
-    end
-    table.insert(content, paged_grid)
     self[1] = FrameContainer:new{
         width = self.width,
         height = self.height,
         bordersize = 0,
         padding = UiMetrics.CONTENT_PADDING,
-        content,
+        VerticalGroup:new{
+            self.is_preview_shown and self:buildPreviewWithCards(free_height - paged_grid:getSize().h)
+                or self:buildCards(false, self.inner_width, minimum_top_height),
+            VerticalSpan:new{ width = UiMetrics.GAP },
+            paged_grid,
+        },
     }
 end
 
-function PreviewGridTab:buildHeader()
-    return self:buildRoleRow(self.inner_width)
+function PreviewGridTab:buildPreviewWithCards(height)
+    local preview = OrnamentPreview:new{
+        max_width = math.floor(self.inner_width * MAXIMUM_PREVIEW_WIDTH_RATIO),
+        height = height,
+        ornament_settings = self.draft:getOrnamentSettings(),
+    }
+    return HorizontalGroup:new{
+        preview,
+        HorizontalSpan:new{ width = UiMetrics.GAP },
+        self:buildCards(true, self.inner_width - preview:getSize().w - UiMetrics.GAP, height),
+    }
 end
 
--- Headpiece | Tailpiece, for the tabs that edit one role's ornament.
-function PreviewGridTab:buildRoleRow(width)
-    return ChoiceRow:new{
-        width = width,
-        choice_texts = ROLE_CHOICE_TEXTS,
-        selected_index = ChoiceRow.findChoiceIndex(OrnamentRole.ALL, self.focus_role),
-        style = ChoiceRow.STYLE.SEGMENTED,
-        on_choose = function(choice_index) self:chooseRole(OrnamentRole.ALL[choice_index]) end,
-        show_parent = self.show_parent,
-    }
+-- The cards, stacked or side by side, filling the width and the height.
+function PreviewGridTab:buildCards(is_stacked, width, height)
+    local choices = self:buildChoices()
+    local card_lengths = LayoutMath.splitWidth(is_stacked and height or width, #choices, UiMetrics.GAP)
+    local card_group = is_stacked and VerticalGroup:new{} or HorizontalGroup:new{}
+    local GapSpan = is_stacked and VerticalSpan or HorizontalSpan
+    for choice_index, choice in ipairs(choices) do
+        if choice_index > 1 then
+            table.insert(card_group, GapSpan:new{ width = UiMetrics.GAP })
+        end
+        choice.width = is_stacked and width or card_lengths[choice_index]
+        choice.height = is_stacked and card_lengths[choice_index] or height
+        table.insert(card_group, ChoiceCard:new(choice))
+    end
+    return card_group
+end
+
+function PreviewGridTab:buildHeading()
+    return nil
+end
+
+-- The ChoiceCard options of every card, without its size: here Headpiece and Tailpiece with their ornaments.
+function PreviewGridTab:buildChoices()
+    local choices = {}
+    for _index, role in ipairs(OrnamentRole.ALL) do
+        local ornament = self.draft:getOrnamentSettings()[role]
+        table.insert(choices, {
+            title = ROLE_TEXTS[role],
+            detail = ornament and OrnamentCatalog.findDisplayName(ornament.ornament_id),
+            has_image = true,
+            image_path = ornament and OrnamentCatalog.findImagePath(ornament.ornament_id),
+            is_selected = role == self.focus_role,
+            callback = function() self:chooseRole(role) end,
+        })
+    end
+    return choices
 end
 
 -- The other role opens on the page with its own selected item.

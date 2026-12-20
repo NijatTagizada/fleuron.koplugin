@@ -74,7 +74,7 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: fleuron/screens/gallery_tab.lua:78
+#: fleuron/screens/gallery_tab.lua:74
 msgid "Category"
 msgstr ""
 
@@ -142,16 +142,12 @@ msgstr ""
 msgid "About"
 msgstr ""
 
-#: fleuron/screens/presets_tab.lua:21
+#: fleuron/screens/presets_tab.lua:20
 msgid "All books"
 msgstr ""
 
-#: fleuron/screens/presets_tab.lua:22
+#: fleuron/screens/presets_tab.lua:25
 msgid "This book"
-msgstr ""
-
-#: fleuron/screens/presets_tab.lua:28
-msgid "Applies to"
 msgstr ""
 
 #: fleuron/screens/profile_menu.lua:14
@@ -262,11 +258,7 @@ msgstr ""
 msgid "%1 is up to date."
 msgstr ""
 
-#: fleuron/widgets/ornament_preview.lua:44
-msgid "Preview"
-msgstr ""
-
-#: fleuron/widgets/ornament_preview.lua:142
+#: fleuron/widgets/ornament_preview.lua:122
 msgid "Chapter III"
 msgstr ""
 
@@ -274,10 +266,10 @@ msgstr ""
 msgid "%1 / %2"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:37
+#: fleuron/widgets/preview_grid_tab.lua:41
 msgid "Headpiece"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:38
+#: fleuron/widgets/preview_grid_tab.lua:42
 msgid "Tailpiece"
 msgstr ""

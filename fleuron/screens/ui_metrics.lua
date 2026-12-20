@@ -29,11 +29,10 @@ local UiMetrics = {
     MINIMUM_TILE_WIDTH = Screen:scaleBySize(130),
     MINIMUM_PRESET_CARD_WIDTH = Screen:scaleBySize(180),
     LARGE_TILE_HEIGHT = Screen:scaleBySize(130),
+    CHOICE_CARD_HEIGHT = Screen:scaleBySize(80),
     MINIMUM_PREVIEW_HEIGHT = Screen:scaleBySize(200),
     -- From the shorter screen side, so a popup keeps its width when the screen turns.
     POPUP_WIDTH = math.floor(math.min(Screen:getWidth(), Screen:getHeight()) * 0.8),
-    PREVIEW_FONT_SIZE = 9,
-    FOCUSED_PREVIEW_FONT_SIZE = 16,
 }
 
 function UiMetrics.getFace(font_size)

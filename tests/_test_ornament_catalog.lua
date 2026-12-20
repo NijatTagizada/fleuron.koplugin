@@ -64,6 +64,7 @@ image_path_by_custom_ornament_id[UPPERCASE_PNG_ORNAMENT_ID] = "/ornaments/LEAF.P
 local custom_ornament_ids = { CUSTOM_ORNAMENT_ID }
 package.loaded["fleuron/core/custom_ornament_folder"] = {
     findImagePath = function(ornament_id) return image_path_by_custom_ornament_id[ornament_id] end,
+    findDisplayName = function(ornament_id) return ornament_id == CUSTOM_ORNAMENT_ID and "man" or nil end,
     listOrnamentIds = function()
         local ornament_ids = {}
         for index, ornament_id in ipairs(custom_ornament_ids) do
@@ -138,6 +139,11 @@ end)
 runTest("a custom ornament is found in the user's folder", function()
     assertEqual(OrnamentCatalog.findImagePath(CUSTOM_ORNAMENT_ID), image_path_by_custom_ornament_id[CUSTOM_ORNAMENT_ID])
     assertEqual(OrnamentCatalog.findImageBase64(CUSTOM_ORNAMENT_ID), encodeBase64(JPG_BYTES))
+end)
+
+runTest("a built-in ornament is named like VO-06, the user's own by its file name", function()
+    assertEqual(OrnamentCatalog.findDisplayName("vo_06"), "VO-06")
+    assertEqual(OrnamentCatalog.findDisplayName(CUSTOM_ORNAMENT_ID), "man")
 end)
 
 runTest("only PNG images have a png path", function()

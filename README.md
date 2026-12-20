@@ -36,7 +36,7 @@ Restart KOReader after installing.
 
 1. Open a book.
 2. Tap the top of the screen, then the **typeset/document menu** (the page icon, second tab) → **Fleuron** → **Presets**.
-3. Pick a preset (Classic, Antique, Modern, Poetry, Fantasy). *Applies to* chooses all books or only this one.
+3. Pick a preset (Classic, Antique, Modern, Poetry, Fantasy). *All books* or *This book* next to the page preview sets where it applies.
 4. Tap **Apply**. Nothing reaches the book before that; the preview shows every change.
 
 The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** sets their size, the space above and below, and where the headpiece sits.
