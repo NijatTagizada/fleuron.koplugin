@@ -32,12 +32,12 @@ local function stubWidgetClass()
 end
 for _index, module_name in ipairs({
     "ui/widget/container/framecontainer", "ui/widget/container/inputcontainer", "ui/widget/titlebar",
-    "ui/widget/verticalgroup", "fleuron/screens/gallery_tab", "fleuron/screens/layout_tab",
-    "fleuron/widgets/button_row", "fleuron/widgets/choice_row", "fleuron/widgets/separator_line",
+    "ui/widget/verticalgroup",
+    "fleuron/screens/gallery_tab", "fleuron/screens/layout_tab", "fleuron/widgets/tab_row",
+    "fleuron/widgets/button_row", "fleuron/widgets/separator_line",
 }) do
     package.loaded[module_name] = stubWidgetClass()
 end
-package.loaded["fleuron/widgets/choice_row"].STYLE = {}
 package.loaded["fleuron/screens/presets_tab"] = {
     new = function(_tab_class, options)
         table.insert(created_presets_tabs, options)
@@ -80,7 +80,7 @@ package.loaded["fleuron/screens/profile_name_dialog"] = {
         table.insert(name_dialog_calls, { title = title, name = name, on_save = on_save })
     end,
 }
-package.loaded["fleuron/screens/ui_metrics"] = {}
+package.loaded["fleuron/screens/ui_metrics"] = { CONTENT_PADDING = 10, SEPARATOR_LINE_HEIGHT = 2 }
 package.loaded["fleuron/screens/ui_texts"] = { CANCEL = "Cancel" }
 package.loaded["fleuron/widgets/popup_dialog"] = { new = function(_dialog_class, options) return options end }
 

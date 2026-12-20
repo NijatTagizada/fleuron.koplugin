@@ -69,9 +69,6 @@ msgstr "Tous les livres"
 msgid "This book"
 msgstr "Ce livre"
 
-msgid "Applies to"
-msgstr "S'applique à"
-
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -113,9 +110,6 @@ msgstr "Enregistrer comme profil"
 
 msgid "Cancel"
 msgstr "Annuler"
-
-msgid "Preview"
-msgstr "Aperçu"
 
 msgid "Chapter III"
 msgstr "Chapitre III"

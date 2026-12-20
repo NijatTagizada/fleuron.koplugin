@@ -36,7 +36,7 @@ Restart KOReader after installing.
 
 1. Open a book.
 2. Tap the top of the screen, then the **typeset/document menu** (the page icon, second tab) → **Fleuron** → **Presets**.
-3. Pick a preset (Classic, Antique, Modern, Poetry, Fantasy). *Applies to* chooses all books or only this one.
+3. Pick a preset (Classic, Antique, Modern, Poetry, Fantasy). *All books* or *This book* next to the page preview sets where it applies.
 4. Tap **Apply**. Nothing reaches the book before that; the preview shows every change.
 
 The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** sets their size, the space above and below, and where the headpiece sits.
@@ -55,13 +55,17 @@ The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** se
 - **Size:** a few hundred pixels wide is enough. A large image slows down opening a book, even more in night mode.
 - **Transparency:** a PNG with a transparent background fits any page; a JPG always has a background. For night mode, draw the lines in pure black: they turn white with the text, while other colors stay as they are.
 
+### Open it with a gesture
+
+Open a book, then go to **Settings** (the gear icon) → **Taps and gestures** → **Gesture manager**, pick a gesture → **General** → **Fleuron**. The gesture then opens Fleuron's window while you read.
+
 ## Night mode
 
 In night mode the ornaments look like the text, light on the dark page.
 
 ## Known limits
 
-Fleuron finds chapters through the book's table of contents. Some books do not mark their chapters there, so they get no ornaments. A way to report such books will come in our next version, so we can find a solution for the books you report.
+Fleuron finds chapters through the book's table of contents. Some books do not mark their chapters there, so they get no ornaments. A way to report such books will come in a later version, so we can find a solution for the books you report.
 
 ## Credits
 

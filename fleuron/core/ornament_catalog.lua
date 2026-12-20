@@ -69,6 +69,15 @@ function OrnamentCatalog.findImagePath(ornament_id)
     return CustomOrnamentFolder.findImagePath(ornament_id) or findBuiltinImagePath(ornament_id)
 end
 
+function OrnamentCatalog.isBuiltinImagePath(image_path)
+    return image_path:sub(1, #PluginPaths.ORNAMENT_FOLDER) == PluginPaths.ORNAMENT_FOLDER
+end
+
+-- The user's own ornament by its file name, a built-in one like "VO-06".
+function OrnamentCatalog.findDisplayName(ornament_id)
+    return CustomOrnamentFolder.findDisplayName(ornament_id) or (ornament_id:upper():gsub("_", "-"))
+end
+
 -- Path of the ornament's image when it is a PNG, or nil; a JPG is told by its file extension.
 function OrnamentCatalog.findPngPath(ornament_id)
     local image_path = OrnamentCatalog.findImagePath(ornament_id)

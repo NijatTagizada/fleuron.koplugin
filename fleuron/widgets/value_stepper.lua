@@ -1,18 +1,12 @@
--- A labelled number with − and + buttons. A press moves the value one step, kept valid by clampValue(value);
--- a button whose step would not change the value is disabled. The stepper redraws itself, then on_change(value).
+-- A number between − and + buttons. A press calls on_change with the value one step further, kept valid by
+-- clampValue(value), and the owner redraws; a button whose step would not change the value is disabled.
 local HorizontalGroup = require("ui/widget/horizontalgroup")
-local InputContainer = require("ui/widget/container/inputcontainer")
-local UIManager = require("ui/uimanager")
-local LayoutMath = require("fleuron/core/layout_math")
+local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local UiMetrics = require("fleuron/screens/ui_metrics")
-local ControlButton = require("fleuron/widgets/control_button")
 local ControlValue = require("fleuron/widgets/control_value")
-local LabeledRow = require("fleuron/widgets/labeled_row")
+local FramedButton = require("fleuron/widgets/framed_button")
 
-local ValueStepper = InputContainer:extend{
-    width = nil,
-    height = UiMetrics.TOUCH_TARGET_HEIGHT,
-    label = nil,
+local ValueStepper = WidgetContainer:extend{
     value = nil,
     step = nil,
     clampValue = nil,
@@ -20,56 +14,31 @@ local ValueStepper = InputContainer:extend{
     show_parent = nil,
 }
 
-local DECREASE_TEXT = "−"
-local INCREASE_TEXT = "+"
-local DECREASE, INCREASE = -1, 1
+-- The buttons stand at the same place for every value, so the width comes from the longest one.
+local LONGEST_VALUE_TEXT = "0.25"
+
+function ValueStepper:buildStepButton(text, value_change)
+    local next_value = self.clampValue(self.value + value_change)
+    return FramedButton:new{
+        text = text,
+        width = UiMetrics.LAYOUT_ROW_HEIGHT,
+        height = UiMetrics.LAYOUT_ROW_HEIGHT,
+        enabled = next_value ~= self.value,
+        show_parent = self.show_parent,
+        callback = function() self.on_change(next_value) end,
+    }
+end
 
 function ValueStepper:init()
-    self:buildStepper()
-end
-
-function ValueStepper:findNextValue(direction)
-    return self.clampValue(self.value + direction * self.step)
-end
-
-function ValueStepper:buildStepButton(text, direction, button_width)
-    return ControlButton:new{
-        text = text,
-        width = button_width,
-        height = self.height,
-        enabled = self:findNextValue(direction) ~= self.value,
-        show_parent = self.show_parent,
-        callback = function() self:changeValue(direction) end,
+    self[1] = HorizontalGroup:new{
+        self:buildStepButton("−", -self.step),
+        ControlValue:new{
+            width = ControlValue.measureTextWidth(LONGEST_VALUE_TEXT) + 3 * UiMetrics.GAP,
+            height = UiMetrics.LAYOUT_ROW_HEIGHT,
+            text = tostring(self.value),
+        },
+        self:buildStepButton("+", self.step),
     }
-end
-
-function ValueStepper:buildControls(controls_width)
-    local decrease_width, value_width, increase_width = unpack(LayoutMath.splitWidth(controls_width, 3, 0))
-    return HorizontalGroup:new{
-        self:buildStepButton(DECREASE_TEXT, DECREASE, decrease_width),
-        ControlValue:new{ width = value_width, height = self.height, text = tostring(self.value) },
-        self:buildStepButton(INCREASE_TEXT, INCREASE, increase_width),
-    }
-end
-
-function ValueStepper:buildStepper()
-    self[1] = LabeledRow:new{
-        width = self.width,
-        height = self.height,
-        label = self.label,
-        buildControl = function(controls_width) return self:buildControls(controls_width) end,
-    }
-end
-
-function ValueStepper:changeValue(direction)
-    local next_value = self:findNextValue(direction)
-    if next_value == self.value then
-        return
-    end
-    self.value = next_value
-    self:buildStepper()
-    UIManager:setDirty(self.show_parent, UiMetrics.REFRESH_MODE, self.dimen)
-    self.on_change(next_value)
 end
 
 return ValueStepper

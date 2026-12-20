@@ -1,7 +1,8 @@
 -- Fleuron's settings window: full screen, a title bar with the profile menu and a close button, the
--- Presets · Gallery · Layout tabs and Cancel / Apply under every tab. All tabs work on one draft, made from the profile the book shows when the window
--- opens; the book is not touched until Apply, which saves a changed draft as a custom profile, closes the window
--- and calls on_apply(profile_id, is_for_all_books). Cancel and the close button drop the draft.
+-- Presets · Gallery · Layout tabs and Cancel / Apply under every tab.
+-- All tabs work on one draft, made from the profile the book shows when the window opens; the book is not touched
+-- until Apply, which saves a changed draft as a custom profile, closes the window and calls
+-- on_apply(profile_id, is_for_all_books). Cancel and the close button drop the draft.
 -- Deleting a profile from the profile menu calls on_profile_delete() so the book re-renders at once; the draft keeps
 -- its choice, or becomes off when its own profile was deleted.
 -- Everything is sized from the current screen and rebuilt when it changes size (window resize, Android rotation).
@@ -26,10 +27,10 @@ local ProfileMenu = require("fleuron/screens/profile_menu")
 local ProfileNameDialog = require("fleuron/screens/profile_name_dialog")
 local UiMetrics = require("fleuron/screens/ui_metrics")
 local UiTexts = require("fleuron/screens/ui_texts")
-local ChoiceRow = require("fleuron/widgets/choice_row")
 local ButtonRow = require("fleuron/widgets/button_row")
 local PopupDialog = require("fleuron/widgets/popup_dialog")
 local SeparatorLine = require("fleuron/widgets/separator_line")
+local TabRow = require("fleuron/widgets/tab_row")
 local _ = require("fleuron_i18n").gettext
 
 local SettingsWindow = InputContainer:extend{
@@ -75,34 +76,30 @@ function SettingsWindow:buildLayout()
         close_callback = function() self:onClose() end,
         show_parent = self,
     }
-    self.tab_row = ChoiceRow:new{
+    self.tab_row = TabRow:new{
         width = screen_size.w,
-        choice_texts = TAB_TITLES,
+        titles = TAB_TITLES,
         selected_index = self.selected_tab_index,
-        style = ChoiceRow.STYLE.TABS,
-        on_choose = function(choice_index)
-            self.selected_tab_index = choice_index
+        on_choose = function(tab_index)
+            self.selected_tab_index = tab_index
             self:redraw()
         end,
         show_parent = self,
     }
     self.action_bar = self:buildActionBar()
     self.tab_height = screen_size.h - self.title_bar:getSize().h - self.tab_row:getSize().h
-        - self.action_bar:getSize().h
+        - self.action_bar:getSize().h - 2 * UiMetrics.SEPARATOR_LINE_HEIGHT
     self:buildFrame()
 end
 
 function SettingsWindow:buildActionBar()
-    return VerticalGroup:new{
-        SeparatorLine:new{ width = self.dimen.w },
-        ButtonRow:new{
-            width = self.dimen.w,
-            buttons = {
-                { text = UiTexts.CANCEL, callback = function() self:onClose() end },
-                { text = _("Apply"), is_preselected = true, callback = function() self:applyDraft() end },
-            },
-            show_parent = self,
+    return ButtonRow:new{
+        width = self.dimen.w,
+        buttons = {
+            { text = UiTexts.CANCEL, callback = function() self:onClose() end },
+            { text = _("Apply"), is_preselected = true, callback = function() self:applyDraft() end },
         },
+        show_parent = self,
     }
 end
 
@@ -149,7 +146,14 @@ function SettingsWindow:buildFrame()
         background = Blitbuffer.COLOR_WHITE,
         bordersize = 0,
         padding = 0,
-        VerticalGroup:new{ self.title_bar, self.tab_row, self:buildTabContent(), self.action_bar },
+        VerticalGroup:new{
+            self.title_bar,
+            self.tab_row,
+            SeparatorLine:new{ width = self.dimen.w },
+            self:buildTabContent(),
+            SeparatorLine:new{ width = self.dimen.w },
+            self.action_bar,
+        },
     }
 end
 

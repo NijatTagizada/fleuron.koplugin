@@ -1,49 +1,39 @@
--- A tappable card: an ornament image (or a dash for "no ornament") above a label. The chosen card has a thick
--- border and a check mark; the image area keeps its size either way. Used for preset cards and Gallery cells.
--- Holding the card calls hold_callback, when given.
+-- A tappable ornament image (or a dash for "no ornament") above a label. The chosen tile has a bold label and thin
+-- rounded lines at its four corners. Used for preset cards and Gallery cells.
+local Blitbuffer = require("ffi/blitbuffer")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
-local GestureRange = require("ui/gesturerange")
-local InputContainer = require("ui/widget/container/inputcontainer")
 local Size = require("ui/size")
 local TextWidget = require("ui/widget/textwidget")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local UiMetrics = require("fleuron/screens/ui_metrics")
-local UiTexts = require("fleuron/screens/ui_texts")
 local OrnamentImage = require("fleuron/widgets/ornament_image")
+local TappableWidget = require("fleuron/widgets/tappable_widget")
 
-local OrnamentTile = InputContainer:extend{
+local OrnamentTile = TappableWidget:extend{
     width = nil,
     height = nil,
     image_path = nil,
     label = nil,
     is_selected = false,
-    callback = nil,
-    hold_callback = nil,
 }
 
 local NO_ORNAMENT_MARK = "—"
 
 function OrnamentTile:init()
-    self.dimen = Geom:new{ w = self.width, h = self.height }
-    self.ges_events.TapSelect = { GestureRange:new{ ges = "tap", range = function() return self.dimen end } }
-    if self.hold_callback then
-        self.ges_events.HoldSelect = { GestureRange:new{ ges = "hold", range = function() return self.dimen end } }
-    end
-    local border_size = self.is_selected and UiMetrics.SELECTED_LINE_THICKNESS or UiMetrics.BORDER
-    local padding = Size.padding.default + UiMetrics.SELECTED_LINE_THICKNESS - border_size
-    local inner_width = self.width - 2 * (border_size + padding)
-    local inner_height = self.height - 2 * (border_size + padding)
+    self:setTapArea(self.width, self.height)
+    local inset = UiMetrics.BORDER + Size.padding.default
+    local inner_width = self.width - 2 * inset
     local label_face = UiMetrics.getFace(UiMetrics.LABEL_FONT_SIZE)
     local label_widget = TextWidget:new{
-        text = (self.is_selected and UiTexts.CHECK_MARK or "") .. self.label,
+        text = self.label,
         face = label_face,
         bold = self.is_selected,
         max_width = inner_width,
     }
     local label_height = label_widget:getSize().h
-    local image_height = inner_height - label_height
+    local image_height = self.height - 2 * inset - label_height
     local image_widget
     if self.image_path then
         image_widget = OrnamentImage:new{ image_path = self.image_path, width = inner_width, height = image_height }
@@ -56,9 +46,10 @@ function OrnamentTile:init()
     self[1] = FrameContainer:new{
         width = self.width,
         height = self.height,
-        bordersize = border_size,
+        bordersize = UiMetrics.BORDER,
+        color = self.is_selected and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_WHITE,
         radius = UiMetrics.CORNER_RADIUS,
-        padding = padding,
+        padding = Size.padding.default,
         VerticalGroup:new{
             image_widget,
             CenterContainer:new{ dimen = Geom:new{ w = inner_width, h = label_height }, label_widget },
@@ -66,14 +57,22 @@ function OrnamentTile:init()
     }
 end
 
-function OrnamentTile:onTapSelect()
-    self.callback()
-    return true
+function OrnamentTile:paintTo(blitbuffer, left, top)
+    TappableWidget.paintTo(self, blitbuffer, left, top)
+    if self.is_selected then
+        self:eraseSideMiddles(blitbuffer, left, top)
+    end
 end
 
-function OrnamentTile:onHoldSelect()
-    self.hold_callback()
-    return true
+-- Leaves only the corners of the frame.
+function OrnamentTile:eraseSideMiddles(blitbuffer, left, top)
+    local length, thickness = UiMetrics.CORNER_LINE_LENGTH, UiMetrics.BORDER
+    for _index, line_top in ipairs({ top, top + self.height - thickness }) do
+        blitbuffer:paintRect(left + length, line_top, self.width - 2 * length, thickness, Blitbuffer.COLOR_WHITE)
+    end
+    for _index, line_left in ipairs({ left, left + self.width - thickness }) do
+        blitbuffer:paintRect(line_left, top + length, thickness, self.height - 2 * length, Blitbuffer.COLOR_WHITE)
+    end
 end
 
 return OrnamentTile

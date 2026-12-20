@@ -99,6 +99,13 @@ function PopupDialog:onShow()
     UIManager:setDirty(self, function() return UiMetrics.REFRESH_MODE, self.popup_frame.dimen end)
 end
 
+-- Returns false so the other windows also adapt to the new size.
+function PopupDialog:onScreenResize()
+    self:init()
+    UIManager:setDirty(self, UiMetrics.REFRESH_MODE)
+    return false
+end
+
 function PopupDialog:onTapClose(_arguments, gesture)
     if gesture.pos:notIntersectWith(self.popup_frame.dimen) then
         self:onClose()

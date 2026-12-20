@@ -1,23 +1,27 @@
--- Base of the settings tabs that show a header, a preview and paged items under it (Presets, Gallery, Layout).
--- The preview takes the height the header and the items leave, never less than MINIMUM_PREVIEW_HEIGHT; items that
--- do not fit under it go on pages. Without the preview (is_preview_shown false) the items fill all of that height.
--- A tab sets column_count, or minimum_column_width to fit as many columns as the width allows, and focus_role (nil
--- previews the whole page) and defines buildItems(). The header, built once so its controls keep their state, is the
--- role selector unless the tab defines its own buildHeader(). Items are ornament cards unless the tab sets row_height
--- and buildPage(page_items, row_height).
+-- Base of the settings tabs (Presets, Gallery, Layout): a page preview with a choice beside it, then, under a line,
+-- paged items. The preview takes the height the items leave, never less than MINIMUM_PREVIEW_HEIGHT; items that do
+-- not fit under it go on pages. Without the preview (is_preview_shown false) the choices stand side by side and the
+-- items fill the height.
+-- A tab sets column_count, or minimum_column_width to fit as many columns as the width allows, and defines
+-- buildItems(). The choice is focus_role, the role the tab edits, unless the tab defines its own buildChoices().
+-- buildHeading() may return a widget to stand on the page buttons' line. Items are ornament cards unless the tab
+-- defines buildPage(page_items, row_height); buildItems() may set row_height to fit them.
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
+local HorizontalGroup = require("ui/widget/horizontalgroup")
+local HorizontalSpan = require("ui/widget/horizontalspan")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
-local VerticalSpan = require("ui/widget/verticalspan")
 local LayoutMath = require("fleuron/core/layout_math")
+local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local UiMetrics = require("fleuron/screens/ui_metrics")
-local ChoiceRow = require("fleuron/widgets/choice_row")
 local OrnamentGrid = require("fleuron/widgets/ornament_grid")
 local OrnamentPreview = require("fleuron/widgets/ornament_preview")
 local PagedGrid = require("fleuron/widgets/paged_grid")
+local RadioList = require("fleuron/widgets/radio_list")
+local SeparatorLine = require("fleuron/widgets/separator_line")
 local _ = require("fleuron_i18n").gettext
 
 local PreviewGridTab = InputContainer:extend{
@@ -38,9 +42,10 @@ local ROLE_TEXTS = {
     [OrnamentRole.TAILPIECE] = _("Tailpiece"),
 }
 
-local ROLE_CHOICE_TEXTS = {}
-for role_index, role in ipairs(OrnamentRole.ALL) do
-    ROLE_CHOICE_TEXTS[role_index] = ROLE_TEXTS[role]
+local MAXIMUM_PREVIEW_WIDTH_RATIO = 0.45
+
+local function buildSection(content)
+    return FrameContainer:new{ bordersize = 0, padding = UiMetrics.CONTENT_PADDING, content }
 end
 
 function PreviewGridTab:init()
@@ -49,7 +54,6 @@ function PreviewGridTab:init()
     if self.minimum_column_width then
         self.column_count = LayoutMath.countFittingParts(self.inner_width, self.minimum_column_width, UiMetrics.GAP)
     end
-    self.header = self:buildHeader()
     self:buildTab()
 end
 
@@ -63,55 +67,64 @@ function PreviewGridTab:buildPage(page_items, row_height)
 end
 
 function PreviewGridTab:buildTab()
-    local free_height = self.height - 2 * UiMetrics.CONTENT_PADDING - UiMetrics.GAP - self.header:getSize().h
-    local preview_room = self.is_preview_shown and UiMetrics.MINIMUM_PREVIEW_HEIGHT + UiMetrics.GAP or 0
+    local free_height = self.height - 4 * UiMetrics.CONTENT_PADDING - UiMetrics.SEPARATOR_LINE_HEIGHT
+    local choice_row = not self.is_preview_shown and self:buildChoiceList(self.inner_width, false)
+    local items = self:buildItems()
     local paged_grid = PagedGrid:new{
         width = self.inner_width,
-        max_height = free_height - preview_room,
+        max_height = free_height - (choice_row and choice_row:getSize().h or UiMetrics.MINIMUM_PREVIEW_HEIGHT),
         column_count = self.column_count,
         row_height = self.row_height,
         is_filling_height = not self.is_preview_shown,
-        items = self:buildItems(),
+        heading = self:buildHeading(),
+        items = items,
         buildPage = function(page_items, row_height) return self:buildPage(page_items, row_height) end,
         page_number = self.page_number,
         on_page_change = function(page_number) self:showPage(page_number) end,
         show_parent = self.show_parent,
     }
     self.page_number = paged_grid.page_number
-    local content = VerticalGroup:new{ self.header, VerticalSpan:new{ width = UiMetrics.GAP } }
-    if self.is_preview_shown then
-        table.insert(content, OrnamentPreview:new{
-            width = self.inner_width,
-            height = free_height - UiMetrics.GAP - paged_grid:getSize().h,
-            ornament_settings = self.draft:getOrnamentSettings(),
-            focus_role = self.focus_role,
+    self[1] = VerticalGroup:new{
+        buildSection(choice_row or self:buildPreviewRow(free_height - paged_grid:getSize().h)),
+        SeparatorLine:new{ width = self.width },
+        buildSection(paged_grid),
+    }
+end
+
+function PreviewGridTab:buildPreviewRow(height)
+    local preview = OrnamentPreview:new{
+        max_width = math.floor(self.inner_width * MAXIMUM_PREVIEW_WIDTH_RATIO),
+        height = height,
+        ornament_settings = self.draft:getOrnamentSettings(),
+    }
+    return HorizontalGroup:new{
+        preview,
+        HorizontalSpan:new{ width = UiMetrics.GAP },
+        self:buildChoiceList(self.inner_width - preview:getSize().w - UiMetrics.GAP, true),
+    }
+end
+
+function PreviewGridTab:buildChoiceList(width, is_stacked)
+    return RadioList:new{ width = width, is_stacked = is_stacked, choices = self:buildChoices() }
+end
+
+function PreviewGridTab:buildHeading()
+    return nil
+end
+
+-- The choices for a RadioList: here the roles, each with its ornament's name.
+function PreviewGridTab:buildChoices()
+    local choices = {}
+    for _index, role in ipairs(OrnamentRole.ALL) do
+        local ornament = self.draft:getOrnamentSettings()[role]
+        table.insert(choices, {
+            title = ROLE_TEXTS[role],
+            detail = ornament and OrnamentCatalog.findDisplayName(ornament.ornament_id),
+            is_selected = role == self.focus_role,
+            callback = function() self:chooseRole(role) end,
         })
-        table.insert(content, VerticalSpan:new{ width = UiMetrics.GAP })
     end
-    table.insert(content, paged_grid)
-    self[1] = FrameContainer:new{
-        width = self.width,
-        height = self.height,
-        bordersize = 0,
-        padding = UiMetrics.CONTENT_PADDING,
-        content,
-    }
-end
-
-function PreviewGridTab:buildHeader()
-    return self:buildRoleRow(self.inner_width)
-end
-
--- Headpiece | Tailpiece, for the tabs that edit one role's ornament.
-function PreviewGridTab:buildRoleRow(width)
-    return ChoiceRow:new{
-        width = width,
-        choice_texts = ROLE_CHOICE_TEXTS,
-        selected_index = ChoiceRow.findChoiceIndex(OrnamentRole.ALL, self.focus_role),
-        style = ChoiceRow.STYLE.SEGMENTED,
-        on_choose = function(choice_index) self:chooseRole(OrnamentRole.ALL[choice_index]) end,
-        show_parent = self.show_parent,
-    }
+    return choices
 end
 
 -- The other role opens on the page with its own selected item.

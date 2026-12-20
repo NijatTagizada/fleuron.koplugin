@@ -19,6 +19,10 @@ package.loaded["ffi/sha2"] = {
     bin_to_base64 = function(binary_string) return "PNG" .. #binary_string end,
     md5 = function(text) return "md5(" .. text .. ")" end,
 }
+local registered_actions = {}
+package.loaded["dispatcher"] = {
+    registerAction = function(_dispatcher, action_name, action) registered_actions[action_name] = action end,
+}
 local shown_widgets = {}
 package.loaded["ui/uimanager"] = {
     nextTick = function(_uimanager, scheduled_function) scheduled_function() end,
@@ -366,6 +370,20 @@ runTest("Presets opens the settings window titled with the plugin name, on the b
     assertEqual(#shown_widgets, 1)
     assertEqual(shown_widgets[1].title, PLUGIN_FULLNAME)
     assertEqual(shown_widgets[1].settings_store, plugin.settings_store)
+end)
+
+runTest("the gesture action is named after the plugin and opens the settings window", function()
+    resetGlobalSettings()
+    Fleuron.fullname = PLUGIN_FULLNAME
+    local plugin = openBook(buildFakeSettings())
+    local action = registered_actions["fleuron_settings"]
+    assertEqual(action.title, PLUGIN_FULLNAME)
+    assertEqual(action.general, true)
+    assertEqual(action.rolling, true)
+    local shown_count_before = #shown_widgets
+    assertEqual(plugin["on" .. action.event](plugin), true)
+    assertEqual(#shown_widgets, shown_count_before + 1)
+    assertEqual(shown_widgets[#shown_widgets].settings_store, plugin.settings_store)
 end)
 
 runTest("applying a choice from the window saves it and re-renders once", function()

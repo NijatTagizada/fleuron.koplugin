@@ -1,6 +1,7 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_popup_dialog.lua`.
 local events = {}
 local created_button_rows = {}
+local screen_size = { w = 600, h = 800 }
 
 local function stubWidgetClass()
     local widget_class = {}
@@ -30,7 +31,7 @@ for _index, module_name in ipairs({
 end
 package.loaded["ffi/blitbuffer"] = {}
 package.loaded["device"] = {
-    screen = { getSize = function() return { w = 600, h = 800 } end },
+    screen = { getSize = function() return screen_size end },
     hasKeys = function() return false end,
 }
 package.loaded["ui/geometry"] = { new = function(_geometry_class, rectangle) return rectangle end }
@@ -110,6 +111,17 @@ runTest("a tap outside the box closes the dialog, a tap inside does not", functi
     assertEqual(dialog:onTapClose(nil, buildTap(false)), true)
     assertEqual(#events, 1)
     assertEqual(events[1][1], "close")
+end)
+
+runTest("an open dialog moves to the middle of the screen when its size changes", function()
+    local dialog = buildDialog({ { { text = "OK" } } })
+    screen_size = { w = 800, h = 600 }
+    local is_handled = dialog:onScreenResize()
+    screen_size = { w = 600, h = 800 }
+    assertEqual(is_handled, false)
+    assertEqual(dialog[1].dimen.w, 800)
+    assertEqual(dialog[1].dimen.h, 600)
+    assertEqual(dialog[1][1], dialog.popup_frame)
 end)
 
 -- The title and message widgets inside the box, in order.

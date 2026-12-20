@@ -69,9 +69,6 @@ msgstr "Alle boeken"
 msgid "This book"
 msgstr "Dit boek"
 
-msgid "Applies to"
-msgstr "Geldt voor"
-
 msgid "Delete"
 msgstr "Verwijderen"
 
@@ -113,9 +110,6 @@ msgstr "Opslaan als profiel"
 
 msgid "Cancel"
 msgstr "Annuleren"
-
-msgid "Preview"
-msgstr "Voorbeeld"
 
 msgid "Chapter III"
 msgstr "Hoofdstuk III"

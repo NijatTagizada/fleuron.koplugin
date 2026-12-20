@@ -1,4 +1,4 @@
--- Page buttons under a card grid: « ‹ page / count › ». A button that would not change the page is disabled;
+-- Page buttons above a card grid: « ‹ page / count › ». A button that would not change the page is disabled;
 -- a press calls on_page_change(page_number) and the owner redraws.
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")

@@ -3,8 +3,6 @@
 -- calls on_profile_hold(profile), with nil for Off.
 local PresetCards = require("fleuron/screens/preset_cards")
 local UiMetrics = require("fleuron/screens/ui_metrics")
-local ChoiceRow = require("fleuron/widgets/choice_row")
-local LabeledRow = require("fleuron/widgets/labeled_row")
 local PreviewGridTab = require("fleuron/widgets/preview_grid_tab")
 local _ = require("fleuron_i18n").gettext
 
@@ -16,27 +14,25 @@ local PresetsTab = PreviewGridTab:extend{
     on_profile_hold = nil,
 }
 
-local ALL_BOOKS_INDEX, THIS_BOOK_INDEX = 1, 2
-local SCOPE_TEXTS = {
-    [ALL_BOOKS_INDEX] = _("All books"),
-    [THIS_BOOK_INDEX] = _("This book"),
-}
-
-function PresetsTab:buildHeader()
-    return LabeledRow:new{
-        width = self.inner_width,
-        label = _("Applies to"),
-        buildControl = function(control_width)
-            return ChoiceRow:new{
-                width = control_width,
-                choice_texts = SCOPE_TEXTS,
-                selected_index = self.is_for_all_books and ALL_BOOKS_INDEX or THIS_BOOK_INDEX,
-                style = ChoiceRow.STYLE.SEGMENTED,
-                on_choose = function(choice_index) self.on_scope_change(choice_index == ALL_BOOKS_INDEX) end,
-                show_parent = self.show_parent,
-            }
-        end,
+function PresetsTab:buildChoices()
+    return {
+        {
+            title = _("All books"),
+            is_selected = self.is_for_all_books,
+            callback = function() self:chooseScope(true) end,
+        },
+        {
+            title = _("This book"),
+            is_selected = not self.is_for_all_books,
+            callback = function() self:chooseScope(false) end,
+        },
     }
+end
+
+function PresetsTab:chooseScope(is_for_all_books)
+    self.is_for_all_books = is_for_all_books
+    self.on_scope_change(is_for_all_books)
+    self:redraw()
 end
 
 function PresetsTab:buildItems()

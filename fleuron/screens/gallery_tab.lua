@@ -1,18 +1,15 @@
--- The Gallery tab: pick the ornament for the headpiece or the tailpiece, with a preview of that ornament's place.
+-- The Gallery tab: pick the ornament for the headpiece or the tailpiece, with a preview of the page.
 -- A tap on the chosen ornament takes it out of the role. A tap changes only the draft and this tab; browsing never
 -- re-renders the book. Without the preview the cards are taller.
--- The header holds the role choice and a button that shows one category of ornaments; the chosen ornament stays
--- chosen when its category is not shown.
-local HorizontalGroup = require("ui/widget/horizontalgroup")
-local HorizontalSpan = require("ui/widget/horizontalspan")
+-- A button on the page buttons' line shows one category of ornaments; the chosen ornament stays chosen when its
+-- category is not shown.
 local UIManager = require("ui/uimanager")
 local GalleryCards = require("fleuron/screens/gallery_cards")
 local LayoutMath = require("fleuron/core/layout_math")
 local OrnamentCategories = require("fleuron/core/ornament_categories")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local UiMetrics = require("fleuron/screens/ui_metrics")
-local UiTexts = require("fleuron/screens/ui_texts")
-local ControlButton = require("fleuron/widgets/control_button")
+local FramedButton = require("fleuron/widgets/framed_button")
 local PopupDialog = require("fleuron/widgets/popup_dialog")
 local PreviewGridTab = require("fleuron/widgets/preview_grid_tab")
 local _ = require("fleuron_i18n").gettext
@@ -24,10 +21,11 @@ local GalleryTab = PreviewGridTab:extend{
     on_category_change = nil,
 }
 
--- The role choice takes two of these parts, the category button one.
-local HEADER_PART_COUNT = 3
+-- The category button takes one of these parts, the page buttons the others.
+local TOP_LINE_PART_COUNT = 3
 local CATEGORY_COLUMN_COUNT = 2
 local DROPDOWN_MARK = " ▾"
+local CHECK_MARK = "✓ "
 
 function GalleryTab:init()
     if not self.is_preview_shown then
@@ -36,18 +34,13 @@ function GalleryTab:init()
     PreviewGridTab.init(self)
 end
 
-function GalleryTab:buildHeader()
-    local part_widths = LayoutMath.splitWidth(self.inner_width, HEADER_PART_COUNT, UiMetrics.GAP)
-    return HorizontalGroup:new{
-        self:buildRoleRow(self.inner_width - UiMetrics.GAP - part_widths[HEADER_PART_COUNT]),
-        HorizontalSpan:new{ width = UiMetrics.GAP },
-        ControlButton:new{
-            text = OrnamentCategories.findText(self.category_id) .. DROPDOWN_MARK,
-            width = part_widths[HEADER_PART_COUNT],
-            text_font_bold = true,
-            show_parent = self.show_parent,
-            callback = function() self:showCategoryDialog() end,
-        },
+function GalleryTab:buildHeading()
+    return FramedButton:new{
+        text = OrnamentCategories.findText(self.category_id) .. DROPDOWN_MARK,
+        width = LayoutMath.splitWidth(self.inner_width, TOP_LINE_PART_COUNT, UiMetrics.GAP)[1],
+        text_font_bold = true,
+        show_parent = self.show_parent,
+        callback = function() self:showCategoryDialog() end,
     }
 end
 
@@ -71,7 +64,7 @@ function GalleryTab:showCategoryDialog()
             table.insert(button_rows, {})
         end
         table.insert(button_rows[#button_rows], {
-            text = (category.id == self.category_id and UiTexts.CHECK_MARK or "") .. category.text,
+            text = (category.id == self.category_id and CHECK_MARK or "") .. category.text,
             callback = function() self:chooseCategory(category.id) end,
         })
     end
@@ -83,7 +76,6 @@ function GalleryTab:chooseCategory(category_id)
     self.category_id = category_id
     self.page_number = nil
     self.on_category_change(category_id)
-    self.header = self:buildHeader()
     self:redraw()
 end
 
