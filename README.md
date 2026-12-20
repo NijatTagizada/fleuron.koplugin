@@ -41,10 +41,6 @@ Restart KOReader after installing.
 
 The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** sets their size, the space above and below, and where the headpiece sits.
 
-### Open it with a gesture
-
-Open a book, then go to **Settings** (the gear icon) → **Taps and gestures** → **Gesture manager**, pick a gesture → **General** → **Fleuron**. The gesture then opens Fleuron's window while you read.
-
 ### Your own profile
 
 - **From scratch:** start on Off, pick ornaments in Gallery, then Apply. Fleuron asks for a name and saves a new profile.
@@ -58,6 +54,10 @@ Open a book, then go to **Settings** (the gear icon) → **Taps and gestures** �
 - **In Gallery:** your images come first, named after their file, and are picked like any other ornament. New files show up without restarting KOReader.
 - **Size:** a few hundred pixels wide is enough. A large image slows down opening a book, even more in night mode.
 - **Transparency:** a PNG with a transparent background fits any page; a JPG always has a background. For night mode, draw the lines in pure black: they turn white with the text, while other colors stay as they are.
+
+### Open it with a gesture
+
+Open a book, then go to **Settings** (the gear icon) → **Taps and gestures** → **Gesture manager**, pick a gesture → **General** → **Fleuron**. The gesture then opens Fleuron's window while you read.
 
 ## Night mode
 
