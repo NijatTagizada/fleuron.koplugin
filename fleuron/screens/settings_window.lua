@@ -1,7 +1,8 @@
 -- Fleuron's settings window: full screen, a title bar with the profile menu and a close button, the
--- Presets · Gallery · Layout tabs and Cancel / Apply under every tab. All tabs work on one draft, made from the profile the book shows when the window
--- opens; the book is not touched until Apply, which saves a changed draft as a custom profile, closes the window
--- and calls on_apply(profile_id, is_for_all_books). Cancel and the close button drop the draft.
+-- Presets · Gallery · Layout tabs and Cancel / Apply under every tab.
+-- All tabs work on one draft, made from the profile the book shows when the window opens; the book is not touched
+-- until Apply, which saves a changed draft as a custom profile, closes the window and calls
+-- on_apply(profile_id, is_for_all_books). Cancel and the close button drop the draft.
 -- Deleting a profile from the profile menu calls on_profile_delete() so the book re-renders at once; the draft keeps
 -- its choice, or becomes off when its own profile was deleted.
 -- Everything is sized from the current screen and rebuilt when it changes size (window resize, Android rotation).

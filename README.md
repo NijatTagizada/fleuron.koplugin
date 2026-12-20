@@ -41,6 +41,10 @@ Restart KOReader after installing.
 
 The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** sets their size, the space above and below, and where the headpiece sits.
 
+### Open it with a gesture
+
+Open a book, then go to **Settings** (the gear icon) → **Taps and gestures** → **Gesture manager**, pick a gesture → **General** → **Fleuron**. The gesture then opens Fleuron's window while you read.
+
 ### Your own profile
 
 - **From scratch:** start on Off, pick ornaments in Gallery, then Apply. Fleuron asks for a name and saves a new profile.
@@ -61,7 +65,7 @@ In night mode the ornaments look like the text, light on the dark page.
 
 ## Known limits
 
-Fleuron finds chapters through the book's table of contents. Some books do not mark their chapters there, so they get no ornaments. A way to report such books will come in our next version, so we can find a solution for the books you report.
+Fleuron finds chapters through the book's table of contents. Some books do not mark their chapters there, so they get no ornaments. A way to report such books will come in a later version, so we can find a solution for the books you report.
 
 ## Credits
 

@@ -1,4 +1,4 @@
--- A bold value centered in a box as high as a touch target, shown between buttons (a stepper value, a page counter).
+-- A bold value centered in a box, shown between buttons (a stepper value, a page counter).
 local CenterContainer = require("ui/widget/container/centercontainer")
 local Geom = require("ui/geometry")
 local TextWidget = require("ui/widget/textwidget")

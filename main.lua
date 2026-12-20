@@ -7,9 +7,11 @@
 --   active and the book was never scanned or its TOC changed since, find its chapters, save them in the book's
 --   settings and re-render with the ornaments.
 -- - Menu row: opens a submenu; its settings window saves an applied choice and re-renders when the CSS changes.
+-- - Gesture action: opens the settings window from a gesture, a hotkey or a KOReader profile.
 -- - Night mode with "Invert Images" on uses night versions of the ornament images; when either changes, the CSS is
 --   rebuilt. "Invert Images" sends no event to plugins (ReaderTypeset handles it), only the UpdatePos after it.
 -- Only reflowable books (EPUB, FB2, ...) are handled; the plugin stays silent for PDFs and other page-based files.
+local Dispatcher = require("dispatcher")
 local UIManager = require("ui/uimanager")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local Screen = require("device").screen
@@ -32,6 +34,13 @@ local Fleuron = WidgetContainer:extend{
 }
 
 function Fleuron:init()
+    Dispatcher:registerAction("fleuron_settings", {
+        category = "none",
+        event = "ShowFleuronSettings",
+        title = self.fullname,
+        general = true,
+        rolling = true,
+    })
     if not self.ui.rolling then
         return
     end
@@ -139,17 +148,25 @@ function Fleuron:applyChoice(profile_id, is_for_all_books)
     self:refreshOrnaments()
 end
 
+function Fleuron:openSettingsWindow()
+    UIManager:show(SettingsWindow:new{
+        title = self.fullname,
+        settings_store = self.settings_store,
+        on_apply = function(profile_id, is_for_all_books) self:applyChoice(profile_id, is_for_all_books) end,
+        on_profile_delete = function() self:refreshOrnaments() end,
+    })
+end
+
+-- KOReader runs the action only in reflowable books, because it is also a "rolling" one.
+function Fleuron:onShowFleuronSettings()
+    self:openSettingsWindow()
+    return true
+end
+
 function Fleuron:addToMainMenu(menu_items)
     menu_items[self.name] = MainMenu.buildMenuItem(self.fullname, {
         resolveActiveChoice = function() return ActiveChoice.resolve(self.settings_store) end,
-        openSettingsWindow = function()
-            UIManager:show(SettingsWindow:new{
-                title = self.fullname,
-                settings_store = self.settings_store,
-                on_apply = function(profile_id, is_for_all_books) self:applyChoice(profile_id, is_for_all_books) end,
-                on_profile_delete = function() self:refreshOrnaments() end,
-            })
-        end,
+        openSettingsWindow = function() self:openSettingsWindow() end,
         isGalleryPreviewShown = function() return self.settings_store:readIsGalleryPreviewShown() end,
         saveIsGalleryPreviewShown = function(is_shown) self.settings_store:saveIsGalleryPreviewShown(is_shown) end,
         checkForUpdates = function() UpdateFlow.checkForUpdates(self) end,
