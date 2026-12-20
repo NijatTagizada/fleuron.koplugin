@@ -65,7 +65,7 @@ In night mode the ornaments look like the text, light on the dark page.
 
 ## Known limits
 
-Fleuron finds chapters through the book's table of contents. Some books do not mark their chapters there, so they get no ornaments. A way to report such books will come in a later version, so we can find a solution for the books you report.
+Fleuron finds chapters through the book's table of contents. Some books do not mark their chapters there, so they get no ornaments.
 
 ## Credits
 
