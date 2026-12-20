@@ -23,7 +23,7 @@ local function stubWidgetClass()
 end
 for _index, module_name in ipairs({
     "ui/widget/container/framecontainer", "ui/widget/container/inputcontainer", "ui/widget/horizontalgroup",
-    "ui/widget/horizontalspan", "ui/widget/verticalgroup", "ui/widget/verticalspan", "fleuron/widgets/ornament_grid",
+    "ui/widget/horizontalspan", "ui/widget/verticalgroup", "fleuron/widgets/separator_line", "fleuron/widgets/ornament_grid",
     "fleuron/widgets/ornament_preview", "fleuron/widgets/paged_grid",
 }) do
     package.loaded[module_name] = stubWidgetClass()
@@ -47,7 +47,7 @@ package.loaded["fleuron/core/ornament_catalog"] = {
 }
 package.loaded["fleuron/screens/preset_cards"] = { buildCards = function() return {} end }
 package.loaded["fleuron/screens/ui_metrics"] = {
-    CONTENT_PADDING = 10, GAP = 10, MINIMUM_PREVIEW_HEIGHT = 200,
+    CONTENT_PADDING = 10, GAP = 10, SEPARATOR_LINE_HEIGHT = 2, MINIMUM_PREVIEW_HEIGHT = 200,
     MINIMUM_PRESET_CARD_WIDTH = 180,
 }
 local PreviewGridTab = dofile("fleuron/widgets/preview_grid_tab.lua")
@@ -101,14 +101,14 @@ runTest("the choice is stacked in the width the preview leaves", function()
     buildTab(PreviewGridTab, { focus_role = "headpiece" })
     assertEqual(created_lists[1].is_stacked, true)
     assertEqual(created_lists[1].width, 370)
-    assertEqual(created_grids[1].max_height, 350)
+    assertEqual(created_grids[1].max_height, 338)
 end)
 
 runTest("without the preview the choice is one row and the items get all the height it leaves", function()
     buildTab(PreviewGridTab, { focus_role = "headpiece", is_preview_shown = false })
     assertEqual(created_lists[1].is_stacked, false)
     assertEqual(created_lists[1].width, 580)
-    assertEqual(created_grids[1].max_height, 500)
+    assertEqual(created_grids[1].max_height, 488)
 end)
 
 runTest("choosing the other role edits it and opens on its own page", function()

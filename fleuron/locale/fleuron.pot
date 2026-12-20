@@ -174,23 +174,23 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:48
+#: fleuron/screens/settings_window.lua:44
 msgid "Gallery"
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:48
+#: fleuron/screens/settings_window.lua:44
 msgid "Layout"
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:115
+#: fleuron/screens/settings_window.lua:101
 msgid "Apply"
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:213
+#: fleuron/screens/settings_window.lua:202
 msgid "Select at least one ornament."
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:219
+#: fleuron/screens/settings_window.lua:208
 msgid "Save as profile"
 msgstr ""
 
@@ -266,10 +266,10 @@ msgstr ""
 msgid "%1 / %2"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:40
+#: fleuron/widgets/preview_grid_tab.lua:41
 msgid "Headpiece"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:41
+#: fleuron/widgets/preview_grid_tab.lua:42
 msgid "Tailpiece"
 msgstr ""

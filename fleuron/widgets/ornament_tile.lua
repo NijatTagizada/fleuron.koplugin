@@ -1,35 +1,27 @@
 -- A tappable ornament image (or a dash for "no ornament") above a label. The chosen tile has a bold label and thin
 -- lines at its four corners. Used for preset cards and Gallery cells.
--- Holding the tile calls hold_callback, when given.
 local Blitbuffer = require("ffi/blitbuffer")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local Geom = require("ui/geometry")
-local GestureRange = require("ui/gesturerange")
-local InputContainer = require("ui/widget/container/inputcontainer")
 local Size = require("ui/size")
 local TextWidget = require("ui/widget/textwidget")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local UiMetrics = require("fleuron/screens/ui_metrics")
 local OrnamentImage = require("fleuron/widgets/ornament_image")
+local TappableWidget = require("fleuron/widgets/tappable_widget")
 
-local OrnamentTile = InputContainer:extend{
+local OrnamentTile = TappableWidget:extend{
     width = nil,
     height = nil,
     image_path = nil,
     label = nil,
     is_selected = false,
-    callback = nil,
-    hold_callback = nil,
 }
 
 local NO_ORNAMENT_MARK = "—"
 
 function OrnamentTile:init()
-    self.dimen = Geom:new{ w = self.width, h = self.height }
-    self.ges_events.TapSelect = { GestureRange:new{ ges = "tap", range = function() return self.dimen end } }
-    if self.hold_callback then
-        self.ges_events.HoldSelect = { GestureRange:new{ ges = "hold", range = function() return self.dimen end } }
-    end
+    self:setTapArea(self.width, self.height)
     local inset = UiMetrics.BORDER + Size.padding.default
     local inner_width = self.width - 2 * inset
     local label_face = UiMetrics.getFace(UiMetrics.LABEL_FONT_SIZE)
@@ -60,7 +52,7 @@ function OrnamentTile:init()
 end
 
 function OrnamentTile:paintTo(blitbuffer, left, top)
-    InputContainer.paintTo(self, blitbuffer, left, top)
+    TappableWidget.paintTo(self, blitbuffer, left, top)
     if self.is_selected then
         self:paintCorners(blitbuffer, left, top)
     end
@@ -76,16 +68,6 @@ function OrnamentTile:paintCorners(blitbuffer, left, top)
         blitbuffer:paintRect(line_left, top, thickness, length, Blitbuffer.COLOR_BLACK)
         blitbuffer:paintRect(line_left, top + self.height - length, thickness, length, Blitbuffer.COLOR_BLACK)
     end
-end
-
-function OrnamentTile:onTapSelect()
-    self.callback()
-    return true
-end
-
-function OrnamentTile:onHoldSelect()
-    self.hold_callback()
-    return true
 end
 
 return OrnamentTile

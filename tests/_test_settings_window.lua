@@ -32,9 +32,9 @@ local function stubWidgetClass()
 end
 for _index, module_name in ipairs({
     "ui/widget/container/framecontainer", "ui/widget/container/inputcontainer", "ui/widget/titlebar",
-    "ui/widget/horizontalgroup", "ui/widget/horizontalspan", "ui/widget/verticalgroup", "ui/widget/verticalspan",
+    "ui/widget/verticalgroup",
     "fleuron/screens/gallery_tab", "fleuron/screens/layout_tab", "fleuron/widgets/choice_row",
-    "fleuron/widgets/control_button", "fleuron/widgets/filled_button",
+    "fleuron/widgets/button_row", "fleuron/widgets/separator_line",
 }) do
     package.loaded[module_name] = stubWidgetClass()
 end
@@ -81,7 +81,7 @@ package.loaded["fleuron/screens/profile_name_dialog"] = {
         table.insert(name_dialog_calls, { title = title, name = name, on_save = on_save })
     end,
 }
-package.loaded["fleuron/screens/ui_metrics"] = { CONTENT_PADDING = 10 }
+package.loaded["fleuron/screens/ui_metrics"] = { CONTENT_PADDING = 10, SEPARATOR_LINE_HEIGHT = 2 }
 package.loaded["fleuron/screens/ui_texts"] = { CANCEL = "Cancel" }
 package.loaded["fleuron/widgets/popup_dialog"] = { new = function(_dialog_class, options) return options end }
 

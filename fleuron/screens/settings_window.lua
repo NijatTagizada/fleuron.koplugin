@@ -9,17 +9,13 @@ local Blitbuffer = require("ffi/blitbuffer")
 local Device = require("device")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
-local HorizontalGroup = require("ui/widget/horizontalgroup")
-local HorizontalSpan = require("ui/widget/horizontalspan")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local TitleBar = require("ui/widget/titlebar")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
-local VerticalSpan = require("ui/widget/verticalspan")
 local ActiveChoice = require("fleuron/core/active_choice")
 local CustomProfiles = require("fleuron/core/custom_profiles")
 local GalleryTab = require("fleuron/screens/gallery_tab")
-local LayoutMath = require("fleuron/core/layout_math")
 local LayoutTab = require("fleuron/screens/layout_tab")
 local OrnamentCategories = require("fleuron/core/ornament_categories")
 local OrnamentRole = require("fleuron/core/ornament_role")
@@ -31,9 +27,9 @@ local ProfileNameDialog = require("fleuron/screens/profile_name_dialog")
 local UiMetrics = require("fleuron/screens/ui_metrics")
 local UiTexts = require("fleuron/screens/ui_texts")
 local ChoiceRow = require("fleuron/widgets/choice_row")
-local ControlButton = require("fleuron/widgets/control_button")
-local FilledButton = require("fleuron/widgets/filled_button")
+local ButtonRow = require("fleuron/widgets/button_row")
 local PopupDialog = require("fleuron/widgets/popup_dialog")
+local SeparatorLine = require("fleuron/widgets/separator_line")
 local _ = require("fleuron_i18n").gettext
 
 local SettingsWindow = InputContainer:extend{
@@ -93,32 +89,18 @@ function SettingsWindow:buildLayout()
     }
     self.action_bar = self:buildActionBar()
     self.tab_height = screen_size.h - self.title_bar:getSize().h - self.tab_row:getSize().h
-        - self.action_bar:getSize().h
+        - self.action_bar:getSize().h - 2 * UiMetrics.SEPARATOR_LINE_HEIGHT
     self:buildFrame()
 end
 
 function SettingsWindow:buildActionBar()
-    local inner_width = self.dimen.w - 2 * UiMetrics.CONTENT_PADDING
-    local cancel_width, middle_width, apply_width = unpack(LayoutMath.splitWidth(inner_width, 3, 0))
-    return VerticalGroup:new{
-        HorizontalGroup:new{
-            ControlButton:new{
-                text = UiTexts.CANCEL,
-                width = cancel_width,
-                radius = UiMetrics.BUTTON_RADIUS,
-                text_font_bold = false,
-                show_parent = self,
-                callback = function() self:onClose() end,
-            },
-            HorizontalSpan:new{ width = middle_width },
-            FilledButton:new{
-                text = _("Apply"),
-                width = apply_width,
-                show_parent = self,
-                callback = function() self:applyDraft() end,
-            },
+    return ButtonRow:new{
+        width = self.dimen.w,
+        buttons = {
+            { text = UiTexts.CANCEL, callback = function() self:onClose() end },
+            { text = _("Apply"), is_preselected = true, callback = function() self:applyDraft() end },
         },
-        VerticalSpan:new{ width = UiMetrics.CONTENT_PADDING },
+        show_parent = self,
     }
 end
 
@@ -165,7 +147,14 @@ function SettingsWindow:buildFrame()
         background = Blitbuffer.COLOR_WHITE,
         bordersize = 0,
         padding = 0,
-        VerticalGroup:new{ self.title_bar, self.tab_row, self:buildTabContent(), self.action_bar },
+        VerticalGroup:new{
+            self.title_bar,
+            self.tab_row,
+            SeparatorLine:new{ width = self.dimen.w },
+            self:buildTabContent(),
+            SeparatorLine:new{ width = self.dimen.w },
+            self.action_bar,
+        },
     }
 end
 

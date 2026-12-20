@@ -1,6 +1,7 @@
--- Base of the settings tabs (Presets, Gallery, Layout): a page preview with a choice beside it, then paged items. The
--- preview takes the height the items leave, never less than MINIMUM_PREVIEW_HEIGHT; items that do not fit under it go
--- on pages. Without the preview (is_preview_shown false) the choices stand side by side and the items fill the height.
+-- Base of the settings tabs (Presets, Gallery, Layout): a page preview with a choice beside it, then, under a line,
+-- paged items. The preview takes the height the items leave, never less than MINIMUM_PREVIEW_HEIGHT; items that do
+-- not fit under it go on pages. Without the preview (is_preview_shown false) the choices stand side by side and the
+-- items fill the height.
 -- A tab sets column_count, or minimum_column_width to fit as many columns as the width allows, and defines
 -- buildItems(). The choice is focus_role, the role the tab edits, unless the tab defines its own buildChoices().
 -- buildHeading() may return a widget to stand on the page buttons' line. Items are ornament cards unless the tab sets
@@ -12,7 +13,6 @@ local HorizontalSpan = require("ui/widget/horizontalspan")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
-local VerticalSpan = require("ui/widget/verticalspan")
 local LayoutMath = require("fleuron/core/layout_math")
 local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 local OrnamentRole = require("fleuron/core/ornament_role")
@@ -21,6 +21,7 @@ local OrnamentGrid = require("fleuron/widgets/ornament_grid")
 local OrnamentPreview = require("fleuron/widgets/ornament_preview")
 local PagedGrid = require("fleuron/widgets/paged_grid")
 local RadioList = require("fleuron/widgets/radio_list")
+local SeparatorLine = require("fleuron/widgets/separator_line")
 local _ = require("fleuron_i18n").gettext
 
 local PreviewGridTab = InputContainer:extend{
@@ -43,6 +44,10 @@ local ROLE_TEXTS = {
 
 local MAXIMUM_PREVIEW_WIDTH_RATIO = 0.45
 
+local function buildSection(content)
+    return FrameContainer:new{ bordersize = 0, padding = UiMetrics.CONTENT_PADDING, content }
+end
+
 function PreviewGridTab:init()
     self.dimen = Geom:new{ w = self.width, h = self.height }
     self.inner_width = self.width - 2 * UiMetrics.CONTENT_PADDING
@@ -62,7 +67,7 @@ function PreviewGridTab:buildPage(page_items, row_height)
 end
 
 function PreviewGridTab:buildTab()
-    local free_height = self.height - 2 * UiMetrics.CONTENT_PADDING - UiMetrics.GAP
+    local free_height = self.height - 4 * UiMetrics.CONTENT_PADDING - UiMetrics.SEPARATOR_LINE_HEIGHT
     local choice_row = not self.is_preview_shown and self:buildChoiceList(self.inner_width, false)
     local paged_grid = PagedGrid:new{
         width = self.inner_width,
@@ -78,16 +83,10 @@ function PreviewGridTab:buildTab()
         show_parent = self.show_parent,
     }
     self.page_number = paged_grid.page_number
-    self[1] = FrameContainer:new{
-        width = self.width,
-        height = self.height,
-        bordersize = 0,
-        padding = UiMetrics.CONTENT_PADDING,
-        VerticalGroup:new{
-            choice_row or self:buildPreviewRow(free_height - paged_grid:getSize().h),
-            VerticalSpan:new{ width = UiMetrics.GAP },
-            paged_grid,
-        },
+    self[1] = VerticalGroup:new{
+        buildSection(choice_row or self:buildPreviewRow(free_height - paged_grid:getSize().h)),
+        SeparatorLine:new{ width = self.width },
+        buildSection(paged_grid),
     }
 end
 

@@ -35,7 +35,14 @@ end
 package.loaded["ui/widget/textboxwidget"].getSize = function(widget)
     return { w = widget.width, h = math.ceil(#widget.text * LETTER_WIDTH / widget.width) * LINE_HEIGHT }
 end
-package.loaded["ui/widget/horizontalgroup"].getSize = function() return { h = LINE_HEIGHT } end
+package.loaded["ui/widget/horizontalspan"].getSize = function(span) return { w = span.width, h = 0 } end
+package.loaded["ui/widget/horizontalgroup"].getSize = function(group)
+    local width = 0
+    for _index, widget in ipairs(group) do
+        width = width + widget:getSize().w
+    end
+    return { w = width, h = LINE_HEIGHT }
+end
 package.loaded["ui/widget/verticalgroup"].getSize = function(group)
     local height = 0
     for _index, widget in ipairs(group) do
@@ -100,6 +107,17 @@ end)
 runTest("a title without a detail needs only its own width", function()
     local _texts, is_one_line = buildTexts(130, "All books")
     assertEqual(is_one_line, true)
+end)
+
+runTest("a tap chooses another choice and does nothing on the chosen one", function()
+    local tap_count = 0
+    local function countTap() tap_count = tap_count + 1 end
+    local other_button = RadioButton:new{ width = 200, title = "Tailpiece", callback = countTap }
+    assertEqual(other_button:onTapSelect(), true)
+    assertEqual(tap_count, 1)
+    local chosen_button = RadioButton:new{ width = 200, title = "Headpiece", is_selected = true, callback = countTap }
+    assertEqual(chosen_button:onTapSelect(), true)
+    assertEqual(tap_count, 1)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")
