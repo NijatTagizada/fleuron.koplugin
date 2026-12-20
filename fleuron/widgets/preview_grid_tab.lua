@@ -4,8 +4,8 @@
 -- items fill the height.
 -- A tab sets column_count, or minimum_column_width to fit as many columns as the width allows, and defines
 -- buildItems(). The choice is focus_role, the role the tab edits, unless the tab defines its own buildChoices().
--- buildHeading() may return a widget to stand on the page buttons' line. Items are ornament cards unless the tab sets
--- row_height and buildPage(page_items, row_height).
+-- buildHeading() may return a widget to stand on the page buttons' line. Items are ornament cards unless the tab
+-- defines buildPage(page_items, row_height); buildItems() may set row_height to fit them.
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
@@ -69,6 +69,7 @@ end
 function PreviewGridTab:buildTab()
     local free_height = self.height - 4 * UiMetrics.CONTENT_PADDING - UiMetrics.SEPARATOR_LINE_HEIGHT
     local choice_row = not self.is_preview_shown and self:buildChoiceList(self.inner_width, false)
+    local items = self:buildItems()
     local paged_grid = PagedGrid:new{
         width = self.inner_width,
         max_height = free_height - (choice_row and choice_row:getSize().h or UiMetrics.MINIMUM_PREVIEW_HEIGHT),
@@ -76,7 +77,7 @@ function PreviewGridTab:buildTab()
         row_height = self.row_height,
         is_filling_height = not self.is_preview_shown,
         heading = self:buildHeading(),
-        items = self:buildItems(),
+        items = items,
         buildPage = function(page_items, row_height) return self:buildPage(page_items, row_height) end,
         page_number = self.page_number,
         on_page_change = function(page_number) self:showPage(page_number) end,

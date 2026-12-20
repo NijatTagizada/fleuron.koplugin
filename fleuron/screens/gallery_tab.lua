@@ -9,7 +9,7 @@ local LayoutMath = require("fleuron/core/layout_math")
 local OrnamentCategories = require("fleuron/core/ornament_categories")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local UiMetrics = require("fleuron/screens/ui_metrics")
-local ControlButton = require("fleuron/widgets/control_button")
+local FramedButton = require("fleuron/widgets/framed_button")
 local PopupDialog = require("fleuron/widgets/popup_dialog")
 local PreviewGridTab = require("fleuron/widgets/preview_grid_tab")
 local _ = require("fleuron_i18n").gettext
@@ -35,12 +35,9 @@ function GalleryTab:init()
 end
 
 function GalleryTab:buildHeading()
-    return ControlButton:new{
+    return FramedButton:new{
         text = OrnamentCategories.findText(self.category_id) .. DROPDOWN_MARK,
         width = LayoutMath.splitWidth(self.inner_width, TOP_LINE_PART_COUNT, UiMetrics.GAP)[1],
-        -- KOReader's Button adds its border around the given height.
-        height = UiMetrics.TOUCH_TARGET_HEIGHT - 2 * UiMetrics.BORDER,
-        radius = UiMetrics.BUTTON_RADIUS,
         text_font_bold = true,
         show_parent = self.show_parent,
         callback = function() self:showCategoryDialog() end,

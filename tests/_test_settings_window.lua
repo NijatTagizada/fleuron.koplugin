@@ -33,12 +33,11 @@ end
 for _index, module_name in ipairs({
     "ui/widget/container/framecontainer", "ui/widget/container/inputcontainer", "ui/widget/titlebar",
     "ui/widget/verticalgroup",
-    "fleuron/screens/gallery_tab", "fleuron/screens/layout_tab", "fleuron/widgets/choice_row",
+    "fleuron/screens/gallery_tab", "fleuron/screens/layout_tab", "fleuron/widgets/tab_row",
     "fleuron/widgets/button_row", "fleuron/widgets/separator_line",
 }) do
     package.loaded[module_name] = stubWidgetClass()
 end
-package.loaded["fleuron/widgets/choice_row"].STYLE = {}
 package.loaded["fleuron/screens/presets_tab"] = {
     new = function(_tab_class, options)
         table.insert(created_presets_tabs, options)

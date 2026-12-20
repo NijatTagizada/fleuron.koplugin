@@ -74,7 +74,7 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: fleuron/screens/gallery_tab.lua:74
+#: fleuron/screens/gallery_tab.lua:71
 msgid "Category"
 msgstr ""
 
@@ -82,35 +82,35 @@ msgstr ""
 msgid "Above"
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:26
+#: fleuron/screens/layout_tab.lua:27
 msgid "Below"
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:26
+#: fleuron/screens/layout_tab.lua:28
 msgid "Both"
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:29
+#: fleuron/screens/layout_tab.lua:32
 msgid "Size"
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:31
+#: fleuron/screens/layout_tab.lua:34
 msgid "Space above"
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:33
+#: fleuron/screens/layout_tab.lua:36
 msgid "Space below"
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:38
+#: fleuron/screens/layout_tab.lua:41
 msgid "No headpiece: choose one in Gallery."
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:39
+#: fleuron/screens/layout_tab.lua:42
 msgid "No tailpiece: choose one in Gallery."
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:57
+#: fleuron/screens/layout_tab.lua:67
 msgid "Position"
 msgstr ""
 
@@ -182,15 +182,15 @@ msgstr ""
 msgid "Layout"
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:101
+#: fleuron/screens/settings_window.lua:99
 msgid "Apply"
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:202
+#: fleuron/screens/settings_window.lua:200
 msgid "Select at least one ornament."
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:208
+#: fleuron/screens/settings_window.lua:206
 msgid "Save as profile"
 msgstr ""
 
@@ -258,7 +258,7 @@ msgstr ""
 msgid "%1 is up to date."
 msgstr ""
 
-#: fleuron/widgets/ornament_preview.lua:122
+#: fleuron/widgets/ornament_preview.lua:123
 msgid "Chapter III"
 msgstr ""
 

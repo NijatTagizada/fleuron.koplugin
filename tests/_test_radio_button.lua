@@ -109,6 +109,16 @@ runTest("a title without a detail needs only its own width", function()
     assertEqual(is_one_line, true)
 end)
 
+runTest("without a width the button is as wide as its padding, mark and title", function()
+    local _texts, is_one_line, button = buildTexts(nil, "Above")
+    assertEqual(is_one_line, true)
+    assertEqual(button.dimen.w, 80)
+end)
+
+runTest("a given minimum height replaces the touch target's height", function()
+    assertEqual(RadioButton:new{ width = 200, minimum_height = 40, title = "Above" }.dimen.h, 40)
+end)
+
 runTest("a tap chooses another choice and does nothing on the chosen one", function()
     local tap_count = 0
     local function countTap() tap_count = tap_count + 1 end

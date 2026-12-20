@@ -49,6 +49,7 @@ function OrnamentPreview:init()
         height = self.height,
         bordersize = UiMetrics.BORDER,
         color = Blitbuffer.COLOR_DARK_GRAY,
+        radius = UiMetrics.CORNER_RADIUS,
         padding = UiMetrics.CONTENT_PADDING,
         self.page,
     }

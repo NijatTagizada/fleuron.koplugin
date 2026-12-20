@@ -26,10 +26,10 @@ local ProfileMenu = require("fleuron/screens/profile_menu")
 local ProfileNameDialog = require("fleuron/screens/profile_name_dialog")
 local UiMetrics = require("fleuron/screens/ui_metrics")
 local UiTexts = require("fleuron/screens/ui_texts")
-local ChoiceRow = require("fleuron/widgets/choice_row")
 local ButtonRow = require("fleuron/widgets/button_row")
 local PopupDialog = require("fleuron/widgets/popup_dialog")
 local SeparatorLine = require("fleuron/widgets/separator_line")
+local TabRow = require("fleuron/widgets/tab_row")
 local _ = require("fleuron_i18n").gettext
 
 local SettingsWindow = InputContainer:extend{
@@ -75,14 +75,12 @@ function SettingsWindow:buildLayout()
         close_callback = function() self:onClose() end,
         show_parent = self,
     }
-    self.tab_row = ChoiceRow:new{
+    self.tab_row = TabRow:new{
         width = screen_size.w,
-        height = UiMetrics.TAB_HEIGHT,
-        choice_texts = TAB_TITLES,
+        titles = TAB_TITLES,
         selected_index = self.selected_tab_index,
-        style = ChoiceRow.STYLE.TABS,
-        on_choose = function(choice_index)
-            self.selected_tab_index = choice_index
+        on_choose = function(tab_index)
+            self.selected_tab_index = tab_index
             self:redraw()
         end,
         show_parent = self,
