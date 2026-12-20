@@ -1,6 +1,6 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_preview_grid_tab.lua`.
--- Checks the choice cards of the tabs: which ones there are, their places and what a tap changes.
-local created_cards = {}
+-- Checks the choice beside the preview: what it offers, its place and what a tap changes.
+local created_lists = {}
 
 local function stubWidgetClass()
     local widget_class = {}
@@ -29,10 +29,13 @@ for _index, module_name in ipairs({
     package.loaded[module_name] = stubWidgetClass()
 end
 package.loaded["fleuron/widgets/ornament_preview"].getSize = function() return { w = 200, h = 300 } end
+local created_grids = {}
 package.loaded["fleuron/widgets/paged_grid"].getSize = function() return { w = 580, h = 250 } end
-package.loaded["fleuron/widgets/choice_card"] = {
-    new = function(_card_class, options)
-        table.insert(created_cards, options)
+package.loaded["fleuron/widgets/paged_grid"].init = function(grid) table.insert(created_grids, grid) end
+package.loaded["fleuron/widgets/radio_list"] = {
+    new = function(_list_class, options)
+        table.insert(created_lists, options)
+        options.getSize = function() return { w = options.width, h = 50 } end
         return options
     end,
 }
@@ -40,12 +43,11 @@ package.loaded["fleuron_i18n"] = { gettext = function(message) return message en
 package.loaded["ui/geometry"] = { new = function(_geometry_class, rectangle) return rectangle end }
 package.loaded["ui/uimanager"] = { setDirty = function() end }
 package.loaded["fleuron/core/ornament_catalog"] = {
-    findImagePath = function(ornament_id) return ornament_id .. ".png" end,
     findDisplayName = function(ornament_id) return ornament_id:upper() end,
 }
 package.loaded["fleuron/screens/preset_cards"] = { buildCards = function() return {} end }
 package.loaded["fleuron/screens/ui_metrics"] = {
-    CONTENT_PADDING = 10, GAP = 10, CHOICE_CARD_HEIGHT = 80, MINIMUM_PREVIEW_HEIGHT = 200,
+    CONTENT_PADDING = 10, GAP = 10, MINIMUM_PREVIEW_HEIGHT = 200,
     MINIMUM_PRESET_CARD_WIDTH = 180,
 }
 local PreviewGridTab = dofile("fleuron/widgets/preview_grid_tab.lua")
@@ -75,62 +77,63 @@ local DRAFT = {
     getSourceProfileId = function() return "off" end,
 }
 
--- A 600 x 580 tab; the stubbed items leave 300 px for the preview and the cards.
+-- A 600 x 580 tab; the stubbed preview is 200 px wide and a list is 50 px high.
 local function buildTab(tab_class, options)
-    created_cards = {}
+    created_lists, created_grids = {}, {}
     options.width, options.height, options.draft = 600, 580, DRAFT
     options.buildItems = function() return {} end
     return tab_class:new(options)
 end
 
-runTest("the cards show each role's ornament and mark the role the tab edits", function()
+runTest("the choice names each role's ornament and marks the role the tab edits", function()
     buildTab(PreviewGridTab, { focus_role = "tailpiece" })
-    assertEqual(#created_cards, 2)
-    assertEqual(created_cards[1].title, "Headpiece")
-    assertEqual(created_cards[1].detail, "LEAF")
-    assertEqual(created_cards[1].image_path, "leaf.png")
-    assertEqual(created_cards[1].is_selected, false)
-    assertEqual(created_cards[2].title, "Tailpiece")
-    assertEqual(created_cards[2].detail, nil)
-    assertEqual(created_cards[2].image_path, nil)
-    assertEqual(created_cards[2].is_selected, true)
+    local choices = created_lists[1].choices
+    assertEqual(#choices, 2)
+    assertEqual(choices[1].title, "Headpiece")
+    assertEqual(choices[1].detail, "LEAF")
+    assertEqual(choices[1].is_selected, false)
+    assertEqual(choices[2].title, "Tailpiece")
+    assertEqual(choices[2].detail, nil)
+    assertEqual(choices[2].is_selected, true)
 end)
 
-runTest("next to the preview the cards are stacked and together as high as it", function()
+runTest("the choice is stacked in the width the preview leaves", function()
     buildTab(PreviewGridTab, { focus_role = "headpiece" })
-    assertEqual(created_cards[1].width, 370)
-    assertEqual(created_cards[1].height + 10 + created_cards[2].height, 300)
+    assertEqual(created_lists[1].is_stacked, true)
+    assertEqual(created_lists[1].width, 370)
+    assertEqual(created_grids[1].max_height, 350)
 end)
 
-runTest("without the preview the cards stand side by side", function()
+runTest("without the preview the choice is one row and the items get all the height it leaves", function()
     buildTab(PreviewGridTab, { focus_role = "headpiece", is_preview_shown = false })
-    assertEqual(created_cards[1].width + 10 + created_cards[2].width, 580)
-    assertEqual(created_cards[1].height, 80)
+    assertEqual(created_lists[1].is_stacked, false)
+    assertEqual(created_lists[1].width, 580)
+    assertEqual(created_grids[1].max_height, 500)
 end)
 
-runTest("a tap on a role card edits that role and opens on its own page", function()
+runTest("choosing the other role edits it and opens on its own page", function()
     local chosen_roles = {}
     local tab = buildTab(PreviewGridTab, {
         focus_role = "headpiece",
         page_number = 4,
         on_role_change = function(role) table.insert(chosen_roles, role) end,
     })
-    created_cards[2].callback()
+    created_lists[1].choices[2].callback()
     assertEqual(tab.focus_role, "tailpiece")
     assertEqual(chosen_roles[1], "tailpiece")
     assertEqual(tab.page_number, nil)
-    assertEqual(created_cards[4].is_selected, true)
+    assertEqual(created_lists[2].choices[2].is_selected, true)
 end)
 
-runTest("the Presets cards choose between all books and this book", function()
+runTest("Presets chooses between all books and this book", function()
     local chosen_scopes = {}
     buildTab(PresetsTab, { on_scope_change = function(is_for_all_books) table.insert(chosen_scopes, is_for_all_books) end })
-    assertEqual(created_cards[1].title, "All books")
-    assertEqual(created_cards[1].is_selected, true)
-    created_cards[2].callback()
+    assertEqual(created_lists[1].choices[1].title, "All books")
+    assertEqual(created_lists[1].choices[1].is_selected, true)
+    created_lists[1].choices[2].callback()
     assertEqual(chosen_scopes[1], false)
-    assertEqual(created_cards[3].is_selected, false)
-    assertEqual(created_cards[4].is_selected, true)
+    assertEqual(created_lists[2].choices[1].is_selected, false)
+    assertEqual(created_lists[2].choices[2].is_selected, true)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

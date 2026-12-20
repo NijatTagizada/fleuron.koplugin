@@ -9,7 +9,6 @@ local LayoutMath = require("fleuron/core/layout_math")
 local OrnamentCategories = require("fleuron/core/ornament_categories")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local UiMetrics = require("fleuron/screens/ui_metrics")
-local UiTexts = require("fleuron/screens/ui_texts")
 local ControlButton = require("fleuron/widgets/control_button")
 local PopupDialog = require("fleuron/widgets/popup_dialog")
 local PreviewGridTab = require("fleuron/widgets/preview_grid_tab")
@@ -26,6 +25,7 @@ local GalleryTab = PreviewGridTab:extend{
 local TOP_LINE_PART_COUNT = 3
 local CATEGORY_COLUMN_COUNT = 2
 local DROPDOWN_MARK = " ▾"
+local CHECK_MARK = "✓ "
 
 function GalleryTab:init()
     if not self.is_preview_shown then
@@ -67,7 +67,7 @@ function GalleryTab:showCategoryDialog()
             table.insert(button_rows, {})
         end
         table.insert(button_rows[#button_rows], {
-            text = (category.id == self.category_id and UiTexts.CHECK_MARK or "") .. category.text,
+            text = (category.id == self.category_id and CHECK_MARK or "") .. category.text,
             callback = function() self:chooseCategory(category.id) end,
         })
     end

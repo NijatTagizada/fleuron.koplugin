@@ -22,6 +22,7 @@ local UiMetrics = {
     SEPARATOR_LINE_HEIGHT = Size.line.medium,
     BORDER = Size.border.button,
     SELECTED_LINE_THICKNESS = Screen:scaleBySize(3),
+    CORNER_LINE_LENGTH = Screen:scaleBySize(19),
     CORNER_RADIUS = Size.radius.button,
     -- Not Size.radius.button: after a tap KOReader's Button squares the corners of a button with that radius.
     BUTTON_RADIUS = Size.radius.button + 1,
@@ -29,7 +30,6 @@ local UiMetrics = {
     MINIMUM_TILE_WIDTH = Screen:scaleBySize(130),
     MINIMUM_PRESET_CARD_WIDTH = Screen:scaleBySize(180),
     LARGE_TILE_HEIGHT = Screen:scaleBySize(130),
-    CHOICE_CARD_HEIGHT = Screen:scaleBySize(80),
     MINIMUM_PREVIEW_HEIGHT = Screen:scaleBySize(200),
     -- From the shorter screen side, so a popup keeps its width when the screen turns.
     POPUP_WIDTH = math.floor(math.min(Screen:getWidth(), Screen:getHeight()) * 0.8),

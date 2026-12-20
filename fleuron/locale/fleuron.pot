@@ -198,11 +198,11 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: fleuron/screens/ui_texts.lua:7
+#: fleuron/screens/ui_texts.lua:6
 msgid "OK"
 msgstr ""
 
-#: fleuron/screens/ui_texts.lua:8
+#: fleuron/screens/ui_texts.lua:7
 msgid "Presets"
 msgstr ""
 
@@ -266,10 +266,10 @@ msgstr ""
 msgid "%1 / %2"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:41
+#: fleuron/widgets/preview_grid_tab.lua:40
 msgid "Headpiece"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:42
+#: fleuron/widgets/preview_grid_tab.lua:41
 msgid "Tailpiece"
 msgstr ""

@@ -1,9 +1,8 @@
--- Base of the settings tabs (Presets, Gallery, Layout): a page preview with two choice cards beside it, then paged
--- items. The preview takes the height the items leave, never less than MINIMUM_PREVIEW_HEIGHT; items that do not fit
--- under it go on pages. Without the preview (is_preview_shown false) the cards stand side by side and the items fill
--- the height.
+-- Base of the settings tabs (Presets, Gallery, Layout): a page preview with a choice beside it, then paged items. The
+-- preview takes the height the items leave, never less than MINIMUM_PREVIEW_HEIGHT; items that do not fit under it go
+-- on pages. Without the preview (is_preview_shown false) the choices stand side by side and the items fill the height.
 -- A tab sets column_count, or minimum_column_width to fit as many columns as the width allows, and defines
--- buildItems(). The cards choose focus_role, the role the tab edits, unless the tab defines its own buildChoices().
+-- buildItems(). The choice is focus_role, the role the tab edits, unless the tab defines its own buildChoices().
 -- buildHeading() may return a widget to stand on the page buttons' line. Items are ornament cards unless the tab sets
 -- row_height and buildPage(page_items, row_height).
 local FrameContainer = require("ui/widget/container/framecontainer")
@@ -18,10 +17,10 @@ local LayoutMath = require("fleuron/core/layout_math")
 local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local UiMetrics = require("fleuron/screens/ui_metrics")
-local ChoiceCard = require("fleuron/widgets/choice_card")
 local OrnamentGrid = require("fleuron/widgets/ornament_grid")
 local OrnamentPreview = require("fleuron/widgets/ornament_preview")
 local PagedGrid = require("fleuron/widgets/paged_grid")
+local RadioList = require("fleuron/widgets/radio_list")
 local _ = require("fleuron_i18n").gettext
 
 local PreviewGridTab = InputContainer:extend{
@@ -64,10 +63,10 @@ end
 
 function PreviewGridTab:buildTab()
     local free_height = self.height - 2 * UiMetrics.CONTENT_PADDING - UiMetrics.GAP
-    local minimum_top_height = self.is_preview_shown and UiMetrics.MINIMUM_PREVIEW_HEIGHT or UiMetrics.CHOICE_CARD_HEIGHT
+    local choice_row = not self.is_preview_shown and self:buildChoiceList(self.inner_width, false)
     local paged_grid = PagedGrid:new{
         width = self.inner_width,
-        max_height = free_height - minimum_top_height,
+        max_height = free_height - (choice_row and choice_row:getSize().h or UiMetrics.MINIMUM_PREVIEW_HEIGHT),
         column_count = self.column_count,
         row_height = self.row_height,
         is_filling_height = not self.is_preview_shown,
@@ -85,15 +84,14 @@ function PreviewGridTab:buildTab()
         bordersize = 0,
         padding = UiMetrics.CONTENT_PADDING,
         VerticalGroup:new{
-            self.is_preview_shown and self:buildPreviewWithCards(free_height - paged_grid:getSize().h)
-                or self:buildCards(false, self.inner_width, minimum_top_height),
+            choice_row or self:buildPreviewRow(free_height - paged_grid:getSize().h),
             VerticalSpan:new{ width = UiMetrics.GAP },
             paged_grid,
         },
     }
 end
 
-function PreviewGridTab:buildPreviewWithCards(height)
+function PreviewGridTab:buildPreviewRow(height)
     local preview = OrnamentPreview:new{
         max_width = math.floor(self.inner_width * MAXIMUM_PREVIEW_WIDTH_RATIO),
         height = height,
@@ -102,32 +100,19 @@ function PreviewGridTab:buildPreviewWithCards(height)
     return HorizontalGroup:new{
         preview,
         HorizontalSpan:new{ width = UiMetrics.GAP },
-        self:buildCards(true, self.inner_width - preview:getSize().w - UiMetrics.GAP, height),
+        self:buildChoiceList(self.inner_width - preview:getSize().w - UiMetrics.GAP, true),
     }
 end
 
--- The cards, stacked or side by side, filling the width and the height.
-function PreviewGridTab:buildCards(is_stacked, width, height)
-    local choices = self:buildChoices()
-    local card_lengths = LayoutMath.splitWidth(is_stacked and height or width, #choices, UiMetrics.GAP)
-    local card_group = is_stacked and VerticalGroup:new{} or HorizontalGroup:new{}
-    local GapSpan = is_stacked and VerticalSpan or HorizontalSpan
-    for choice_index, choice in ipairs(choices) do
-        if choice_index > 1 then
-            table.insert(card_group, GapSpan:new{ width = UiMetrics.GAP })
-        end
-        choice.width = is_stacked and width or card_lengths[choice_index]
-        choice.height = is_stacked and card_lengths[choice_index] or height
-        table.insert(card_group, ChoiceCard:new(choice))
-    end
-    return card_group
+function PreviewGridTab:buildChoiceList(width, is_stacked)
+    return RadioList:new{ width = width, is_stacked = is_stacked, choices = self:buildChoices() }
 end
 
 function PreviewGridTab:buildHeading()
     return nil
 end
 
--- The ChoiceCard options of every card, without its size: here Headpiece and Tailpiece with their ornaments.
+-- The choices for a RadioList: here the roles, each with its ornament's name.
 function PreviewGridTab:buildChoices()
     local choices = {}
     for _index, role in ipairs(OrnamentRole.ALL) do
@@ -135,8 +120,6 @@ function PreviewGridTab:buildChoices()
         table.insert(choices, {
             title = ROLE_TEXTS[role],
             detail = ornament and OrnamentCatalog.findDisplayName(ornament.ornament_id),
-            has_image = true,
-            image_path = ornament and OrnamentCatalog.findImagePath(ornament.ornament_id),
             is_selected = role == self.focus_role,
             callback = function() self:chooseRole(role) end,
         })
