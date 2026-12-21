@@ -9,7 +9,7 @@ local NineSliceLayout = require("fleuron/core/nine_slice_layout")
 local PluginLogger = require("fleuron/core/plugin_logger")
 local PluginPaths = require("fleuron/core/plugin_paths")
 
-local BORDER_IMAGE_PATH = PluginPaths.BORDER_FOLDER .. "vf_10.png"
+local BORDER_IMAGE_PATH = PluginPaths.FRAME_FOLDER .. "vf_10.png"
 local BORDER_IMAGE_WIDTH, BORDER_IMAGE_HEIGHT = 1100, 2174
 local BORDER_INSETS = { left = 200, top = 270, right = 200, bottom = 270 }
 local BORDER_EDGE_DEPTHS = { left = 50, top = 45, right = 49, bottom = 43 }
