@@ -55,10 +55,10 @@ package.loaded["fleuron/screens/menu_icons"] = {
     install = function() menu_icon_install_count = menu_icon_install_count + 1 end,
 }
 
-local page_border_free_count = 0
-package.loaded["fleuron/widgets/page_border"] = {
+local page_frame_free_count = 0
+package.loaded["fleuron/widgets/page_frame"] = {
     new = function(_widget_class, widget)
-        widget.free = function() page_border_free_count = page_border_free_count + 1 end
+        widget.free = function() page_frame_free_count = page_frame_free_count + 1 end
         return widget
     end,
 }
@@ -471,12 +471,12 @@ runTest("the custom ornament folder is made when a book opens", function()
     assertEqual(custom_folder_create_count, create_count_before + 1)
 end)
 
-runTest("the page border is registered when a book opens and freed when it closes", function()
-    local free_count_before = page_border_free_count
+runTest("the page frame is registered when a book opens and freed when it closes", function()
+    local free_count_before = page_frame_free_count
     local plugin, fake_ui = openBook(buildFakeSettings())
     assertEqual(fake_ui.registered_view_modules, 1)
     plugin:onCloseDocument()
-    assertEqual(page_border_free_count, free_count_before + 1)
+    assertEqual(page_frame_free_count, free_count_before + 1)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

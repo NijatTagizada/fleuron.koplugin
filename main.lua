@@ -21,7 +21,7 @@ local ChapterLocator = require("fleuron/core/chapter_locator")
 local CustomOrnamentFolder = require("fleuron/core/custom_ornament_folder")
 local MainMenu = require("fleuron/screens/main_menu")
 local MenuIcons = require("fleuron/screens/menu_icons")
-local PageBorder = require("fleuron/widgets/page_border")
+local PageFrame = require("fleuron/widgets/page_frame")
 local ProfileCss = require("fleuron/core/profile_css")
 local SettingsStore = require("fleuron/core/settings_store")
 local SettingsWindow = require("fleuron/screens/settings_window")
@@ -51,13 +51,13 @@ function Fleuron:init()
     MenuIcons.install()
     CustomOrnamentFolder.createFolder()
     self.ui.menu:registerToMainMenu(self)
-    self.page_border = PageBorder:new{}
-    self.ui.view:registerViewModule("fleuron_page_border", self.page_border)
+    self.page_frame = PageFrame:new{}
+    self.ui.view:registerViewModule("fleuron_page_frame", self.page_frame)
 end
 
 function Fleuron:onCloseDocument()
-    if self.page_border then
-        self.page_border:free()
+    if self.page_frame then
+        self.page_frame:free()
     end
 end
 

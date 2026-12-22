@@ -1,83 +1,137 @@
--- Cuts a border image into nine slices and places eight of them on the page; the middle is not drawn.
--- The image is first scaled evenly so that its short side matches the page's short side. Corners then keep their
--- size; edges are stretched or shrunk along their length to fill the space between the corners.
--- insets: { left, top, right, bottom }, where the slice lines are; edge_depths: the same sides, how far from the
--- image's outer edge an edge slice holds ink. Only that band of an edge is drawn, the transparent rest is skipped.
--- Both are in pixels of the unscaled image.
+-- Cuts a frame image into four corners and four edges and places them on the page; the middle is not drawn.
+-- An edge with a motif count repeats its motifs, resized a little so that a whole number of them fills the edge;
+-- with a count of 0 it is stretched instead.
+-- frame, in pixels of its image: image_width, image_height; corners.<corner>: { width, height }; edge_depths.<side>:
+-- how far from the outer edge an edge holds ink, the only part of it that is drawn; motif_counts.<side>;
+-- scale: the frame's size at 100% on a page whose short side is REFERENCE_SHORT_SIDE.
+-- frame_settings: size_percent, and margin_percents.<side>, the space between the page's edge and the frame in
+-- percent of the page's short side, so that equal margins look equal on every side.
 local NineSliceLayout = {}
 
--- Start and size of the three slices of a span: first, the stretchable middle, last.
-local function splitSpan(span_size, first_size, last_size)
-    return {
-        { start = 0, size = first_size },
-        { start = first_size, size = span_size - first_size - last_size },
-        { start = span_size - last_size, size = last_size },
+local REFERENCE_SHORT_SIDE = 1072
+
+local function roundLength(length)
+    return math.floor(length + 0.5)
+end
+
+-- The spans below are lists of segments along one axis: where each lies in the image and on the page.
+
+-- A span of one segment, at the start or the end of the image and the page.
+local function buildOuterSpan(image_size, page_size, slice_size, scale, is_at_end)
+    local scaled_size = roundLength(slice_size * scale)
+    return { {
+        image_start = is_at_end and image_size - slice_size or 0,
+        image_size = slice_size,
+        page_start = is_at_end and page_size - scaled_size or 0,
+        page_size = scaled_size,
+    } }
+end
+
+-- The span between two corners. A segment holds as many neighbouring motifs as the image has, for fewer joints.
+local function buildMiddleSpan(image_size, page_size, first_size, last_size, motif_count, scale)
+    local image_length = image_size - first_size - last_size
+    local page_start = roundLength(first_size * scale)
+    local page_length = page_size - page_start - roundLength(last_size * scale)
+    if motif_count == 0 then
+        return { { image_start = first_size, image_size = image_length, page_start = page_start,
+            page_size = page_length } }
+    end
+    local motif_length = image_length / motif_count
+    local page_motif_count = math.max(1, roundLength(page_length / (motif_length * scale)))
+    local span = {}
+    for motifs_before = 0, page_motif_count - 1, motif_count do
+        local segment_motif_count = math.min(motif_count, page_motif_count - motifs_before)
+        local segment_start = roundLength(page_length * motifs_before / page_motif_count)
+        local segment_end = roundLength(page_length * (motifs_before + segment_motif_count) / page_motif_count)
+        table.insert(span, {
+            image_start = first_size,
+            image_size = roundLength(segment_motif_count * motif_length),
+            page_start = page_start + segment_start,
+            page_size = segment_end - segment_start,
+        })
+    end
+    return span
+end
+
+local function buildPiece(column_span, row_span)
+    local first_column, last_column = column_span[1], column_span[#column_span]
+    local first_row, last_row = row_span[1], row_span[#row_span]
+    local piece = {
+        page_x = first_column.page_start,
+        page_y = first_row.page_start,
+        width = last_column.page_start + last_column.page_size - first_column.page_start,
+        height = last_row.page_start + last_row.page_size - first_row.page_start,
+        tiles = {},
     }
-end
-
--- The inked bands of the first and last slices of a span, keyed like splitSpan's slices.
-local function listInkBands(span_size, first_depth, last_depth)
-    return {
-        [1] = { start = 0, size = first_depth },
-        [3] = { start = span_size - last_depth, size = last_depth },
-    }
-end
-
-local function scaleLength(length, scale)
-    return math.floor(length * scale + 0.5)
-end
-
-local function scaleSides(sides, scale)
-    return {
-        left = scaleLength(sides.left, scale),
-        top = scaleLength(sides.top, scale),
-        right = scaleLength(sides.right, scale),
-        bottom = scaleLength(sides.bottom, scale),
-    }
-end
-
--- Returns the scaled image's width and height, and the pieces with a size: image_x, image_y, image_width,
--- image_height in the scaled image, page_x, page_y, page_width, page_height on the page.
-function NineSliceLayout.listPieces(image_width, image_height, insets, edge_depths, page_width, page_height)
-    local scale = math.min(page_width, page_height) / math.min(image_width, image_height)
-    local scaled_width = scaleLength(image_width, scale)
-    local scaled_height = scaleLength(image_height, scale)
-    local slice_sizes = scaleSides(insets, scale)
-    local ink_depths = scaleSides(edge_depths, scale)
-    local image_columns = splitSpan(scaled_width, slice_sizes.left, slice_sizes.right)
-    local image_rows = splitSpan(scaled_height, slice_sizes.top, slice_sizes.bottom)
-    local page_columns = splitSpan(page_width, slice_sizes.left, slice_sizes.right)
-    local page_rows = splitSpan(page_height, slice_sizes.top, slice_sizes.bottom)
-    local image_ink_columns = listInkBands(scaled_width, ink_depths.left, ink_depths.right)
-    local image_ink_rows = listInkBands(scaled_height, ink_depths.top, ink_depths.bottom)
-    local page_ink_columns = listInkBands(page_width, ink_depths.left, ink_depths.right)
-    local page_ink_rows = listInkBands(page_height, ink_depths.top, ink_depths.bottom)
-    local pieces = {}
-    for row_index = 1, 3 do
-        for column_index = 1, 3 do
-            local image_column, image_row = image_columns[column_index], image_rows[row_index]
-            local page_column, page_row = page_columns[column_index], page_rows[row_index]
-            if row_index == 2 then
-                image_column, page_column = image_ink_columns[column_index], page_ink_columns[column_index]
-            end
-            if column_index == 2 then
-                image_row, page_row = image_ink_rows[row_index], page_ink_rows[row_index]
-            end
-            if image_column and image_row and page_column.size > 0 and page_row.size > 0 then
-                table.insert(pieces, {
-                    image_x = image_column.start,
-                    image_y = image_row.start,
-                    image_width = image_column.size,
-                    image_height = image_row.size,
-                    page_x = page_column.start,
-                    page_y = page_row.start,
-                    page_width = page_column.size,
-                    page_height = page_row.size,
-                })
-            end
+    for _column_index, column in ipairs(column_span) do
+        for _row_index, row in ipairs(row_span) do
+            table.insert(piece.tiles, {
+                image_x = column.image_start,
+                image_y = row.image_start,
+                image_width = column.image_size,
+                image_height = row.image_size,
+                x = column.page_start - piece.page_x,
+                y = row.page_start - piece.page_y,
+                width = column.page_size,
+                height = row.page_size,
+            })
         end
     end
-    return scaled_width, scaled_height, pieces
+    return piece
+end
+
+local function listPiecesInArea(frame, scale, area_width, area_height)
+    local corners, edge_depths, motif_counts = frame.corners, frame.edge_depths, frame.motif_counts
+
+    local function buildOuterColumn(slice_width, is_right)
+        return buildOuterSpan(frame.image_width, area_width, slice_width, scale, is_right)
+    end
+    local function buildOuterRow(slice_height, is_bottom)
+        return buildOuterSpan(frame.image_height, area_height, slice_height, scale, is_bottom)
+    end
+    local function buildCorner(corner, is_right, is_bottom)
+        return buildPiece(buildOuterColumn(corner.width, is_right), buildOuterRow(corner.height, is_bottom))
+    end
+    local function buildMiddleColumns(left_corner, right_corner, motif_count)
+        return buildMiddleSpan(frame.image_width, area_width, left_corner.width, right_corner.width, motif_count, scale)
+    end
+    local function buildMiddleRows(top_corner, bottom_corner, motif_count)
+        return buildMiddleSpan(frame.image_height, area_height, top_corner.height, bottom_corner.height, motif_count,
+            scale)
+    end
+
+    return {
+        buildCorner(corners.top_left, false, false),
+        buildCorner(corners.top_right, true, false),
+        buildCorner(corners.bottom_left, false, true),
+        buildCorner(corners.bottom_right, true, true),
+        buildPiece(buildMiddleColumns(corners.top_left, corners.top_right, motif_counts.top),
+            buildOuterRow(edge_depths.top, false)),
+        buildPiece(buildMiddleColumns(corners.bottom_left, corners.bottom_right, motif_counts.bottom),
+            buildOuterRow(edge_depths.bottom, true)),
+        buildPiece(buildOuterColumn(edge_depths.left, false),
+            buildMiddleRows(corners.top_left, corners.bottom_left, motif_counts.left)),
+        buildPiece(buildOuterColumn(edge_depths.right, true),
+            buildMiddleRows(corners.top_right, corners.bottom_right, motif_counts.right)),
+    }
+end
+
+-- Returns the four corners, then the top, bottom, left and right edges: each a rectangle on the page and the tiles
+-- that fill it, a tile being a part of the image and the place in the piece it is scaled to.
+function NineSliceLayout.listPieces(frame, frame_settings, page_width, page_height)
+    local page_short_side = math.min(page_width, page_height)
+    local function measureMargin(side)
+        return roundLength(frame_settings.margin_percents[side] * page_short_side / 100)
+    end
+    local scale = frame.scale * frame_settings.size_percent / 100 * page_short_side / REFERENCE_SHORT_SIDE
+    local left, top = measureMargin("left"), measureMargin("top")
+    local pieces = listPiecesInArea(frame, scale, page_width - left - measureMargin("right"),
+        page_height - top - measureMargin("bottom"))
+    for _index, piece in ipairs(pieces) do
+        piece.page_x = piece.page_x + left
+        piece.page_y = piece.page_y + top
+    end
+    return pieces
 end
 
 return NineSliceLayout
