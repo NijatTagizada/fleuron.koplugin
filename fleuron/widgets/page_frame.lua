@@ -6,24 +6,11 @@ local Blitbuffer = require("ffi/blitbuffer")
 local RenderImage = require("ui/renderimage")
 local Screen = require("device").screen
 local Widget = require("ui/widget/widget")
+local FrameCatalog = require("fleuron/core/frame_catalog")
 local NineSliceLayout = require("fleuron/core/nine_slice_layout")
 local PluginLogger = require("fleuron/core/plugin_logger")
-local PluginPaths = require("fleuron/core/plugin_paths")
 
-local FRAME_IMAGE_PATH = PluginPaths.FRAME_FOLDER .. "rf_19.png"
-local FRAME = {
-    image_width = 2540,
-    image_height = 1100,
-    scale = 0.24,
-    corners = {
-        top_left = { width = 224, height = 224 },
-        top_right = { width = 329, height = 224 },
-        bottom_left = { width = 224, height = 327 },
-        bottom_right = { width = 327, height = 327 },
-    },
-    edge_depths = { left = 193, top = 191, right = 189, bottom = 195 },
-    motif_counts = { left = 3, top = 11, right = 3, bottom = 11 },
-}
+local FRAME_ID = "rf_19"
 local FRAME_SETTINGS = {
     size_percent = 60,
     margin_percents = { left = 0, top = 0, right = 0, bottom = 0 },
@@ -42,12 +29,13 @@ local function drawTiles(buffer, image, tiles)
 end
 
 function PageFrame:buildDrawings(screen_width, screen_height)
-    local image = RenderImage:renderImageFile(FRAME_IMAGE_PATH)
+    local image = RenderImage:renderImageFile(FrameCatalog.buildImagePath(FRAME_ID))
     if not image then
         return
     end
     self.drawings = {}
-    for _index, piece in ipairs(NineSliceLayout.listPieces(FRAME, FRAME_SETTINGS, screen_width, screen_height)) do
+    local frame = FrameCatalog.findFrame(FRAME_ID)
+    for _index, piece in ipairs(NineSliceLayout.listPieces(frame, FRAME_SETTINGS, screen_width, screen_height)) do
         local buffer = Blitbuffer.new(piece.width, piece.height, image:getType())
         table.insert(self.drawings, { buffer = buffer, page_x = piece.page_x, page_y = piece.page_y })
         drawTiles(buffer, image, piece.tiles)
