@@ -1,6 +1,6 @@
 -- A small book page showing how the ornaments will look, drawn from the settings alone: the book is not re-rendered.
--- It is as high as given and takes a page's width from that, at most max_width. A chapter page is drawn on it:
--- headpiece, title, text as gray lines filling the space that is left, tailpiece. The page is PAGE_WIDTH_IN_EM wide,
+-- The page has the screen's shape, as large as fits in max_width x height. A chapter page is drawn on it: headpiece,
+-- title, text as gray lines filling the space that is left, tailpiece. The page is PAGE_WIDTH_IN_EM wide,
 -- less than a real one, so the ornaments are large enough to see; a wide ornament is cut down to the page's width
 -- sooner than in the book. When everything would not fit the height, all of it is drawn smaller.
 -- ornament_settings: { headpiece = {...}, tailpiece = {...}, frame = {...} }, the first two with ornament_id,
@@ -33,7 +33,6 @@ local OrnamentPreview = WidgetContainer:extend{
     ornament_settings = nil,
 }
 
-local PAGE_WIDTH_TO_HEIGHT_RATIO = 0.75
 local PAGE_WIDTH_IN_EM = 16
 local FRAMED_MARGIN_RATIO = 0.12
 local TITLE_SIZE_IN_EM = 1.3
@@ -42,7 +41,8 @@ local TEXT_LINE_PITCH_IN_EM = 1.5
 
 -- The page is centered in the given height, which the preview always keeps.
 function OrnamentPreview:init()
-    local page_width, page_height = self:measurePage()
+    local page_width, page_height = LayoutMath.fitShape(Screen:getWidth(), Screen:getHeight(), self.max_width,
+        self.height)
     self.dimen = Geom:new{ w = page_width, h = self.height }
     local page_margin = UiMetrics.BORDER + self:findPageMargin(page_width)
     self.inner_width = page_width - 2 * page_margin
@@ -63,14 +63,6 @@ function OrnamentPreview:init()
             FrameContainer:new{ bordersize = 0, padding = page_margin, self.page },
         },
     }
-end
-
--- A page with a frame has the screen's shape, because the frame goes around the whole screen.
-function OrnamentPreview:measurePage()
-    if self.ornament_settings.frame then
-        return LayoutMath.fitShape(Screen:getWidth(), Screen:getHeight(), self.max_width, self.height)
-    end
-    return math.min(self.max_width, math.floor(self.height * PAGE_WIDTH_TO_HEIGHT_RATIO)), self.height
 end
 
 -- With a frame the content starts further in than the frame, whose own margins are in percent of the page.
