@@ -1,0 +1,44 @@
+-- Allowed size and margins of a page frame, in percent. Values are clamped wherever a profile is read, so even a broken
+-- settings file cannot produce a frame whose corners overlap.
+local FrameCatalog = require("fleuron/core/frame_catalog")
+local ValueTypes = require("fleuron/core/value_types")
+
+local FrameLimits = {}
+
+local SIZE_MINIMUM_PERCENT = 50
+local SIZE_MAXIMUM_PERCENT = 150
+local SIZE_DEFAULT_PERCENT = 60
+local MARGIN_MINIMUM_PERCENT = 0
+local MARGIN_MAXIMUM_PERCENT = 10
+
+local function clampPercent(percent, minimum, maximum, default)
+    if not ValueTypes.isNumber(percent) then
+        return default
+    end
+    return math.max(minimum, math.min(maximum, percent))
+end
+
+local function clampMargin(margin_percent)
+    return clampPercent(margin_percent, MARGIN_MINIMUM_PERCENT, MARGIN_MAXIMUM_PERCENT, MARGIN_MINIMUM_PERCENT)
+end
+
+-- A copy of a profile's frame settings with every value inside the limits, or nil when there is no such frame.
+function FrameLimits.clampFrame(frame_settings)
+    if not ValueTypes.isTable(frame_settings) or not FrameCatalog.findFrame(frame_settings.frame_id) then
+        return nil
+    end
+    local margin_percents = ValueTypes.readTable(frame_settings.margin_percents) or {}
+    return {
+        frame_id = frame_settings.frame_id,
+        size_percent = clampPercent(frame_settings.size_percent, SIZE_MINIMUM_PERCENT, SIZE_MAXIMUM_PERCENT,
+            SIZE_DEFAULT_PERCENT),
+        margin_percents = {
+            left = clampMargin(margin_percents.left),
+            top = clampMargin(margin_percents.top),
+            right = clampMargin(margin_percents.right),
+            bottom = clampMargin(margin_percents.bottom),
+        },
+    }
+end
+
+return FrameLimits

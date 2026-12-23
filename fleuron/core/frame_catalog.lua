@@ -434,6 +434,7 @@ local FRAMES = {
     },
 }
 
+-- nil for an unknown id.
 function FrameCatalog.findFrame(frame_id)
     return FRAMES[frame_id]
 end

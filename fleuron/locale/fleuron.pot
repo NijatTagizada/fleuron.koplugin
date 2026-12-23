@@ -74,8 +74,12 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: fleuron/screens/gallery_tab.lua:71
-msgid "Category"
+#: fleuron/screens/draft_saver.lua:20
+msgid "Select at least one ornament."
+msgstr ""
+
+#: fleuron/screens/draft_saver.lua:26
+msgid "Save as profile"
 msgstr ""
 
 #: fleuron/screens/layout_tab.lua:26
@@ -142,14 +146,6 @@ msgstr ""
 msgid "About"
 msgstr ""
 
-#: fleuron/screens/presets_tab.lua:20
-msgid "All books"
-msgstr ""
-
-#: fleuron/screens/presets_tab.lua:25
-msgid "This book"
-msgstr ""
-
 #: fleuron/screens/profile_menu.lua:14
 msgid "Delete"
 msgstr ""
@@ -174,24 +170,12 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:45
+#: fleuron/screens/settings_window.lua:18
 msgid "Gallery"
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:45
+#: fleuron/screens/settings_window.lua:18
 msgid "Layout"
-msgstr ""
-
-#: fleuron/screens/settings_window.lua:100
-msgid "Apply"
-msgstr ""
-
-#: fleuron/screens/settings_window.lua:201
-msgid "Select at least one ornament."
-msgstr ""
-
-#: fleuron/screens/settings_window.lua:207
-msgid "Save as profile"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:5
@@ -258,6 +242,10 @@ msgstr ""
 msgid "%1 is up to date."
 msgstr ""
 
+#: fleuron/widgets/category_button.lua:43
+msgid "Category"
+msgstr ""
+
 #: fleuron/widgets/ornament_preview.lua:123
 msgid "Chapter III"
 msgstr ""
@@ -266,10 +254,22 @@ msgstr ""
 msgid "%1 / %2"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:41
+#: fleuron/widgets/preview_grid_tab.lua:44
 msgid "Headpiece"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:42
+#: fleuron/widgets/preview_grid_tab.lua:45
 msgid "Tailpiece"
+msgstr ""
+
+#: fleuron/widgets/preview_grid_tab.lua:144
+msgid "All books"
+msgstr ""
+
+#: fleuron/widgets/preview_grid_tab.lua:149
+msgid "This book"
+msgstr ""
+
+#: fleuron/widgets/profile_window.lua:78
+msgid "Apply"
 msgstr ""

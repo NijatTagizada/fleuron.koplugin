@@ -221,5 +221,18 @@ runTest("an off draft has no ornament", function()
     assertEqual(ProfileDraft.new(nil):hasOrnament(), false)
 end)
 
+runTest("the page frame is kept, copied for saving and counts as an ornament", function()
+    local profile = { id = PROFILE_ID, name = "Framed", frame = { frame_id = "rf_19", size_percent = 80 } }
+    local draft = ProfileDraft.new(profile)
+    assertEqual(draft:hasOrnament(), true)
+    assertEqual(draft:isModified(), false)
+    local copied_frame = draft:copyOrnaments().frame
+    assertEqual(copied_frame.frame_id, "rf_19")
+    assertEqual(copied_frame.size_percent, 80)
+    assertEqual(copied_frame ~= profile.frame, true, "own table:")
+    draft:chooseProfile(nil)
+    assertEqual(draft:hasOrnament(), false)
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

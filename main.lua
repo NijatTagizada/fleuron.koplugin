@@ -19,6 +19,7 @@ local AboutDialog = require("fleuron/screens/about_dialog")
 local ActiveChoice = require("fleuron/core/active_choice")
 local ChapterLocator = require("fleuron/core/chapter_locator")
 local CustomOrnamentFolder = require("fleuron/core/custom_ornament_folder")
+local FrameLimits = require("fleuron/core/frame_limits")
 local MainMenu = require("fleuron/screens/main_menu")
 local MenuIcons = require("fleuron/screens/menu_icons")
 local PageFrame = require("fleuron/widgets/page_frame")
@@ -46,12 +47,14 @@ function Fleuron:init()
         return
     end
     self.settings_store = SettingsStore.new(G_reader_settings, self.ui.doc_settings)
-    self.ornament_css_text = self:buildOrnamentCss(self:findActiveProfile())
+    local profile = self:findActiveProfile()
+    self.ornament_css_text = self:buildOrnamentCss(profile)
     StyleInjector.install(self.ui, function() return self:readOrnamentCss() end)
     MenuIcons.install()
     CustomOrnamentFolder.createFolder()
     self.ui.menu:registerToMainMenu(self)
     self.page_frame = PageFrame:new{}
+    self:applyPageFrame(profile)
     self.ui.view:registerViewModule("fleuron_page_frame", self.page_frame)
 end
 
@@ -145,6 +148,17 @@ function Fleuron:refreshOrnaments()
     self:applyOrnamentCss(profile)
 end
 
+function Fleuron:applyPageFrame(profile)
+    self.page_frame:setFrameSettings(FrameLimits.clampFrame(profile and profile.frame))
+end
+
+-- The book is painted again anyway when the window that changed the choice closes, so a new frame shows without a
+-- re-render.
+function Fleuron:showActiveProfile()
+    self:applyPageFrame(self:findActiveProfile())
+    self:refreshOrnaments()
+end
+
 function Fleuron:refreshNightOrnaments()
     if self:isInvertingImages() ~= self.is_inverting_images then
         self:applyOrnamentCss(self:findActiveProfile())
@@ -154,7 +168,7 @@ end
 -- profile_id is a profile id or ProfileResolver.OFF_PROFILE_ID.
 function Fleuron:applyChoice(profile_id, is_for_all_books)
     ActiveChoice.save(self.settings_store, profile_id, is_for_all_books)
-    self:refreshOrnaments()
+    self:showActiveProfile()
 end
 
 function Fleuron:openSettingsWindow()
@@ -162,7 +176,7 @@ function Fleuron:openSettingsWindow()
         title = self.fullname,
         settings_store = self.settings_store,
         on_apply = function(profile_id, is_for_all_books) self:applyChoice(profile_id, is_for_all_books) end,
-        on_profile_delete = function() self:refreshOrnaments() end,
+        on_profile_delete = function() self:showActiveProfile() end,
     })
 end
 

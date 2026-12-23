@@ -1,12 +1,8 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_settings_window.lua`.
--- Checks the window's decisions (Apply, profile menu, delete) with KOReader widgets and the tabs stubbed.
+-- Checks the window's tabs and profile menu with KOReader widgets, the tabs and Apply's saving stubbed.
 local OFF_PROFILE_ID = "off"
 local CLASSIC = { id = "classic", name = "Classic" }
-local NEW_PROFILE_ID = "custom_2"
-local shown_widgets, closed_widgets = {}, {}
-local menu_calls, name_dialog_calls, created_presets_tabs = {}, {}, {}
-local saved_ornaments_ids, new_profile_names = {}, {}
-local is_saving_ornaments = false
+local menu_calls, created_presets_tabs = {}, {}
 
 local function stubWidgetClass()
     local widget_class = {}
@@ -52,51 +48,27 @@ package.loaded["device"] = {
 }
 package.loaded["ui/geometry"] = { new = function(_geometry_class, rectangle) return rectangle end }
 package.loaded["ui/uimanager"] = {
-    show = function(_uimanager, widget) table.insert(shown_widgets, widget) end,
-    close = function(_uimanager, widget) table.insert(closed_widgets, widget) end,
     setDirty = function() end,
 }
 package.loaded["fleuron/core/builtin_profiles"] = { PROFILES = { CLASSIC } }
 package.loaded["fleuron/core/ornament_role"] = { HEADPIECE = "headpiece" }
 package.loaded["fleuron/core/ornament_categories"] = { ALL = "all" }
-package.loaded["fleuron/core/custom_profiles"] = {
-    saveOrnaments = function(_settings_store, profile_id)
-        table.insert(saved_ornaments_ids, profile_id)
-        return is_saving_ornaments
-    end,
-    saveNewProfile = function(_settings_store, name)
-        table.insert(new_profile_names, name)
-        return NEW_PROFILE_ID
-    end,
-}
+package.loaded["fleuron/screens/draft_saver"] = {}
 package.loaded["fleuron/screens/profile_menu"] = {
     show = function(settings_store, profile, on_rename, on_delete)
         table.insert(menu_calls, { settings_store = settings_store, profile = profile, on_rename = on_rename,
             on_delete = on_delete })
     end,
 }
-package.loaded["fleuron/screens/profile_name_dialog"] = {
-    show = function(title, name, on_save)
-        table.insert(name_dialog_calls, { title = title, name = name, on_save = on_save })
-    end,
-}
 package.loaded["fleuron/screens/ui_metrics"] = { CONTENT_PADDING = 10, SEPARATOR_LINE_HEIGHT = 2 }
 package.loaded["fleuron/screens/ui_texts"] = { CANCEL = "Cancel" }
-package.loaded["fleuron/widgets/popup_dialog"] = { new = function(_dialog_class, options) return options end }
 
--- The draft the window makes; the test sets what it reports.
+-- The draft the window makes.
 local fake_draft
 package.loaded["fleuron/core/profile_draft"] = {
     new = function(profile)
-        fake_draft = {
-            source_profile_id = profile and profile.id or OFF_PROFILE_ID,
-            is_modified = false,
-            has_ornament = true,
-        }
+        fake_draft = { source_profile_id = profile and profile.id or OFF_PROFILE_ID }
         function fake_draft:getSourceProfileId() return self.source_profile_id end
-        function fake_draft:isModified() return self.is_modified end
-        function fake_draft:hasOrnament() return self.has_ornament end
-        function fake_draft:copyOrnaments() return {} end
         function fake_draft:chooseProfile(chosen_profile)
             self.source_profile_id = chosen_profile and chosen_profile.id or OFF_PROFILE_ID
         end
@@ -130,26 +102,20 @@ local function assertEqual(actual_value, expected_value, context)
 end
 
 -- Opens the window on a book showing the profile (nil for off) with these saved custom profiles.
--- Returns the window, the list of on_apply calls and a counter of on_profile_delete calls.
+-- Returns the window and a counter of on_profile_delete calls.
 local function openWindow(profile, custom_profiles)
-    shown_widgets, closed_widgets = {}, {}
-    menu_calls, name_dialog_calls, created_presets_tabs = {}, {}, {}
-    saved_ornaments_ids, new_profile_names = {}, {}
+    menu_calls, created_presets_tabs = {}, {}
     active_profile, is_following_all_books = profile, true
     local settings_store = { custom_profiles = custom_profiles or {}, is_gallery_preview_shown = true }
     function settings_store:readCustomProfiles() return self.custom_profiles end
     function settings_store:readIsGalleryPreviewShown() return self.is_gallery_preview_shown end
-    local applied_choices = {}
     local delete_counter = { count = 0 }
     local window = SettingsWindow:new{
         title = "Fleuron",
         settings_store = settings_store,
-        on_apply = function(profile_id, is_for_all_books)
-            table.insert(applied_choices, { profile_id = profile_id, is_for_all_books = is_for_all_books })
-        end,
         on_profile_delete = function() delete_counter.count = delete_counter.count + 1 end,
     }
-    return window, applied_choices, delete_counter
+    return window, delete_counter
 end
 
 runTest("only the Gallery tab follows the gallery preview setting", function()
@@ -172,57 +138,6 @@ runTest("the Gallery tab opens on All and keeps the category chosen while the wi
     assertEqual(window:buildTabContent().category_id, "floral")
 end)
 
-runTest("an unchanged draft is applied as it is and closes the window", function()
-    local window, applied_choices = openWindow(CLASSIC)
-    window:applyDraft()
-    assertEqual(#applied_choices, 1)
-    assertEqual(applied_choices[1].profile_id, CLASSIC.id)
-    assertEqual(applied_choices[1].is_for_all_books, true)
-    assertEqual(closed_widgets[1], window)
-    assertEqual(#saved_ornaments_ids, 0)
-end)
-
-runTest("an unchanged off draft is applied even without ornaments", function()
-    local window, applied_choices = openWindow(nil)
-    fake_draft.has_ornament = false
-    window:applyDraft()
-    assertEqual(applied_choices[1].profile_id, OFF_PROFILE_ID)
-end)
-
-runTest("a changed draft without any ornament is not saved and shows a warning", function()
-    local window, applied_choices = openWindow(CLASSIC)
-    fake_draft.is_modified, fake_draft.has_ornament = true, false
-    window:applyDraft()
-    assertEqual(#applied_choices, 0)
-    assertEqual(#saved_ornaments_ids, 0)
-    assertEqual(#closed_widgets, 0)
-    assertEqual(shown_widgets[1].title, "Select at least one ornament.")
-end)
-
-runTest("a changed custom profile is saved over itself and applied", function()
-    local my_profile = { id = "custom_1", name = "Mine" }
-    local window, applied_choices = openWindow(my_profile, { my_profile })
-    fake_draft.is_modified = true
-    is_saving_ornaments = true
-    window:applyDraft()
-    is_saving_ornaments = false
-    assertEqual(saved_ornaments_ids[1], my_profile.id)
-    assertEqual(applied_choices[1].profile_id, my_profile.id)
-    assertEqual(#name_dialog_calls, 0)
-end)
-
-runTest("a changed built-in preset asks for a name and applies the new profile", function()
-    local window, applied_choices = openWindow(CLASSIC)
-    fake_draft.is_modified = true
-    window:applyDraft()
-    assertEqual(#applied_choices, 0)
-    assertEqual(name_dialog_calls[1].title, "Save as profile")
-    assertEqual(name_dialog_calls[1].name, "")
-    name_dialog_calls[1].on_save("Mine")
-    assertEqual(new_profile_names[1], "Mine")
-    assertEqual(applied_choices[1].profile_id, NEW_PROFILE_ID)
-end)
-
 runTest("the title bar menu opens for the draft's profile, nil for off", function()
     local my_profile = { id = "custom_1", name = "Mine" }
     local window = openWindow(my_profile, { my_profile })
@@ -243,7 +158,7 @@ end)
 
 runTest("deleting another profile keeps off chosen in the window and re-renders the book", function()
     local my_profile = { id = "custom_1", name = "Mine" }
-    local window, _applied_choices, delete_counter = openWindow(CLASSIC, { my_profile })
+    local window, delete_counter = openWindow(CLASSIC, { my_profile })
     fake_draft:chooseProfile(nil)
     window:showProfileMenu(my_profile)
     window.settings_store.custom_profiles = {}

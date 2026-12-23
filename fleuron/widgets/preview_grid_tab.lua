@@ -3,7 +3,8 @@
 -- not fit under it go on pages. Without the preview (is_preview_shown false) the choices stand side by side and the
 -- items fill the height.
 -- A tab sets column_count, or minimum_column_width to fit as many columns as the width allows, and defines
--- buildItems(). The choice is focus_role, the role the tab edits, unless the tab defines its own buildChoices().
+-- buildItems(). The choice is focus_role, the role the tab edits, unless the tab defines its own buildChoices();
+-- buildScopeChoices() offers whether Apply is for all books or this book.
 -- buildHeading() may return a widget to stand on the page buttons' line. Items are ornament cards unless the tab
 -- defines buildPage(page_items, row_height); buildItems() may set row_height to fit them.
 local FrameContainer = require("ui/widget/container/framecontainer")
@@ -34,6 +35,8 @@ local PreviewGridTab = InputContainer:extend{
     focus_role = nil,
     is_preview_shown = true,
     on_role_change = nil,
+    is_for_all_books = true,
+    on_scope_change = nil,
     show_parent = nil,
 }
 
@@ -132,6 +135,27 @@ function PreviewGridTab:chooseRole(role)
     self.focus_role = role
     self.page_number = nil
     self.on_role_change(role)
+    self:redraw()
+end
+
+function PreviewGridTab:buildScopeChoices()
+    return {
+        {
+            title = _("All books"),
+            is_selected = self.is_for_all_books,
+            callback = function() self:chooseScope(true) end,
+        },
+        {
+            title = _("This book"),
+            is_selected = not self.is_for_all_books,
+            callback = function() self:chooseScope(false) end,
+        },
+    }
+end
+
+function PreviewGridTab:chooseScope(is_for_all_books)
+    self.is_for_all_books = is_for_all_books
+    self.on_scope_change(is_for_all_books)
     self:redraw()
 end
 

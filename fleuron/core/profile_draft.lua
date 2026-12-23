@@ -2,6 +2,7 @@
 -- Every ornament in the draft has an image, all sizes inside OrnamentLimits and, for the headpiece, a known
 -- position, so the preview can draw it as it is. A broken or imageless ornament is left out, as the book does.
 local BuiltinProfiles = require("fleuron/core/builtin_profiles")
+local FrameLimits = require("fleuron/core/frame_limits")
 local HeadpiecePosition = require("fleuron/core/headpiece_position")
 local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 local OrnamentLimits = require("fleuron/core/ornament_limits")
@@ -37,6 +38,7 @@ local function readOrnaments(profile)
     for _index, role in ipairs(OrnamentRole.ALL) do
         ornaments[role] = readOrnament(role, profile_settings[role])
     end
+    ornaments.frame = FrameLimits.clampFrame(profile_settings.frame)
     return ornaments
 end
 
@@ -85,16 +87,17 @@ function ProfileDraft:isModified()
     return false
 end
 
+-- The page frame counts as an ornament.
 function ProfileDraft:hasOrnament()
     for _index, role in ipairs(OrnamentRole.ALL) do
         if self.ornaments[role] then
             return true
         end
     end
-    return false
+    return self.ornaments.frame ~= nil
 end
 
--- { headpiece = ..., tailpiece = ... } as OrnamentPreview takes it; read it, never change it.
+-- { headpiece = ..., tailpiece = ..., frame = ... } as OrnamentPreview takes it; read it, never change it.
 function ProfileDraft:getOrnamentSettings()
     return self.ornaments
 end

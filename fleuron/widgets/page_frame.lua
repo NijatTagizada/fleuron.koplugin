@@ -10,13 +10,10 @@ local FrameCatalog = require("fleuron/core/frame_catalog")
 local NineSliceLayout = require("fleuron/core/nine_slice_layout")
 local PluginLogger = require("fleuron/core/plugin_logger")
 
-local FRAME_ID = "rf_19"
-local FRAME_SETTINGS = {
-    size_percent = 60,
-    margin_percents = { left = 0, top = 0, right = 0, bottom = 0 },
+-- frame_settings: from FrameLimits.clampFrame; nil draws nothing.
+local PageFrame = Widget:extend{
+    frame_settings = nil,
 }
-
-local PageFrame = Widget:extend{}
 
 -- Every tile is scaled straight from the full-size image, so nothing is resized twice and blurred.
 local function drawTiles(buffer, image, tiles)
@@ -28,14 +25,24 @@ local function drawTiles(buffer, image, tiles)
     end
 end
 
+-- The pieces are built again on the next painting.
+function PageFrame:setFrameSettings(frame_settings)
+    self.frame_settings = frame_settings
+    self.screen_width = nil
+end
+
 function PageFrame:buildDrawings(screen_width, screen_height)
-    local image = RenderImage:renderImageFile(FrameCatalog.buildImagePath(FRAME_ID))
+    if not self.frame_settings then
+        return
+    end
+    local frame_id = self.frame_settings.frame_id
+    local image = RenderImage:renderImageFile(FrameCatalog.buildImagePath(frame_id))
     if not image then
         return
     end
     self.drawings = {}
-    local frame = FrameCatalog.findFrame(FRAME_ID)
-    for _index, piece in ipairs(NineSliceLayout.listPieces(frame, FRAME_SETTINGS, screen_width, screen_height)) do
+    local frame = FrameCatalog.findFrame(frame_id)
+    for _index, piece in ipairs(NineSliceLayout.listPieces(frame, self.frame_settings, screen_width, screen_height)) do
         local buffer = Blitbuffer.new(piece.width, piece.height, image:getType())
         table.insert(self.drawings, { buffer = buffer, page_x = piece.page_x, page_y = piece.page_y })
         drawTiles(buffer, image, piece.tiles)
