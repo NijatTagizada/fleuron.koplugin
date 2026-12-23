@@ -3,10 +3,11 @@
 -- Flow:
 -- - init (before the book's first rendering): build the CSS from the saved chapter list and the active
 --   profile, and hook it into the reader's styles, so the ornaments are part of the very first rendering.
--- - ReaderReady (book rendered, TOC readable) and TocReset (custom TOC edited, book re-rendered): if a profile is
---   active and the book was never scanned or its TOC changed since, find its chapters, save them in the book's
---   settings and re-render with the ornaments.
--- - Menu row: opens a submenu; its settings window saves an applied choice and re-renders when the CSS changes.
+-- - ReaderReady (book rendered, TOC readable) and TocReset (custom TOC edited, book re-rendered): if a profile with
+--   a headpiece or tailpiece is active and the book was never scanned or its TOC changed since, find its chapters,
+--   save them in the book's settings and re-render with the ornaments.
+-- - Menu row: opens a submenu; its settings and Frame windows save an applied choice; the book is re-rendered when
+--   the CSS changes and gets the profile's page frame.
 -- - Gesture action: opens the settings window from a gesture, a hotkey or a KOReader profile.
 -- - Night mode with "Invert Images" on uses night versions of the ornament images; when either changes, the CSS is
 --   rebuilt. "Invert Images" sends no event to plugins (ReaderTypeset handles it), only the UpdatePos after it.
@@ -20,6 +21,7 @@ local ActiveChoice = require("fleuron/core/active_choice")
 local ChapterLocator = require("fleuron/core/chapter_locator")
 local CustomOrnamentFolder = require("fleuron/core/custom_ornament_folder")
 local FrameLimits = require("fleuron/core/frame_limits")
+local FrameWindow = require("fleuron/screens/frame_window")
 local MainMenu = require("fleuron/screens/main_menu")
 local MenuIcons = require("fleuron/screens/menu_icons")
 local PageFrame = require("fleuron/widgets/page_frame")
@@ -27,6 +29,7 @@ local ProfileCss = require("fleuron/core/profile_css")
 local SettingsStore = require("fleuron/core/settings_store")
 local SettingsWindow = require("fleuron/screens/settings_window")
 local StyleInjector = require("fleuron/core/style_injector")
+local UiTexts = require("fleuron/screens/ui_texts")
 local UpdateFlow = require("fleuron/screens/update_flow")
 local ValueTypes = require("fleuron/core/value_types")
 
@@ -142,7 +145,7 @@ end
 -- Scans the book if needed and re-renders only when the CSS changed.
 function Fleuron:refreshOrnaments()
     local profile = self:findActiveProfile()
-    if profile then
+    if profile and ProfileCss.needsChapters(profile) then
         self:locateChaptersIfTocChanged()
     end
     self:applyOrnamentCss(profile)
@@ -171,13 +174,22 @@ function Fleuron:applyChoice(profile_id, is_for_all_books)
     self:showActiveProfile()
 end
 
+-- Options every window that edits a profile takes, plus the window's own.
+function Fleuron:showProfileWindow(window_class, window_options)
+    window_options.settings_store = self.settings_store
+    window_options.on_apply = function(profile_id, is_for_all_books) self:applyChoice(profile_id, is_for_all_books) end
+    UIManager:show(window_class:new(window_options))
+end
+
 function Fleuron:openSettingsWindow()
-    UIManager:show(SettingsWindow:new{
+    self:showProfileWindow(SettingsWindow, {
         title = self.fullname,
-        settings_store = self.settings_store,
-        on_apply = function(profile_id, is_for_all_books) self:applyChoice(profile_id, is_for_all_books) end,
         on_profile_delete = function() self:showActiveProfile() end,
     })
+end
+
+function Fleuron:openFrameWindow()
+    self:showProfileWindow(FrameWindow, { title = UiTexts.FRAME })
 end
 
 -- KOReader runs the action only in reflowable books, because it is also a "rolling" one.
@@ -190,6 +202,7 @@ function Fleuron:addToMainMenu(menu_items)
     menu_items[self.name] = MainMenu.buildMenuItem(self.fullname, {
         resolveActiveChoice = function() return ActiveChoice.resolve(self.settings_store) end,
         openSettingsWindow = function() self:openSettingsWindow() end,
+        openFrameWindow = function() self:openFrameWindow() end,
         isGalleryPreviewShown = function() return self.settings_store:readIsGalleryPreviewShown() end,
         saveIsGalleryPreviewShown = function(is_shown) self.settings_store:saveIsGalleryPreviewShown(is_shown) end,
         checkForUpdates = function() UpdateFlow.checkForUpdates(self) end,

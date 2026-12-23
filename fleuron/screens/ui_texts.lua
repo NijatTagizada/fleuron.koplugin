@@ -3,6 +3,12 @@ local _ = require("fleuron_i18n").gettext
 
 return {
     CANCEL = _("Cancel"),
+    FRAME = _("Frame"),
+    GALLERY = _("Gallery"),
+    LAYOUT = _("Layout"),
     OK = _("OK"),
     PRESETS = _("Presets"),
+    SIZE = _("Size"),
+    SPACE_ABOVE = _("Space above"),
+    SPACE_BELOW = _("Space below"),
 }

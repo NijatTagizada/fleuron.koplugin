@@ -3,22 +3,27 @@
 -- headpiece, title, text as gray lines filling the space that is left, tailpiece. The page is PAGE_WIDTH_IN_EM wide,
 -- less than a real one, so the ornaments are large enough to see; a wide ornament is cut down to the page's width
 -- sooner than in the book. When everything would not fit the height, all of it is drawn smaller.
--- ornament_settings: { headpiece = {...}, tailpiece = {...} }, each with ornament_id, height_in_em,
--- space_above_in_em, space_below_in_em (and position for the headpiece), all present and inside OrnamentLimits;
--- a missing ornament is not drawn.
+-- ornament_settings: { headpiece = {...}, tailpiece = {...}, frame = {...} }, the first two with ornament_id,
+-- height_in_em, space_above_in_em, space_below_in_em (and position for the headpiece), all present and inside
+-- OrnamentLimits, the frame from FrameLimits.clampFrame; a missing one is not drawn. A page with a frame has wider
+-- margins.
 local Blitbuffer = require("ffi/blitbuffer")
+local CenterContainer = require("ui/widget/container/centercontainer")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
 local LineWidget = require("ui/widget/linewidget")
+local OverlapGroup = require("ui/widget/overlapgroup")
 local Screen = require("device").screen
 local TextWidget = require("ui/widget/textwidget")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local HeadpiecePosition = require("fleuron/core/headpiece_position")
+local LayoutMath = require("fleuron/core/layout_math")
 local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local UiMetrics = require("fleuron/screens/ui_metrics")
+local FramedPage = require("fleuron/widgets/framed_page")
 local OrnamentImage = require("fleuron/widgets/ornament_image")
 local _ = require("fleuron_i18n").gettext
 
@@ -30,29 +35,54 @@ local OrnamentPreview = WidgetContainer:extend{
 
 local PAGE_WIDTH_TO_HEIGHT_RATIO = 0.75
 local PAGE_WIDTH_IN_EM = 16
+local FRAMED_MARGIN_RATIO = 0.12
 local TITLE_SIZE_IN_EM = 1.3
 local TEXT_LINE_THICKNESS_IN_EM = 0.4
 local TEXT_LINE_PITCH_IN_EM = 1.5
 
--- The fixed dimen keeps the given size: FrameContainer reports only its content's height, not its own.
+-- The page is centered in the given height, which the preview always keeps.
 function OrnamentPreview:init()
-    local width = math.min(self.max_width, math.floor(self.height * PAGE_WIDTH_TO_HEIGHT_RATIO))
-    self.dimen = Geom:new{ w = width, h = self.height }
-    local frame_inset = UiMetrics.BORDER + UiMetrics.CONTENT_PADDING
-    self.inner_width = width - 2 * frame_inset
-    self.free_height = self.height - 2 * frame_inset
+    local page_width, page_height = self:measurePage()
+    self.dimen = Geom:new{ w = page_width, h = self.height }
+    local page_margin = UiMetrics.BORDER + self:findPageMargin(page_width)
+    self.inner_width = page_width - 2 * page_margin
+    self.free_height = page_height - 2 * page_margin
     self.page = VerticalGroup:new{ align = "center" }
     self.em = self:findFittingEm()
     self:buildPage()
-    self[1] = FrameContainer:new{
-        width = width,
-        height = self.height,
-        bordersize = UiMetrics.BORDER,
-        color = Blitbuffer.COLOR_DARK_GRAY,
-        radius = UiMetrics.CORNER_RADIUS,
-        padding = UiMetrics.CONTENT_PADDING,
-        self.page,
+    self[1] = CenterContainer:new{
+        dimen = self.dimen,
+        OverlapGroup:new{
+            dimen = Geom:new{ w = page_width, h = page_height },
+            FramedPage:new{
+                width = page_width,
+                height = page_height,
+                has_border = true,
+                frame_settings = self.ornament_settings.frame,
+            },
+            FrameContainer:new{ bordersize = 0, padding = page_margin, self.page },
+        },
     }
+end
+
+-- A page with a frame has the screen's shape, because the frame goes around the whole screen.
+function OrnamentPreview:measurePage()
+    if self.ornament_settings.frame then
+        return LayoutMath.fitShape(Screen:getWidth(), Screen:getHeight(), self.max_width, self.height)
+    end
+    return math.min(self.max_width, math.floor(self.height * PAGE_WIDTH_TO_HEIGHT_RATIO)), self.height
+end
+
+-- With a frame the content starts further in than the frame, whose own margins are in percent of the page.
+function OrnamentPreview:findPageMargin(width)
+    local frame_settings = self.ornament_settings.frame
+    if not frame_settings then
+        return UiMetrics.CONTENT_PADDING
+    end
+    local margin_percents = frame_settings.margin_percents
+    local widest_percent = math.max(margin_percents.left, margin_percents.top, margin_percents.right,
+        margin_percents.bottom)
+    return math.floor(width * (FRAMED_MARGIN_RATIO + widest_percent / 100))
 end
 
 function OrnamentPreview:addToPage(widget, widget_height)

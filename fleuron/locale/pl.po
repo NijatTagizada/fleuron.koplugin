@@ -192,6 +192,12 @@ msgstr "Kwiatowe"
 msgid "Geometric"
 msgstr "Geometryczne"
 
+msgid "Patterns"
+msgstr "Wzory"
+
+msgid "Rustic"
+msgstr "Rustykalne"
+
 msgid "Mine"
 msgstr "Moje"
 
@@ -206,3 +212,18 @@ msgstr "Sceny"
 
 msgid "Sci-fi"
 msgstr "Sci-fi"
+
+msgid "Frame"
+msgstr "Ramka"
+
+msgid "Apply to"
+msgstr "Zastosuj do"
+
+msgid "Space left"
+msgstr "Odstęp z lewej"
+
+msgid "Space right"
+msgstr "Odstęp z prawej"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Brak ramki: wybierz ją w Galerii."

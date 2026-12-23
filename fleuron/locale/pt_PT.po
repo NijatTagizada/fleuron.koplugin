@@ -192,6 +192,12 @@ msgstr "Florais"
 msgid "Geometric"
 msgstr "Geométricos"
 
+msgid "Patterns"
+msgstr "Padrões"
+
+msgid "Rustic"
+msgstr "Rústicos"
+
 msgid "Mine"
 msgstr "Os meus"
 
@@ -206,3 +212,18 @@ msgstr "Cenas"
 
 msgid "Sci-fi"
 msgstr "Ficção científica"
+
+msgid "Frame"
+msgstr "Moldura"
+
+msgid "Apply to"
+msgstr "Aplicar a"
+
+msgid "Space left"
+msgstr "Espaço à esquerda"
+
+msgid "Space right"
+msgstr "Espaço à direita"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Nenhuma moldura: escolha uma na Galeria."

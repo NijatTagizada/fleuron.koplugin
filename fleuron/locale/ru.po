@@ -192,6 +192,12 @@ msgstr "Цветочные"
 msgid "Geometric"
 msgstr "Геометрические"
 
+msgid "Patterns"
+msgstr "Узоры"
+
+msgid "Rustic"
+msgstr "Деревенские"
+
 msgid "Mine"
 msgstr "Мои"
 
@@ -206,3 +212,18 @@ msgstr "Сцены"
 
 msgid "Sci-fi"
 msgstr "Фантастика"
+
+msgid "Frame"
+msgstr "Рамка"
+
+msgid "Apply to"
+msgstr "Применить к"
+
+msgid "Space left"
+msgstr "Отступ слева"
+
+msgid "Space right"
+msgstr "Отступ справа"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Нет рамки: выберите её в Галерее."

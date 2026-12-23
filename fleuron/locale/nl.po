@@ -192,6 +192,12 @@ msgstr "Bloemen"
 msgid "Geometric"
 msgstr "Geometrisch"
 
+msgid "Patterns"
+msgstr "Patronen"
+
+msgid "Rustic"
+msgstr "Rustiek"
+
 msgid "Mine"
 msgstr "Eigen"
 
@@ -206,3 +212,18 @@ msgstr "Taferelen"
 
 msgid "Sci-fi"
 msgstr "Sciencefiction"
+
+msgid "Frame"
+msgstr "Kader"
+
+msgid "Apply to"
+msgstr "Toepassen op"
+
+msgid "Space left"
+msgstr "Ruimte links"
+
+msgid "Space right"
+msgstr "Ruimte rechts"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Geen kader: kies er een in de Galerij."

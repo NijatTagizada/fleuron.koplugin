@@ -1,6 +1,7 @@
--- The settings window's working copy of a profile: tabs change the draft, the book changes only on Apply.
+-- The working copy of a profile in a ProfileWindow: tabs change the draft, the book changes only on Apply.
 -- Every ornament in the draft has an image, all sizes inside OrnamentLimits and, for the headpiece, a known
 -- position, so the preview can draw it as it is. A broken or imageless ornament is left out, as the book does.
+-- The page frame is kept inside FrameLimits the same way.
 local BuiltinProfiles = require("fleuron/core/builtin_profiles")
 local FrameLimits = require("fleuron/core/frame_limits")
 local HeadpiecePosition = require("fleuron/core/headpiece_position")
@@ -8,6 +9,7 @@ local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 local OrnamentLimits = require("fleuron/core/ornament_limits")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local ProfileResolver = require("fleuron/core/profile_resolver")
+local ValueTypes = require("fleuron/core/value_types")
 
 local ProfileDraft = {}
 ProfileDraft.__index = ProfileDraft
@@ -42,20 +44,23 @@ local function readOrnaments(profile)
     return ornaments
 end
 
-local function hasSameValuesAs(ornament, other_ornament)
-    for field_name, value in pairs(ornament) do
-        if other_ornament[field_name] ~= value then
+local areSettingsEqual
+
+local function hasSameValuesAs(settings, other_settings)
+    for field_name, value in pairs(settings) do
+        if not areSettingsEqual(value, other_settings[field_name]) then
             return false
         end
     end
     return true
 end
 
-local function areOrnamentsEqual(first_ornament, second_ornament)
-    if first_ornament == nil or second_ornament == nil then
-        return first_ornament == second_ornament
+-- Compares tables by their values, also the tables in them (a frame's margins).
+function areSettingsEqual(first_settings, second_settings)
+    if not ValueTypes.isTable(first_settings) or not ValueTypes.isTable(second_settings) then
+        return first_settings == second_settings
     end
-    return hasSameValuesAs(first_ornament, second_ornament) and hasSameValuesAs(second_ornament, first_ornament)
+    return hasSameValuesAs(first_settings, second_settings) and hasSameValuesAs(second_settings, first_settings)
 end
 
 -- profile nil means off (no ornaments).
@@ -79,12 +84,7 @@ end
 
 -- True when the ornaments differ from the profile the draft started from.
 function ProfileDraft:isModified()
-    for _index, role in ipairs(OrnamentRole.ALL) do
-        if not areOrnamentsEqual(self.ornaments[role], self.source_ornaments[role]) then
-            return true
-        end
-    end
-    return false
+    return not areSettingsEqual(self.ornaments, self.source_ornaments)
 end
 
 -- The page frame counts as an ornament.
@@ -122,6 +122,35 @@ function ProfileDraft:toggleOrnament(role, ornament_id)
     if ornament then
         ornament.ornament_id = ornament_id
         self.ornaments[role] = ornament
+    end
+end
+
+-- Chooses the page frame, keeping the size and margins; a first frame gets the default ones. The chosen frame's own
+-- id takes the frame off.
+function ProfileDraft:toggleFrame(frame_id)
+    local frame = self.ornaments.frame
+    if frame and frame.frame_id == frame_id then
+        self.ornaments.frame = nil
+    elseif frame then
+        frame.frame_id = frame_id
+    else
+        self.ornaments.frame = FrameLimits.clampFrame({ frame_id = frame_id })
+    end
+end
+
+-- The frame setters keep the value inside FrameLimits; without a frame they do nothing.
+function ProfileDraft:setFrameSize(size_percent)
+    local frame = self.ornaments.frame
+    if frame then
+        frame.size_percent = FrameLimits.clampSize(size_percent)
+    end
+end
+
+-- side: left, top, right or bottom.
+function ProfileDraft:setFrameMargin(side, margin_percent)
+    local frame = self.ornaments.frame
+    if frame then
+        frame.margin_percents[side] = FrameLimits.clampMargin(margin_percent)
     end
 end
 

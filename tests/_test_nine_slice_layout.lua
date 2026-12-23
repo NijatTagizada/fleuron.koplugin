@@ -191,5 +191,18 @@ runTest("margins do not change how thick the frame is", function()
     end
 end)
 
+runTest("the size for the corners fills the given part of the short side", function()
+    -- Two corners of 100 pixels at half size are 100 of 1072 pixels.
+    assertEqual(math.floor(NineSliceLayout.findSizeForCorners(buildFrame(0), 0.5) + 0.5), 536)
+    local pieces = NineSliceLayout.listPieces(buildFrame(0), buildSettings(536), 1072, 1448)
+    assertEqual(pieces[1].width + pieces[2].width, 536)
+end)
+
+runTest("on a very small page every part is still at least one pixel", function()
+    for _index, piece in ipairs(NineSliceLayout.listPieces(buildFrame(0), buildSettings(50), 30, 40)) do
+        assertEqual(piece.width >= 1 and piece.height >= 1, true, describePiece(piece))
+    end
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

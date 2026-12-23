@@ -192,6 +192,12 @@ msgstr "Квіткові"
 msgid "Geometric"
 msgstr "Геометричні"
 
+msgid "Patterns"
+msgstr "Візерунки"
+
+msgid "Rustic"
+msgstr "Сільські"
+
 msgid "Mine"
 msgstr "Мої"
 
@@ -206,3 +212,18 @@ msgstr "Сцени"
 
 msgid "Sci-fi"
 msgstr "Фантастика"
+
+msgid "Frame"
+msgstr "Рамка"
+
+msgid "Apply to"
+msgstr "Застосувати до"
+
+msgid "Space left"
+msgstr "Відступ зліва"
+
+msgid "Space right"
+msgstr "Відступ справа"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Немає рамки: виберіть її в Галереї."

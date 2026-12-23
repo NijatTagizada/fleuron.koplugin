@@ -1,5 +1,10 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_frame_catalog.lua`.
-package.loaded["fleuron/core/plugin_paths"] = { FRAME_FOLDER = "fleuron/frames/" }
+package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+package.loaded["fleuron/core/plugin_paths"] = {
+    PNG_EXTENSION = ".png",
+    FRAME_FOLDER = "fleuron/frames/",
+    SMALL_FRAME_FOLDER = "fleuron/small_frames/",
+}
 
 local FrameCatalog = dofile("fleuron/core/frame_catalog.lua")
 
@@ -51,6 +56,19 @@ runTest("every frame image is in the catalog with its own size", function()
         assertEqual(frame.image_width, image_width, frame_id .. " width:")
         assertEqual(frame.image_height, image_height, frame_id .. " height:")
     end
+end)
+
+runTest("every frame has a small copy, a quarter of its size", function()
+    for _index, frame_id in ipairs(frame_ids) do
+        local image_width, image_height = readImageSize(FrameCatalog.buildImagePath(frame_id))
+        local small_width, small_height = readImageSize(FrameCatalog.buildSmallImagePath(frame_id))
+        assertEqual(math.abs(small_width - image_width / 4) < 1, true, frame_id .. " width:")
+        assertEqual(math.abs(small_height - image_height / 4) < 1, true, frame_id .. " height:")
+    end
+end)
+
+runTest("the list has every image's id, sorted", function()
+    assertEqual(table.concat(FrameCatalog.listFrameIds(), " "), table.concat(frame_ids, " "))
 end)
 
 runTest("an unknown id has no frame", function()

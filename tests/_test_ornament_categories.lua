@@ -9,6 +9,7 @@ package.loaded["fleuron/core/ornament_catalog"] = {
 }
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 
+local GalleryCategory = require("fleuron/core/gallery_category")
 local OrnamentCategories = dofile("fleuron/core/ornament_categories.lua")
 
 local passed_count, failed_count = 0, 0
@@ -51,19 +52,14 @@ end)
 
 runTest("All lists the catalog, Mine the user's own ornaments", function()
     custom_ornament_ids = { "custom_6c656166" }
-    assertEqual(OrnamentCategories.listOrnamentIds(OrnamentCategories.ALL), CATALOG_ORNAMENT_IDS)
-    assertEqual(OrnamentCategories.listOrnamentIds(OrnamentCategories.MINE), custom_ornament_ids)
-end)
-
-runTest("each category has its text", function()
-    assertEqual(OrnamentCategories.findText(OrnamentCategories.ALL), "All")
-    assertEqual(OrnamentCategories.findText("geometric"), "Geometric")
+    assertEqual(OrnamentCategories.listOrnamentIds(GalleryCategory.ALL.id), CATALOG_ORNAMENT_IDS)
+    assertEqual(OrnamentCategories.listOrnamentIds(GalleryCategory.MINE.id), custom_ornament_ids)
 end)
 
 runTest("every built-in ornament is in exactly one built-in category, and no category lists a missing one", function()
     local category_by_ornament_id = {}
     for _index, category in ipairs(OrnamentCategories.listCategories()) do
-        if category.id ~= OrnamentCategories.ALL and category.id ~= OrnamentCategories.MINE then
+        if category.id ~= GalleryCategory.ALL.id and category.id ~= GalleryCategory.MINE.id then
             for _ornament_index, ornament_id in ipairs(OrnamentCategories.listOrnamentIds(category.id)) do
                 assertEqual(category_by_ornament_id[ornament_id], nil, ornament_id .. " twice:")
                 category_by_ornament_id[ornament_id] = category.id

@@ -1,0 +1,74 @@
+-- Usage: cd into the plugin dir, then `lua tests/_test_frame_window.lua`.
+local function stubWidgetClass()
+    local widget_class = {}
+    widget_class.__index = widget_class
+    function widget_class:extend(fields)
+        fields = fields or {}
+        fields.__index = fields
+        return setmetatable(fields, { __index = self })
+    end
+    function widget_class:new(options)
+        options = options or {}
+        options.key_events = options.key_events or {}
+        setmetatable(options, self)
+        if options.init then
+            options:init()
+        end
+        return options
+    end
+    function widget_class:getSize()
+        return { w = 600, h = 50 }
+    end
+    return widget_class
+end
+local ProfileWindow = stubWidgetClass()
+local applied_profile_ids = {}
+function ProfileWindow:applyDraft()
+    table.insert(applied_profile_ids, self.draft.is_modified and "saved" or self.draft.profile_id)
+end
+package.loaded["fleuron/widgets/profile_window"] = ProfileWindow
+package.loaded["fleuron/screens/frame_gallery_tab"] = {}
+package.loaded["fleuron/screens/frame_layout_tab"] = {}
+package.loaded["fleuron/screens/ui_texts"] = { GALLERY = "Gallery", LAYOUT = "Layout" }
+local FrameWindow = dofile("fleuron/screens/frame_window.lua")
+
+local passed_count, failed_count = 0, 0
+local function runTest(test_name, test_body)
+    local succeeded, error_message = pcall(test_body)
+    if succeeded then
+        passed_count = passed_count + 1
+    else
+        failed_count = failed_count + 1
+        io.stderr:write("FAIL  " .. test_name .. "\n  " .. tostring(error_message) .. "\n")
+    end
+end
+local function assertEqual(actual_value, expected_value, context)
+    if actual_value ~= expected_value then
+        error((context or "")
+            .. " expected=" .. string.format("%q", tostring(expected_value))
+            .. " got=" .. string.format("%q", tostring(actual_value)), 2)
+    end
+end
+
+local function buildDraft(has_ornament)
+    local draft = { profile_id = "custom_1", is_modified = true }
+    function draft:hasOrnament() return has_ornament end
+    function draft:chooseProfile(profile)
+        self.profile_id = profile and profile.id or "off"
+        self.is_modified = false
+    end
+    return draft
+end
+
+runTest("applying with an ornament or frame left saves the draft", function()
+    FrameWindow:new{ draft = buildDraft(true) }:applyDraft()
+    assertEqual(applied_profile_ids[1], "saved")
+end)
+
+runTest("applying with nothing left turns the profile off instead of changing it", function()
+    FrameWindow:new{ draft = buildDraft(false) }:applyDraft()
+    assertEqual(applied_profile_ids[2], "off")
+end)
+
+print(passed_count .. " passed, " .. failed_count .. " failed")
+os.exit(failed_count == 0 and 0 or 1)

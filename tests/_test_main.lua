@@ -28,6 +28,7 @@ package.loaded["ui/uimanager"] = {
     nextTick = function(_uimanager, scheduled_function) scheduled_function() end,
     show = function(_uimanager, widget) table.insert(shown_widgets, widget) end,
 }
+package.loaded["fleuron/screens/frame_window"] = { new = function(_window_class, options) return options end }
 package.loaded["fleuron/screens/settings_window"] = { new = function(_window_class, options) return options end }
 local about_dialog_plugins = {}
 package.loaded["fleuron/screens/about_dialog"] = {
@@ -98,7 +99,7 @@ local CLASSIC_PROFILE_ID = "classic"
 local USER_TWEAK_CSS = "p {}"
 local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 local PLUGIN_FULLNAME = "Fleuron"
-local PRESETS_ITEM_INDEX, SETTINGS_ITEM_INDEX, UPDATES_ITEM_INDEX, ABOUT_ITEM_INDEX = 1, 2, 3, 4
+local PRESETS_ITEM_INDEX, FRAME_ITEM_INDEX, SETTINGS_ITEM_INDEX, UPDATES_ITEM_INDEX, ABOUT_ITEM_INDEX = 1, 2, 3, 4, 5
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -389,6 +390,18 @@ runTest("Presets opens the settings window titled with the plugin name, on the b
     assertEqual(shown_widgets[1].settings_store, plugin.settings_store)
 end)
 
+runTest("Frame opens the Frame window, and applying there shows the frame of the chosen profile", function()
+    resetGlobalSettings()
+    local plugin = openBook(buildFakeSettings())
+    tapSubmenuItem(plugin, FRAME_ITEM_INDEX)
+    local window = shown_widgets[#shown_widgets]
+    assertEqual(window.title, "Frame")
+    assertEqual(window.settings_store, plugin.settings_store)
+    plugin.settings_store:saveCustomProfiles({ { id = "custom_1", name = "Framed", frame = { frame_id = "cf_13" } } })
+    window.on_apply("custom_1", false)
+    assertEqual(plugin.page_frame.frame_settings.frame_id, "cf_13")
+end)
+
 runTest("the gesture action is named after the plugin and opens the settings window", function()
     resetGlobalSettings()
     Fleuron.fullname = PLUGIN_FULLNAME
@@ -478,6 +491,23 @@ runTest("the page frame is registered when a book opens and freed when it closes
     assertEqual(fake_ui.registered_view_modules, 1)
     plugin:onCloseDocument()
     assertEqual(page_frame_free_count, free_count_before + 1)
+end)
+
+runTest("a profile with only a page frame does not scan the book; adding an ornament does", function()
+    resetGlobalSettings()
+    local framed_profile = { id = "custom_1", name = "Framed", frame = { frame_id = "rf_19" } }
+    G_reader_settings:saveSetting(GLOBAL_SETTINGS_KEY, {
+        custom_profiles = { framed_profile },
+        all_books_profile_id = framed_profile.id,
+    })
+    local plugin, fake_ui = openBook(buildFakeSettings())
+    plugin:onReaderReady()
+    assertEqual(fake_ui.toc_scan_count, 0)
+    assertEqual(#fake_ui.handled_events, 0)
+    framed_profile.headpiece = BuiltinProfiles.PROFILES[1].headpiece
+    plugin:applyChoice(framed_profile.id, true)
+    assertEqual(fake_ui.toc_scan_count, 1)
+    assertEqual(hasOrnaments(fake_ui), true)
 end)
 
 runTest("the page frame follows the book's profile", function()

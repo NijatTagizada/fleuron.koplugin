@@ -1,5 +1,5 @@
 -- Ornament cards in rows of column_count, all the same height, with gaps between them.
--- items: list of { image_path, label, is_selected, callback, hold_callback } (see OrnamentTile).
+-- items: list of { image_path or frame_settings, label, is_selected, callback, hold_callback } (see OrnamentTile).
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local HorizontalSpan = require("ui/widget/horizontalspan")
 local VerticalGroup = require("ui/widget/verticalgroup")
@@ -35,6 +35,7 @@ function OrnamentGrid:init()
             width = column_widths[column_index],
             height = self.tile_height,
             image_path = item.image_path,
+            frame_settings = item.frame_settings,
             label = item.label,
             is_selected = item.is_selected,
             callback = item.callback,

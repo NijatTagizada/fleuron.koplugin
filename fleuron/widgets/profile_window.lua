@@ -1,9 +1,10 @@
--- Base of the windows that edit a profile: full screen, a title bar with a menu and a close button, tabs, and
+-- Base of the windows that edit a profile: full screen, a title bar with a close button, tabs, and
 -- Cancel / Apply under every tab.
 -- All tabs work on one draft, made from the profile the book shows when the window opens; the book is not touched
 -- until Apply, which saves the draft, closes the window and calls on_apply(profile_id, is_for_all_books). Cancel and
 -- the close button drop the draft.
--- A window sets tab_titles and defines buildTabContent(), from buildTabOptions(), and showTitleMenu().
+-- A window sets tab_titles and defines buildTabContent(), from buildTabOptions(); showTitleMenu(), when defined, gives
+-- the title bar a menu button. selected_category_id is the category its gallery shows.
 -- Everything is sized from the current screen and rebuilt when it changes size (window resize, Android rotation).
 local Blitbuffer = require("ffi/blitbuffer")
 local Device = require("device")
@@ -15,6 +16,7 @@ local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local ActiveChoice = require("fleuron/core/active_choice")
 local DraftSaver = require("fleuron/screens/draft_saver")
+local GalleryCategory = require("fleuron/core/gallery_category")
 local ProfileDraft = require("fleuron/core/profile_draft")
 local UiMetrics = require("fleuron/screens/ui_metrics")
 local UiTexts = require("fleuron/screens/ui_texts")
@@ -29,6 +31,7 @@ local ProfileWindow = InputContainer:extend{
     on_apply = nil,
     tab_titles = nil,
     selected_tab_index = 1,
+    selected_category_id = GalleryCategory.ALL.id,
     covers_fullscreen = true,
 }
 
@@ -49,7 +52,7 @@ function ProfileWindow:buildLayout()
         width = screen_size.w,
         fullscreen = true,
         title = self.title,
-        left_icon = "appbar.menu",
+        left_icon = self.showTitleMenu and "appbar.menu",
         left_icon_tap_callback = function() self:showTitleMenu() end,
         close_callback = function() self:onClose() end,
         show_parent = self,
@@ -90,6 +93,15 @@ function ProfileWindow:buildTabOptions(tab_options)
     tab_options.on_scope_change = function(is_for_all_books) self.is_for_all_books = is_for_all_books end
     tab_options.show_parent = self
     return tab_options
+end
+
+-- Options of a gallery tab, which keeps its category while the window is open.
+function ProfileWindow:buildGalleryOptions()
+    return {
+        is_preview_shown = self.settings_store:readIsGalleryPreviewShown(),
+        category_id = self.selected_category_id,
+        on_category_change = function(category_id) self.selected_category_id = category_id end,
+    }
 end
 
 function ProfileWindow:buildFrame()

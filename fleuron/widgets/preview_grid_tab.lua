@@ -1,10 +1,11 @@
--- Base of the settings tabs (Presets, Gallery, Layout): a page preview with a choice beside it, then, under a line,
+-- Base of the settings tabs: a page preview with a choice beside it, then, under a line,
 -- paged items. The preview takes the height the items leave, never less than MINIMUM_PREVIEW_HEIGHT; items that do
 -- not fit under it go on pages. Without the preview (is_preview_shown false) the choices stand side by side and the
 -- items fill the height.
 -- A tab sets column_count, or minimum_column_width to fit as many columns as the width allows, and defines
 -- buildItems(). The choice is focus_role, the role the tab edits, unless the tab defines its own buildChoices();
--- buildScopeChoices() offers whether Apply is for all books or this book.
+-- buildScopeChoices() offers whether Apply is for all books or this book. A tab may also define its own
+-- buildChoiceList(width, is_stacked).
 -- buildHeading() may return a widget to stand on the page buttons' line. Items are ornament cards unless the tab
 -- defines buildPage(page_items, row_height); buildItems() may set row_height to fit them.
 local FrameContainer = require("ui/widget/container/framecontainer")

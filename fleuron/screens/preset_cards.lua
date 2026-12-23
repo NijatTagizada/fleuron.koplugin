@@ -1,5 +1,7 @@
--- The cards of the Presets tab: "Off" first, then every profile in menu order, each showing its headpiece, or its
--- tailpiece when it has no headpiece.
+-- The cards of the Presets tab: "Off" first, then every profile in menu order, each showing its headpiece, its
+-- tailpiece when it has no headpiece, or its page frame when it has neither.
+local FrameCards = require("fleuron/screens/frame_cards")
+local FrameLimits = require("fleuron/core/frame_limits")
 local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local ProfileCatalog = require("fleuron/core/profile_catalog")
@@ -20,9 +22,15 @@ local function findCardImagePath(profile)
     return nil
 end
 
+local function findCardFrameSettings(profile)
+    local frame_settings = FrameLimits.clampFrame(profile and profile.frame)
+    return frame_settings and FrameCards.buildCardSettings(frame_settings.frame_id)
+end
+
 local function buildCard(profile, selected_profile_id, on_choose, on_hold)
     return {
         image_path = findCardImagePath(profile),
+        frame_settings = findCardFrameSettings(profile),
         label = ProfileCatalog.findDisplayName(profile),
         is_selected = ProfileResolver.findProfileId(profile) == selected_profile_id,
         callback = function() on_choose(profile) end,

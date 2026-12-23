@@ -1,6 +1,7 @@
 -- The button on a gallery's page buttons line that shows the chosen category; a tap lists the categories to choose
--- from. categories: a module with listCategories() and findText(category_id), as OrnamentCategories.
+-- from. categories: a module with listCategories(), as OrnamentCategories.
 local UIManager = require("ui/uimanager")
+local GalleryCategory = require("fleuron/core/gallery_category")
 local LayoutMath = require("fleuron/core/layout_math")
 local UiMetrics = require("fleuron/screens/ui_metrics")
 local FramedButton = require("fleuron/widgets/framed_button")
@@ -22,7 +23,7 @@ local DROPDOWN_MARK = " ▾"
 local CHECK_MARK = "✓ "
 
 function CategoryButton:init()
-    self.text = self.categories.findText(self.category_id) .. DROPDOWN_MARK
+    self.text = GalleryCategory.findText(self.category_id) .. DROPDOWN_MARK
     self.width = LayoutMath.splitWidth(self.line_width, LINE_PART_COUNT, UiMetrics.GAP)[1]
     self.callback = function() self:showDialog() end
     FramedButton.init(self)

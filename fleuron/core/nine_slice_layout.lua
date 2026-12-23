@@ -14,11 +14,16 @@ local function roundLength(length)
     return math.floor(length + 0.5)
 end
 
+-- At least one pixel, so a thin part does not disappear on a small page.
+local function scaleLength(length, scale)
+    return math.max(1, roundLength(length * scale))
+end
+
 -- The spans below are lists of segments along one axis: where each lies in the image and on the page.
 
 -- A span of one segment, at the start or the end of the image and the page.
 local function buildOuterSpan(image_size, page_size, slice_size, scale, is_at_end)
-    local scaled_size = roundLength(slice_size * scale)
+    local scaled_size = scaleLength(slice_size, scale)
     return { {
         image_start = is_at_end and image_size - slice_size or 0,
         image_size = slice_size,
@@ -30,8 +35,8 @@ end
 -- The span between two corners. A segment holds as many neighbouring motifs as the image has, for fewer joints.
 local function buildMiddleSpan(image_size, page_size, first_size, last_size, motif_count, scale)
     local image_length = image_size - first_size - last_size
-    local page_start = roundLength(first_size * scale)
-    local page_length = page_size - page_start - roundLength(last_size * scale)
+    local page_start = scaleLength(first_size, scale)
+    local page_length = page_size - page_start - scaleLength(last_size, scale)
     if motif_count == 0 then
         return { { image_start = first_size, image_size = image_length, page_start = page_start,
             page_size = page_length } }
@@ -114,6 +119,17 @@ local function listPiecesInArea(frame, scale, area_width, area_height)
         buildPiece(buildOuterColumn(edge_depths.right, true),
             buildMiddleRows(corners.top_right, corners.bottom_right, motif_counts.right)),
     }
+end
+
+-- The size in percent at which the frame's corners fill corner_part (0 to 1) of the page's short side.
+function NineSliceLayout.findSizeForCorners(frame, corner_part)
+    local corners = frame.corners
+    local longest_pair = math.max(
+        corners.top_left.width + corners.top_right.width,
+        corners.bottom_left.width + corners.bottom_right.width,
+        corners.top_left.height + corners.bottom_left.height,
+        corners.top_right.height + corners.bottom_right.height)
+    return corner_part * REFERENCE_SHORT_SIDE / (longest_pair * frame.scale) * 100
 end
 
 -- Returns the four corners, then the top, bottom, left and right edges: each a rectangle on the page and the tiles

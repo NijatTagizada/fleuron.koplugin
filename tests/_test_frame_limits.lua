@@ -1,4 +1,5 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_frame_limits.lua`.
+package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 local FrameCatalog = require("fleuron/core/frame_catalog")
 local NineSliceLayout = require("fleuron/core/nine_slice_layout")
 local FrameLimits = dofile("fleuron/core/frame_limits.lua")
@@ -51,6 +52,16 @@ runTest("values outside the limits are moved inside", function()
     assertEqual(frame_settings.size_percent, 150)
     assertEqual(describeMargins(frame_settings), "0 10 0 10")
     assertEqual(FrameLimits.clampFrame({ frame_id = FRAME_ID, size_percent = 1 }).size_percent, 50)
+end)
+
+runTest("values are rounded to the step", function()
+    local frame_settings = FrameLimits.clampFrame({
+        frame_id = FRAME_ID,
+        size_percent = 73.4,
+        margin_percents = { left = 1.4, top = 1.6, right = 0, bottom = 0 },
+    })
+    assertEqual(frame_settings.size_percent, 75)
+    assertEqual(describeMargins(frame_settings), "1 2 0 0")
 end)
 
 runTest("missing or broken values get the default size and no margins", function()

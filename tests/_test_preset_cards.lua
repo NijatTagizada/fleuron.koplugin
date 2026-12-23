@@ -59,6 +59,17 @@ runTest("a profile without a headpiece shows its tailpiece", function()
     assertEqual(cards[5].image_path, "ornaments/known_tail.png")
 end)
 
+runTest("a profile hands over its page frame at the card size; one without has none", function()
+    local framed = { id = "framed", name = "Framed", frame = { frame_id = "rf_19", size_percent = 1000 } }
+    local cards = PresetCards.buildCards({ framed, CLASSIC }, framed.id, ignoreChoice)
+    assertEqual(cards[1].frame_settings, nil)
+    assertEqual(cards[2].frame_settings.frame_id, "rf_19")
+    assertEqual(cards[2].frame_settings.size_percent, 300)
+    assertEqual(cards[3].frame_settings, nil)
+    local broken = { id = "broken", name = "Broken", frame = { frame_id = "unknown" } }
+    assertEqual(PresetCards.buildCards({ broken }, nil, ignoreChoice)[2].frame_settings, nil)
+end)
+
 runTest("only the selected profile's card is selected, also Off", function()
     local cards = PresetCards.buildCards(PROFILES, MODERN.id, ignoreChoice)
     assertEqual(cards[1].is_selected, false)

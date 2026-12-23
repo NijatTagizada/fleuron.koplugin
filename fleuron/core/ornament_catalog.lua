@@ -6,6 +6,7 @@
 -- built-in id list is read once; the user's folder is read on every listing, so new files show up without a restart.
 local CustomOrnamentFolder = require("fleuron/core/custom_ornament_folder")
 local FileReader = require("fleuron/core/file_reader")
+local ImageName = require("fleuron/core/image_name")
 local PluginLogger = require("fleuron/core/plugin_logger")
 local PluginPaths = require("fleuron/core/plugin_paths")
 local ValueTypes = require("fleuron/core/value_types")
@@ -14,7 +15,7 @@ local sha2 = require("ffi/sha2")
 
 local OrnamentCatalog = {}
 
-local PNG_EXTENSION = ".png"
+local PNG_EXTENSION = PluginPaths.PNG_EXTENSION
 local IMAGE_SIGNATURES = { "\137PNG\r\n\26\n", "\255\216" }
 
 local image_base64_by_ornament_id = {}
@@ -75,7 +76,7 @@ end
 
 -- The user's own ornament by its file name, a built-in one like "VO-06".
 function OrnamentCatalog.findDisplayName(ornament_id)
-    return CustomOrnamentFolder.findDisplayName(ornament_id) or (ornament_id:upper():gsub("_", "-"))
+    return CustomOrnamentFolder.findDisplayName(ornament_id) or ImageName.format(ornament_id)
 end
 
 -- Path of the ornament's image when it is a PNG, or nil; a JPG is told by its file extension.

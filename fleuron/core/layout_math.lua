@@ -38,4 +38,10 @@ function LayoutMath.countItemsPerPage(grid)
     return countFittingItems(grid.height - grid.navigator_height)
 end
 
+-- The largest size with the shape's proportions that fits in max_width x max_height. Returns width, height.
+function LayoutMath.fitShape(shape_width, shape_height, max_width, max_height)
+    local scale = math.min(max_width / shape_width, max_height / shape_height)
+    return math.floor(shape_width * scale), math.floor(shape_height * scale)
+end
+
 return LayoutMath

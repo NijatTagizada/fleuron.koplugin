@@ -1,5 +1,5 @@
 -- Built-in presets shipped with the plugin. Users cannot change or delete them.
--- Custom profiles have the same fields. Either ornament may be missing.
+-- Custom profiles have the same fields and may have a page frame (see FrameLimits). Any of them may be missing.
 local HeadpiecePosition = require("fleuron/core/headpiece_position")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local _ = require("fleuron_i18n").gettext

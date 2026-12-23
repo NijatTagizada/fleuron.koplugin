@@ -52,7 +52,6 @@ local CATEGORIES = {
     listCategories = function()
         return { { id = "all", text = "All" }, { id = "floral", text = "Floral" }, { id = "rustic", text = "Rustic" } }
     end,
-    findText = function(category_id) return "Name of " .. category_id end,
 }
 
 local function buildButton(on_choose)
@@ -67,7 +66,7 @@ end
 
 runTest("the button names the chosen category and takes a third of the line", function()
     local button = buildButton()
-    assertEqual(button.text, "Name of floral ▾")
+    assertEqual(button.text, "Floral ▾")
     assertEqual(button.width, 100)
 end)
 
