@@ -68,6 +68,18 @@ runTest("a page has gaps between its rows only", function()
     assertEqual(#SettingsRowsTab:new{}:buildPage({ buildRow(40), buildRow(40), buildRow(40) }), 5)
 end)
 
+runTest("a margin row keeps its value inside the frame's margin limits", function()
+    local changed_value
+    local row = SettingsRowsTab:new{}:buildMarginRow("Space left", 4, function(value) changed_value = value end)
+    local stepper = row.buildControl()
+    assertEqual(row.label, "Space left")
+    assertEqual(stepper.value, 4)
+    assertEqual(stepper.step, 1)
+    assertEqual(stepper.clampValue(50), 10)
+    stepper.on_change(5)
+    assertEqual(changed_value, 5)
+end)
+
 runTest("a change goes to the draft with its arguments and redraws the tab", function()
     local draft = {}
     local tab = SettingsRowsTab:new{ draft = draft }

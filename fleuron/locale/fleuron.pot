@@ -118,12 +118,8 @@ msgstr ""
 msgid "Vertical"
 msgstr ""
 
-#: fleuron/screens/corner_layout_tab.lua:48
+#: fleuron/screens/corner_layout_tab.lua:57
 msgid "Empty corner: choose an ornament in Gallery."
-msgstr ""
-
-#: fleuron/screens/corner_layout_tab.lua:51
-msgid "Distance from edge"
 msgstr ""
 
 #: fleuron/screens/draft_saver.lua:20
@@ -132,14 +128,6 @@ msgstr ""
 
 #: fleuron/screens/draft_saver.lua:26
 msgid "Save as profile"
-msgstr ""
-
-#: fleuron/screens/frame_layout_tab.lua:17
-msgid "Space left"
-msgstr ""
-
-#: fleuron/screens/frame_layout_tab.lua:18
-msgid "Space right"
 msgstr ""
 
 #: fleuron/screens/frame_layout_tab.lua:25
@@ -262,6 +250,14 @@ msgstr ""
 msgid "Space below"
 msgstr ""
 
+#: fleuron/screens/ui_texts.lua:15
+msgid "Space left"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:16
+msgid "Space right"
+msgstr ""
+
 #: fleuron/screens/update_flow.lua:30
 msgid "You can also download the update from %1"
 msgstr ""
@@ -318,7 +314,7 @@ msgstr ""
 msgid "Category"
 msgstr ""
 
-#: fleuron/widgets/ornament_preview.lua:175
+#: fleuron/widgets/ornament_preview.lua:168
 msgid "Chapter III"
 msgstr ""
 
@@ -326,19 +322,19 @@ msgstr ""
 msgid "%1 / %2"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:45
+#: fleuron/widgets/preview_grid_tab.lua:46
 msgid "Headpiece"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:46
+#: fleuron/widgets/preview_grid_tab.lua:47
 msgid "Tailpiece"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:146
+#: fleuron/widgets/preview_grid_tab.lua:149
 msgid "All books"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:151
+#: fleuron/widgets/preview_grid_tab.lua:154
 msgid "This book"
 msgstr ""
 
@@ -346,6 +342,6 @@ msgstr ""
 msgid "Apply"
 msgstr ""
 
-#: fleuron/widgets/settings_rows_tab.lua:57
+#: fleuron/widgets/settings_rows_tab.lua:58
 msgid "Apply to"
 msgstr ""

@@ -258,8 +258,5 @@ msgstr "Poziomo"
 msgid "Vertical"
 msgstr "Pionowo"
 
-msgid "Distance from edge"
-msgstr "Odstęp od krawędzi"
-
 msgid "Empty corner: choose an ornament in Gallery."
 msgstr "Pusty narożnik: wybierz ozdobnik w Galerii."

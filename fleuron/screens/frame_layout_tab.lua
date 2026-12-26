@@ -14,8 +14,8 @@ local FrameLayoutTab = SettingsRowsTab:extend{
 local MARGIN_CONTROLS = {
     { label = UiTexts.SPACE_ABOVE, side = "top" },
     { label = UiTexts.SPACE_BELOW, side = "bottom" },
-    { label = _("Space left"), side = "left" },
-    { label = _("Space right"), side = "right" },
+    { label = UiTexts.SPACE_LEFT, side = "left" },
+    { label = UiTexts.SPACE_RIGHT, side = "right" },
 }
 
 function FrameLayoutTab:buildRows()
@@ -32,14 +32,9 @@ function FrameLayoutTab:buildRows()
         on_change = function(size_percent) self:changeDraft(ProfileDraft.setFrameSize, size_percent) end,
     }))
     for _index, margin_control in ipairs(MARGIN_CONTROLS) do
-        table.insert(rows, self:buildStepperRow(margin_control.label, {
-            value = frame_settings.margin_percents[margin_control.side],
-            step = FrameLimits.MARGIN_STEP_PERCENT,
-            clampValue = FrameLimits.clampMargin,
-            on_change = function(margin_percent)
-                self:changeDraft(ProfileDraft.setFrameMargin, margin_control.side, margin_percent)
-            end,
-        }))
+        local side = margin_control.side
+        table.insert(rows, self:buildMarginRow(margin_control.label, frame_settings.margin_percents[side],
+            function(margin_percent) self:changeDraft(ProfileDraft.setFrameMargin, side, margin_percent) end))
     end
     return rows
 end

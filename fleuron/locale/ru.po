@@ -258,8 +258,5 @@ msgstr "По горизонтали"
 msgid "Vertical"
 msgstr "По вертикали"
 
-msgid "Distance from edge"
-msgstr "Отступ от края"
-
 msgid "Empty corner: choose an ornament in Gallery."
 msgstr "Угол пуст: выберите украшение в Галерее."

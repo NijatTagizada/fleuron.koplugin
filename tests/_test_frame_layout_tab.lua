@@ -30,6 +30,9 @@ function SettingsRowsTab:buildStepperRow(label, stepper_options)
     stepper_options.label = label
     return stepper_options
 end
+function SettingsRowsTab:buildMarginRow(label, margin_percent, on_change)
+    return { label = label, value = margin_percent, on_change = on_change }
+end
 function SettingsRowsTab:changeDraft(setValue, ...) setValue(self.draft, ...) end
 package.loaded["fleuron/widgets/settings_rows_tab"] = SettingsRowsTab
 package.loaded["fleuron/screens/frame_choice_label"] = {}

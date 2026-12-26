@@ -1,8 +1,8 @@
 -- The Corners window's Layout tab: whether Apply is for all books or this book, and the chosen corner's flips, size
--- and distance from the page's edges, with a preview of the page. An empty corner shows a hint instead of its rows.
+-- and space to its two edges of the page, with a preview of the page. An empty corner shows a hint instead of its rows.
 local CornerChoices = require("fleuron/screens/corner_choices")
+local CornerLayout = require("fleuron/core/corner_layout")
 local CornerLimits = require("fleuron/core/corner_limits")
-local FrameLimits = require("fleuron/core/frame_limits")
 local ProfileDraft = require("fleuron/core/profile_draft")
 local UiTexts = require("fleuron/screens/ui_texts")
 local SettingsRowsTab = require("fleuron/widgets/settings_rows_tab")
@@ -36,14 +36,15 @@ function CornerLayoutTab:addCornerRows(rows, corner)
             self:changeDraft(ProfileDraft.setCornerSize, self.focus_role, size_percent)
         end,
     }))
-    table.insert(rows, self:buildStepperRow(_("Distance from edge"), {
-        value = corner.margin_percent,
-        step = FrameLimits.MARGIN_STEP_PERCENT,
-        clampValue = FrameLimits.clampMargin,
-        on_change = function(margin_percent)
-            self:changeDraft(ProfileDraft.setCornerMargin, self.focus_role, margin_percent)
-        end,
-    }))
+    local position = CornerLayout.findPosition(self.focus_role)
+    table.insert(rows, self:buildMarginRow(position.is_bottom and UiTexts.SPACE_BELOW or UiTexts.SPACE_ABOVE,
+        corner.vertical_margin_percent, function(margin_percent)
+            self:changeDraft(ProfileDraft.setCornerVerticalMargin, self.focus_role, margin_percent)
+        end))
+    table.insert(rows, self:buildMarginRow(position.is_right and UiTexts.SPACE_RIGHT or UiTexts.SPACE_LEFT,
+        corner.horizontal_margin_percent, function(margin_percent)
+            self:changeDraft(ProfileDraft.setCornerHorizontalMargin, self.focus_role, margin_percent)
+        end))
 end
 
 function CornerLayoutTab:buildRows()

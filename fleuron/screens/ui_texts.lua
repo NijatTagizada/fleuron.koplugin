@@ -12,4 +12,6 @@ return {
     SIZE = _("Size"),
     SPACE_ABOVE = _("Space above"),
     SPACE_BELOW = _("Space below"),
+    SPACE_LEFT = _("Space left"),
+    SPACE_RIGHT = _("Space right"),
 }

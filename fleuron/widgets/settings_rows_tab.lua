@@ -5,6 +5,7 @@ local LeftContainer = require("ui/widget/container/leftcontainer")
 local TextWidget = require("ui/widget/textwidget")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
+local FrameLimits = require("fleuron/core/frame_limits")
 local UiMetrics = require("fleuron/screens/ui_metrics")
 local LabeledRow = require("fleuron/widgets/labeled_row")
 local PreviewGridTab = require("fleuron/widgets/preview_grid_tab")
@@ -65,6 +66,16 @@ function SettingsRowsTab:buildStepperRow(label, stepper_options)
         label = label,
         buildControl = function() return ValueStepper:new(stepper_options) end,
     }
+end
+
+-- The space between the page's edge and a frame or corner.
+function SettingsRowsTab:buildMarginRow(label, margin_percent, on_change)
+    return self:buildStepperRow(label, {
+        value = margin_percent,
+        step = FrameLimits.MARGIN_STEP_PERCENT,
+        clampValue = FrameLimits.clampMargin,
+        on_change = on_change,
+    })
 end
 
 function SettingsRowsTab:buildHintRow(text)

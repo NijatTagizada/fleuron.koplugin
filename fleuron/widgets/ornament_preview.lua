@@ -76,22 +76,20 @@ end
 -- The box the focused corner's ornament fits in, or a new ornament would when the corner is empty; nil without one.
 -- A box larger than the page ends at its edges.
 function OrnamentPreview:buildCornerMark(page_width, page_height)
-    local corners = self.ornament_settings.corners or {}
-    for _index, position in ipairs(CornerLayout.POSITIONS) do
-        if position.id == self.focus_role then
-            local corner = corners[position.id] or {}
-            local place = CornerLayout.placeImage(position, 1, 1, CornerLimits.clampSize(corner.size_percent),
-                corner.margin_percent or 0, page_width, page_height)
-            local box = Geom:new{ x = place.page_x, y = place.page_y, w = place.width, h = place.height }
-                :intersect(Geom:new{ x = 0, y = 0, w = page_width, h = page_height })
-            return DashedBox:new{
-                width = box.w,
-                height = box.h,
-                overlap_offset = { UiMetrics.BORDER + box.x, UiMetrics.BORDER + box.y },
-            }
-        end
+    local position = CornerLayout.findPosition(self.focus_role)
+    if not position then
+        return nil
     end
-    return nil
+    local corners = self.ornament_settings.corners or {}
+    local place = CornerLayout.placeImage(position, 1, 1, corners[position.id] or CornerLimits.DEFAULT_PLACEMENT,
+        page_width, page_height)
+    local box = Geom:new{ x = place.page_x, y = place.page_y, w = place.width, h = place.height }
+        :intersect(Geom:new{ x = 0, y = 0, w = page_width, h = page_height })
+    return DashedBox:new{
+        width = box.w,
+        height = box.h,
+        overlap_offset = { UiMetrics.BORDER + box.x, UiMetrics.BORDER + box.y },
+    }
 end
 
 -- The same for any size and margins of the frame or corners, as they do not move the book's text either.

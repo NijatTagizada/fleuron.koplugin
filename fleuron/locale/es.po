@@ -258,8 +258,5 @@ msgstr "Horizontal"
 msgid "Vertical"
 msgstr "Vertical"
 
-msgid "Distance from edge"
-msgstr "Distancia al borde"
-
 msgid "Empty corner: choose an ornament in Gallery."
 msgstr "Esquina vacía: elija un ornamento en la Galería."

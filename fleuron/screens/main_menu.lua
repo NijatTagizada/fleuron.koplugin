@@ -60,7 +60,7 @@ function MainMenu.buildMenuItem(menu_text, menu_actions)
         sub_item_table = {
             buildSubmenuItem(addSubmenuArrow(UiTexts.PRESETS), "presets", menu_actions.openSettingsWindow),
             buildSubmenuItem(addSubmenuArrow(UiTexts.FRAME), "frame", menu_actions.openFrameWindow),
-            buildSubmenuItem(addSubmenuArrow(UiTexts.CORNERS), nil, menu_actions.openCornersWindow),
+            buildSubmenuItem(addSubmenuArrow(UiTexts.CORNERS), "corners", menu_actions.openCornersWindow),
             settings_item,
             buildSubmenuItem(_("Check for updates"), "check_for_updates", menu_actions.checkForUpdates),
             buildSubmenuItem(_("About"), "about", menu_actions.openAboutDialog),

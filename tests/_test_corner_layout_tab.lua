@@ -31,6 +31,9 @@ function SettingsRowsTab:buildStepperRow(label, stepper_options)
     stepper_options.label = label
     return stepper_options
 end
+function SettingsRowsTab:buildMarginRow(label, margin_percent, on_change)
+    return { label = label, value = margin_percent, on_change = on_change }
+end
 function SettingsRowsTab:changeDraft(setValue, ...) setValue(self.draft, ...) end
 package.loaded["fleuron/widgets/settings_rows_tab"] = SettingsRowsTab
 package.loaded["libs/libkoreader-lfs"] = {}
@@ -84,10 +87,11 @@ end)
 
 runTest("each row changes the chosen corner only", function()
     local tab = buildTab({
-        top_left = { corner_id = "rc_01", margin_percent = 1 },
-        top_right = { corner_id = "rc_01", size_percent = 40, margin_percent = 2, is_flipped_vertically = true },
+        top_left = { corner_id = "rc_01", horizontal_margin_percent = 1 },
+        top_right = { corner_id = "rc_01", size_percent = 40, horizontal_margin_percent = 2,
+            vertical_margin_percent = 4, is_flipped_vertically = true },
     }, "top_right")
-    assertEqual(describeRows(tab), "scope, Flip, Size 40, Distance from edge 2")
+    assertEqual(describeRows(tab), "scope, Flip, Size 40, Space above 4, Space right 2")
     local rows = tab:buildRows()
     local horizontal_choice, vertical_choice = rows[2].choices[1], rows[2].choices[2]
     assertEqual(horizontal_choice.is_selected, false)
@@ -96,14 +100,28 @@ runTest("each row changes the chosen corner only", function()
     vertical_choice.callback()
     rows[3].on_change(55)
     rows[4].on_change(7)
+    rows[5].on_change(9)
     local corners = tab.draft:getOrnamentSettings().corners
     assertEqual(corners.top_right.is_flipped_horizontally, true)
     assertEqual(corners.top_right.is_flipped_vertically, false)
     assertEqual(corners.top_right.size_percent, 55)
-    assertEqual(corners.top_right.margin_percent, 7)
+    assertEqual(corners.top_right.vertical_margin_percent, 7)
+    assertEqual(corners.top_right.horizontal_margin_percent, 9)
     assertEqual(corners.top_left.is_flipped_horizontally, false, "other corner:")
     assertEqual(corners.top_left.size_percent, 30, "other corner:")
-    assertEqual(corners.top_left.margin_percent, 1, "other corner:")
+    assertEqual(corners.top_left.horizontal_margin_percent, 1, "other corner:")
+    assertEqual(corners.top_left.vertical_margin_percent, 0, "other corner:")
+end)
+
+runTest("the space rows are named after the two edges of the chosen corner", function()
+    local corners = {
+        top_left = { corner_id = "rc_01" },
+        bottom_left = { corner_id = "rc_01" },
+        bottom_right = { corner_id = "rc_01" },
+    }
+    assertEqual(describeRows(buildTab(corners, "top_left")), "scope, Flip, Size 30, Space above 0, Space left 0")
+    assertEqual(describeRows(buildTab(corners, "bottom_left")), "scope, Flip, Size 30, Space below 0, Space left 0")
+    assertEqual(describeRows(buildTab(corners, "bottom_right")), "scope, Flip, Size 30, Space below 0, Space right 0")
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

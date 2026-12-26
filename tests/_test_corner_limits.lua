@@ -24,10 +24,12 @@ local FRAME_ID = "rf_19"
 
 runTest("values inside the limits are copied without sharing tables", function()
     local saved_corners = {
-        bottom_left = { corner_id = "rc_01", size_percent = 80, margin_percent = 4, is_flipped_vertically = true },
+        bottom_left = { corner_id = "rc_01", size_percent = 80, horizontal_margin_percent = 4,
+            vertical_margin_percent = 7, is_flipped_vertically = true },
     }
     local corners = CornerLimits.clampCorners(saved_corners)
-    assertEqual(corners.bottom_left.margin_percent, 4)
+    assertEqual(corners.bottom_left.horizontal_margin_percent, 4)
+    assertEqual(corners.bottom_left.vertical_margin_percent, 7)
     assertEqual(corners.bottom_left.corner_id, "rc_01")
     assertEqual(corners.bottom_left.size_percent, 80)
     assertEqual(corners.bottom_left.is_flipped_horizontally, false)
@@ -43,14 +45,23 @@ runTest("sizes are rounded and moved inside the limits, a missing one gets the d
     assertEqual(CornerLimits.clampSize(nil), 30)
 end)
 
+runTest("an ornament in an empty corner gets the default placement", function()
+    local corner = CornerLimits.clampCorners({ top_left = { corner_id = "rc_01" } }).top_left
+    for field_name, value in pairs(CornerLimits.DEFAULT_PLACEMENT) do
+        assertEqual(corner[field_name], value, field_name)
+    end
+end)
+
 runTest("broken corners are left out, the others stay", function()
     local corners = CornerLimits.clampCorners({
         top_left = { corner_id = "rc_40" },
         top_right = "broken",
         bottom_left = { corner_id = {} },
-        bottom_right = { corner_id = "hm_007", margin_percent = "broken", is_flipped_horizontally = "yes" },
+        bottom_right = { corner_id = "hm_007", horizontal_margin_percent = "broken",
+            vertical_margin_percent = 50, is_flipped_horizontally = "yes" },
     })
-    assertEqual(corners.bottom_right.margin_percent, 0)
+    assertEqual(corners.bottom_right.horizontal_margin_percent, 0)
+    assertEqual(corners.bottom_right.vertical_margin_percent, 10)
     assertEqual(corners.top_left, nil)
     assertEqual(corners.top_right, nil)
     assertEqual(corners.bottom_left, nil)
@@ -61,7 +72,7 @@ end)
 runTest("no settings, broken settings and no known corner give nil", function()
     assertEqual(CornerLimits.clampCorners(nil), nil)
     assertEqual(CornerLimits.clampCorners("broken"), nil)
-    assertEqual(CornerLimits.clampCorners({ top_left = { corner_id = "rc_99", margin_percent = 3 } }), nil)
+    assertEqual(CornerLimits.clampCorners({ top_left = { corner_id = "rc_99" } }), nil)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

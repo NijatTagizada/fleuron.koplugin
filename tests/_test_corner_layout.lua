@@ -19,11 +19,19 @@ local function assertEqual(actual_value, expected_value, context)
     end
 end
 
-local function describePlaces(image_width, image_height, size_percent, margin_percent, page_width, page_height)
+local function buildSettings(size_percent, horizontal_margin_percent, vertical_margin_percent)
+    return {
+        size_percent = size_percent,
+        horizontal_margin_percent = horizontal_margin_percent,
+        vertical_margin_percent = vertical_margin_percent,
+    }
+end
+
+local function describePlaces(image_width, image_height, corner_settings, page_width, page_height)
     local descriptions = {}
     for _index, position in ipairs(CornerLayout.POSITIONS) do
-        local place = CornerLayout.placeImage(position, image_width, image_height, size_percent, margin_percent,
-            page_width, page_height)
+        local place = CornerLayout.placeImage(position, image_width, image_height, corner_settings, page_width,
+            page_height)
         table.insert(descriptions, position.id .. " " .. place.page_x .. "," .. place.page_y .. " "
             .. place.width .. "x" .. place.height)
     end
@@ -31,17 +39,25 @@ local function describePlaces(image_width, image_height, size_percent, margin_pe
 end
 
 runTest("an image touches both edges of its corner", function()
-    assertEqual(describePlaces(600, 300, 50, 0, 600, 800),
+    assertEqual(describePlaces(600, 300, buildSettings(50, 0, 0), 600, 800),
         "top_left 0,0 300x150; top_right 300,0 300x150; bottom_left 0,650 300x150; bottom_right 300,650 300x150")
 end)
 
-runTest("the margin moves every corner inwards, by the page's short side", function()
-    assertEqual(describePlaces(300, 600, 50, 10, 800, 600),
-        "top_left 60,60 150x300; top_right 590,60 150x300; bottom_left 60,240 150x300; bottom_right 590,240 150x300")
+runTest("each margin moves the corner away from its own edge, by the page's short side", function()
+    assertEqual(describePlaces(300, 600, buildSettings(50, 10, 5), 800, 600),
+        "top_left 60,30 150x300; top_right 590,30 150x300; bottom_left 60,270 150x300; bottom_right 590,270 150x300")
+end)
+
+runTest("a corner is found by its id", function()
+    local position = CornerLayout.findPosition("bottom_left")
+    assertEqual(position.is_right, false)
+    assertEqual(position.is_bottom, true)
+    assertEqual(CornerLayout.findPosition("headpiece"), nil)
+    assertEqual(CornerLayout.findPosition(nil), nil)
 end)
 
 runTest("a small image is enlarged to the wanted size", function()
-    assertEqual(describePlaces(100, 100, 50, 0, 600, 800):match("^top_left [%d,]+ (%d+x%d+)"), "300x300")
+    assertEqual(describePlaces(100, 100, buildSettings(50, 0, 0), 600, 800):match("^top_left [%d,]+ (%d+x%d+)"), "300x300")
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

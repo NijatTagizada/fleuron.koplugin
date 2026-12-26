@@ -75,15 +75,14 @@ runTest("each submenu entry carries its icon", function()
     local submenu_items = MainMenu.buildMenuItem(MENU_TEXT, buildMenuActions(nil, true).actions).sub_item_table
     assertEqual(submenu_items[1].fleuron_icon, "presets")
     assertEqual(submenu_items[2].fleuron_icon, "frame")
+    assertEqual(submenu_items[3].fleuron_icon, "corners")
     assertEqual(submenu_items[4].fleuron_icon, "settings")
     assertEqual(submenu_items[5].fleuron_icon, "check_for_updates")
     assertEqual(submenu_items[6].fleuron_icon, "about")
     for _index, submenu_item in ipairs(submenu_items) do
-        if submenu_item.fleuron_icon then
-            local icon_file = io.open("fleuron/icons/" .. submenu_item.fleuron_icon .. ".svg", "r")
-            assertEqual(icon_file ~= nil, true, submenu_item.fleuron_icon)
-            icon_file:close()
-        end
+        local icon_file = io.open("fleuron/icons/" .. tostring(submenu_item.fleuron_icon) .. ".svg", "r")
+        assertEqual(icon_file ~= nil, true, submenu_item.text)
+        icon_file:close()
     end
 end)
 

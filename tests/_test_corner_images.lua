@@ -92,25 +92,33 @@ end
 
 runTest("each corner is flipped by its own settings", function()
     assertEqual(describeDrawings({
-        top_left = { corner_id = "rc_01", size_percent = 20, margin_percent = 0 },
-        top_right = { corner_id = "rc_01", size_percent = 20, margin_percent = 0, is_flipped_horizontally = true },
-        bottom_left = { corner_id = "rc_01", size_percent = 20, margin_percent = 0, is_flipped_vertically = true },
-        bottom_right = { corner_id = "rc_01", size_percent = 20, margin_percent = 0, is_flipped_horizontally = true,
+        top_left = { corner_id = "rc_01", size_percent = 20, horizontal_margin_percent = 0,
+            vertical_margin_percent = 0 },
+        top_right = { corner_id = "rc_01", size_percent = 20, horizontal_margin_percent = 0,
+            vertical_margin_percent = 0, is_flipped_horizontally = true },
+        bottom_left = { corner_id = "rc_01", size_percent = 20, horizontal_margin_percent = 0,
+            vertical_margin_percent = 0, is_flipped_vertically = true },
+        bottom_right = { corner_id = "rc_01", size_percent = 20, horizontal_margin_percent = 0,
+            vertical_margin_percent = 0, is_flipped_horizontally = true,
             is_flipped_vertically = true },
     }), "0,0 ab/cd; 8,0 ba/dc; 0,18 cd/ab; 8,18 dc/ba")
 end)
 
-runTest("each corner has its own distance from the edges", function()
+runTest("each corner has its own distance from each of its edges", function()
     assertEqual(describeDrawings({
-        top_left = { corner_id = "rc_01", size_percent = 20, margin_percent = 10 },
-        bottom_right = { corner_id = "rc_01", size_percent = 20, margin_percent = 30 },
-    }), "1,1 ab/cd; 5,15 ab/cd")
+        top_left = { corner_id = "rc_01", size_percent = 20, horizontal_margin_percent = 10,
+            vertical_margin_percent = 20 },
+        bottom_right = { corner_id = "rc_01", size_percent = 20, horizontal_margin_percent = 30,
+            vertical_margin_percent = 10 },
+    }), "1,2 ab/cd; 5,17 ab/cd")
 end)
 
 runTest("a corner without settings or without a readable image stays empty", function()
     assertEqual(describeDrawings({
-        top_right = { corner_id = "rc_02", size_percent = 20, margin_percent = 0 },
-        bottom_right = { corner_id = "rc_01", size_percent = 20, margin_percent = 0 },
+        top_right = { corner_id = "rc_02", size_percent = 20, horizontal_margin_percent = 0,
+            vertical_margin_percent = 0 },
+        bottom_right = { corner_id = "rc_01", size_percent = 20, horizontal_margin_percent = 0,
+            vertical_margin_percent = 0 },
     }), "8,18 ab/cd")
     assertEqual(warning_count, 0)
 end)

@@ -1,5 +1,5 @@
 -- Allowed size of a page corner, in percent of the page's short side. Values are clamped and rounded to the step
--- wherever a profile is read. The space to the page's edge has the limits of a frame's margin.
+-- wherever a profile is read. The spaces to the page's edges have the limits of a frame's margin.
 -- Large corners may overlap: that is the user's choice.
 local CornerCatalog = require("fleuron/core/corner_catalog")
 local CornerLayout = require("fleuron/core/corner_layout")
@@ -20,6 +20,13 @@ function CornerLimits.clampSize(size_percent)
         CornerLimits.SIZE_STEP_PERCENT, SIZE_DEFAULT_PERCENT)
 end
 
+-- The size and margins an ornament gets in an empty corner.
+CornerLimits.DEFAULT_PLACEMENT = {
+    size_percent = CornerLimits.clampSize(nil),
+    horizontal_margin_percent = FrameLimits.clampMargin(nil),
+    vertical_margin_percent = FrameLimits.clampMargin(nil),
+}
+
 -- A copy of one corner's settings with every value inside the limits, or nil when there is no such corner image.
 local function clampCorner(corner_settings)
     if not ValueTypes.isTable(corner_settings) or not CornerCatalog.findImagePath(corner_settings.corner_id) then
@@ -28,7 +35,8 @@ local function clampCorner(corner_settings)
     return {
         corner_id = corner_settings.corner_id,
         size_percent = CornerLimits.clampSize(corner_settings.size_percent),
-        margin_percent = FrameLimits.clampMargin(corner_settings.margin_percent),
+        horizontal_margin_percent = FrameLimits.clampMargin(corner_settings.horizontal_margin_percent),
+        vertical_margin_percent = FrameLimits.clampMargin(corner_settings.vertical_margin_percent),
         is_flipped_horizontally = corner_settings.is_flipped_horizontally == true,
         is_flipped_vertically = corner_settings.is_flipped_vertically == true,
     }

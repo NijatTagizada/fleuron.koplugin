@@ -258,8 +258,5 @@ msgstr "Horizontaal"
 msgid "Vertical"
 msgstr "Verticaal"
 
-msgid "Distance from edge"
-msgstr "Afstand tot de rand"
-
 msgid "Empty corner: choose an ornament in Gallery."
 msgstr "Lege hoek: kies een ornament in de Galerij."
