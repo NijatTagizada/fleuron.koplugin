@@ -10,23 +10,23 @@ msgstr ""
 msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
 msgstr ""
 
-#: fleuron/core/builtin_profiles.lua:43
+#: fleuron/core/builtin_profiles.lua:44
 msgid "Classic"
 msgstr ""
 
-#: fleuron/core/builtin_profiles.lua:44
+#: fleuron/core/builtin_profiles.lua:45
 msgid "Antique"
 msgstr ""
 
-#: fleuron/core/builtin_profiles.lua:45
+#: fleuron/core/builtin_profiles.lua:46
 msgid "Modern"
 msgstr ""
 
-#: fleuron/core/builtin_profiles.lua:46
+#: fleuron/core/builtin_profiles.lua:47
 msgid "Poetry"
 msgstr ""
 
-#: fleuron/core/builtin_profiles.lua:47
+#: fleuron/core/builtin_profiles.lua:48
 msgid "Fantasy"
 msgstr ""
 

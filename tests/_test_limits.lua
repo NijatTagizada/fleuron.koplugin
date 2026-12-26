@@ -30,5 +30,11 @@ runTest("a value outside the range becomes the nearest end", function()
     assertEqual(Limits.clampToStep(1000, 50, 150, 5), 150)
 end)
 
+runTest("a value that is not a number becomes the default", function()
+    assertEqual(Limits.clampOrDefault(nil, 0, 10, 1, 4), 4)
+    assertEqual(Limits.clampOrDefault("8", 0, 10, 1, 4), 4)
+    assertEqual(Limits.clampOrDefault(80, 0, 10, 1, 4), 10)
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

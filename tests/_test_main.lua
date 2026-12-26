@@ -56,11 +56,11 @@ package.loaded["fleuron/screens/menu_icons"] = {
     install = function() menu_icon_install_count = menu_icon_install_count + 1 end,
 }
 
-local page_frame_free_count = 0
-package.loaded["fleuron/widgets/page_frame"] = {
+local page_decoration_free_count = 0
+package.loaded["fleuron/widgets/page_decoration"] = {
     new = function(_widget_class, widget)
-        widget.free = function() page_frame_free_count = page_frame_free_count + 1 end
-        widget.setFrameSettings = function(_widget, frame_settings) widget.frame_settings = frame_settings end
+        widget.free = function() page_decoration_free_count = page_decoration_free_count + 1 end
+        widget.setProfile = function(_widget, profile) widget.profile = profile or {} end
         return widget
     end,
 }
@@ -399,7 +399,7 @@ runTest("Frame opens the Frame window, and applying there shows the frame of the
     assertEqual(window.settings_store, plugin.settings_store)
     plugin.settings_store:saveCustomProfiles({ { id = "custom_1", name = "Framed", frame = { frame_id = "cf_13" } } })
     window.on_apply("custom_1", false)
-    assertEqual(plugin.page_frame.frame_settings.frame_id, "cf_13")
+    assertEqual(plugin.page_decoration.profile.frame.frame_id, "cf_13")
 end)
 
 runTest("the gesture action is named after the plugin and opens the settings window", function()
@@ -485,12 +485,12 @@ runTest("the custom ornament folder is made when a book opens", function()
     assertEqual(custom_folder_create_count, create_count_before + 1)
 end)
 
-runTest("the page frame is registered when a book opens and freed when it closes", function()
-    local free_count_before = page_frame_free_count
+runTest("the page decoration is registered when a book opens and freed when it closes", function()
+    local free_count_before = page_decoration_free_count
     local plugin, fake_ui = openBook(buildFakeSettings())
     assertEqual(fake_ui.registered_view_modules, 1)
     plugin:onCloseDocument()
-    assertEqual(page_frame_free_count, free_count_before + 1)
+    assertEqual(page_decoration_free_count, free_count_before + 1)
 end)
 
 runTest("a profile with only a page frame does not scan the book; adding an ornament does", function()
@@ -516,13 +516,13 @@ runTest("the page frame follows the book's profile", function()
     G_reader_settings:saveSetting(GLOBAL_SETTINGS_KEY, { custom_profiles = { framed_profile } })
     local doc_settings = buildFakeSettings()
     local plugin = openBook(doc_settings)
-    assertEqual(plugin.page_frame.frame_settings, nil, "no profile:")
+    assertEqual(plugin.page_decoration.profile.frame, nil, "no profile:")
     plugin:applyChoice(framed_profile.id, false)
-    assertEqual(plugin.page_frame.frame_settings.frame_id, "rf_19")
-    assertEqual(plugin.page_frame.frame_settings.size_percent, 80)
-    assertEqual(openBook(doc_settings).page_frame.frame_settings.frame_id, "rf_19", "reopened:")
+    assertEqual(plugin.page_decoration.profile.frame.frame_id, "rf_19")
+    assertEqual(plugin.page_decoration.profile.frame.size_percent, 80)
+    assertEqual(openBook(doc_settings).page_decoration.profile.frame.frame_id, "rf_19", "reopened:")
     plugin:applyChoice(CLASSIC_PROFILE_ID, false)
-    assertEqual(plugin.page_frame.frame_settings, nil, "profile without a frame:")
+    assertEqual(plugin.page_decoration.profile.frame, nil, "profile without a frame:")
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

@@ -1,29 +1,16 @@
--- A frame for a page of width x height, built once from the pieces of its image and kept until free().
--- Building never raises: a broken image draws nothing.
+-- The frame of a page, built from the pieces of its image. An image that cannot be read draws nothing.
 -- image_path: the frame's large image, or its small copy for a small page (faster to decode).
 -- The PNGs are saved as gray with alpha, so they decode to the small gray-and-alpha buffer type.
 local Blitbuffer = require("ffi/blitbuffer")
 local RenderImage = require("ui/renderimage")
-local Widget = require("ui/widget/widget")
 local FrameCatalog = require("fleuron/core/frame_catalog")
 local NineSliceLayout = require("fleuron/core/nine_slice_layout")
-local PluginLogger = require("fleuron/core/plugin_logger")
+local PageDrawings = require("fleuron/widgets/page_drawings")
 
-local FrameImage = Widget:extend{
-    width = nil,
-    height = nil,
+local FrameImage = PageDrawings:extend{
     frame_settings = nil,
     image_path = nil,
 }
-
-function FrameImage:init()
-    self.drawings = {}
-    local is_built, error_message = pcall(self.buildDrawings, self)
-    if not is_built then
-        PluginLogger.warn("could not build the page frame:", error_message)
-        self:free()
-    end
-end
 
 -- The part of the image a tile shows. Tiles are measured in the large image; image_scale is the size of this one.
 local function cutTile(image, tile, image_scale)
@@ -53,23 +40,10 @@ function FrameImage:buildDrawings()
     local image_scale = image:getWidth() / frame.image_width
     for _index, piece in ipairs(NineSliceLayout.listPieces(frame, self.frame_settings, self.width, self.height)) do
         local buffer = Blitbuffer.new(piece.width, piece.height, image:getType())
-        table.insert(self.drawings, { buffer = buffer, page_x = piece.page_x, page_y = piece.page_y })
+        self:addDrawing(buffer, piece.page_x, piece.page_y)
         drawTiles(buffer, image, piece.tiles, image_scale)
     end
     image:free()
-end
-
-function FrameImage:paintTo(blitbuffer, left, top)
-    for _index, drawing in ipairs(self.drawings) do
-        blitbuffer:pmulalphablitFrom(drawing.buffer, left + drawing.page_x, top + drawing.page_y)
-    end
-end
-
-function FrameImage:free()
-    for _index, drawing in ipairs(self.drawings) do
-        drawing.buffer:free()
-    end
-    self.drawings = {}
 end
 
 return FrameImage

@@ -41,6 +41,7 @@ local function setOrnaments(profile, ornaments)
         profile[role] = ornaments[role]
     end
     profile.frame = ornaments.frame
+    profile.corners = ornaments.corners
 end
 
 local function findFreeProfileId(custom_profiles)
@@ -52,7 +53,8 @@ local function findFreeProfileId(custom_profiles)
     return CUSTOM_PROFILE_ID_PREFIX .. profile_number
 end
 
--- ornaments: { headpiece = ..., tailpiece = ..., frame = ... }, each may be nil. Returns the new profile's id.
+-- ornaments: { headpiece = ..., tailpiece = ..., frame = ..., corners = ... }, each may be nil.
+-- Returns the new profile's id.
 function CustomProfiles.saveNewProfile(settings_store, name, ornaments)
     local custom_profiles = settings_store:readCustomProfiles()
     local profile_id = findFreeProfileId(custom_profiles)

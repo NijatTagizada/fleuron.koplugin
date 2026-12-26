@@ -7,7 +7,7 @@
 --   a headpiece or tailpiece is active and the book was never scanned or its TOC changed since, find its chapters,
 --   save them in the book's settings and re-render with the ornaments.
 -- - Menu row: opens a submenu; its settings and Frame windows save an applied choice; the book is re-rendered when
---   the CSS changes and gets the profile's page frame.
+--   the CSS changes and gets the profile's page frame or corners.
 -- - Gesture action: opens the settings window from a gesture, a hotkey or a KOReader profile.
 -- - Night mode with "Invert Images" on uses night versions of the ornament images; when either changes, the CSS is
 --   rebuilt. "Invert Images" sends no event to plugins (ReaderTypeset handles it), only the UpdatePos after it.
@@ -20,11 +20,10 @@ local AboutDialog = require("fleuron/screens/about_dialog")
 local ActiveChoice = require("fleuron/core/active_choice")
 local ChapterLocator = require("fleuron/core/chapter_locator")
 local CustomOrnamentFolder = require("fleuron/core/custom_ornament_folder")
-local FrameLimits = require("fleuron/core/frame_limits")
 local FrameWindow = require("fleuron/screens/frame_window")
 local MainMenu = require("fleuron/screens/main_menu")
 local MenuIcons = require("fleuron/screens/menu_icons")
-local PageFrame = require("fleuron/widgets/page_frame")
+local PageDecoration = require("fleuron/widgets/page_decoration")
 local ProfileCss = require("fleuron/core/profile_css")
 local SettingsStore = require("fleuron/core/settings_store")
 local SettingsWindow = require("fleuron/screens/settings_window")
@@ -56,14 +55,14 @@ function Fleuron:init()
     MenuIcons.install()
     CustomOrnamentFolder.createFolder()
     self.ui.menu:registerToMainMenu(self)
-    self.page_frame = PageFrame:new{}
-    self:applyPageFrame(profile)
-    self.ui.view:registerViewModule("fleuron_page_frame", self.page_frame)
+    self.page_decoration = PageDecoration:new{}
+    self.page_decoration:setProfile(profile)
+    self.ui.view:registerViewModule("fleuron_page_decoration", self.page_decoration)
 end
 
 function Fleuron:onCloseDocument()
-    if self.page_frame then
-        self.page_frame:free()
+    if self.page_decoration then
+        self.page_decoration:free()
     end
 end
 
@@ -151,14 +150,10 @@ function Fleuron:refreshOrnaments()
     self:applyOrnamentCss(profile)
 end
 
-function Fleuron:applyPageFrame(profile)
-    self.page_frame:setFrameSettings(FrameLimits.clampFrame(profile and profile.frame))
-end
-
--- The book is painted again anyway when the window that changed the choice closes, so a new frame shows without a
--- re-render.
+-- The book is painted again anyway when the window that changed the choice closes, so a new frame or corner shows
+-- without a re-render.
 function Fleuron:showActiveProfile()
-    self:applyPageFrame(self:findActiveProfile())
+    self.page_decoration:setProfile(self:findActiveProfile())
     self:refreshOrnaments()
 end
 

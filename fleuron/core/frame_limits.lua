@@ -15,21 +15,14 @@ local SIZE_DEFAULT_PERCENT = 60
 local MARGIN_MINIMUM_PERCENT = 0
 local MARGIN_MAXIMUM_PERCENT = 10
 
-local function clampPercent(percent, minimum, maximum, step, default)
-    if not ValueTypes.isNumber(percent) then
-        return default
-    end
-    return Limits.clampToStep(percent, minimum, maximum, step)
-end
-
 function FrameLimits.clampSize(size_percent)
-    return clampPercent(size_percent, SIZE_MINIMUM_PERCENT, SIZE_MAXIMUM_PERCENT, FrameLimits.SIZE_STEP_PERCENT,
-        SIZE_DEFAULT_PERCENT)
+    return Limits.clampOrDefault(size_percent, SIZE_MINIMUM_PERCENT, SIZE_MAXIMUM_PERCENT,
+        FrameLimits.SIZE_STEP_PERCENT, SIZE_DEFAULT_PERCENT)
 end
 
 function FrameLimits.clampMargin(margin_percent)
-    return clampPercent(margin_percent, MARGIN_MINIMUM_PERCENT, MARGIN_MAXIMUM_PERCENT, FrameLimits.MARGIN_STEP_PERCENT,
-        MARGIN_MINIMUM_PERCENT)
+    return Limits.clampOrDefault(margin_percent, MARGIN_MINIMUM_PERCENT, MARGIN_MAXIMUM_PERCENT,
+        FrameLimits.MARGIN_STEP_PERCENT, MARGIN_MINIMUM_PERCENT)
 end
 
 -- A copy of a profile's frame settings with every value inside the limits, or nil when there is no such frame.

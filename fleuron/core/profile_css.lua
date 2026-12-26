@@ -23,7 +23,7 @@ local function buildOrnamentStyle(ornament_settings, is_inverting_images)
     return ornament_style
 end
 
--- True when the profile has ornaments at the chapters, not only a page frame.
+-- True when the profile has ornaments at the chapters, not only a page frame or corners.
 function ProfileCss.needsChapters(profile)
     for _index, role in ipairs(OrnamentRole.ALL) do
         if profile[role] then

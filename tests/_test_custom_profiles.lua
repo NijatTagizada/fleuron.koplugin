@@ -72,6 +72,13 @@ runTest("ornaments of a custom profile are replaced", function()
     assertEqual(settings_store.save_count, 1)
 end)
 
+runTest("the page corners are saved with the ornaments", function()
+    local corners = { top_left = { corner_id = "rc_01" } }
+    local settings_store = buildSettingsStore({})
+    CustomProfiles.saveNewProfile(settings_store, "Corners", { corners = corners })
+    assertEqual(settings_store.custom_profiles[1].corners, corners)
+end)
+
 runTest("the page frame is saved with the ornaments and removed when there is none", function()
     local frame = { frame_id = "rf_19" }
     local settings_store = buildSettingsStore({})
