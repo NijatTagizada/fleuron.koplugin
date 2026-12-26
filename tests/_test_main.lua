@@ -44,11 +44,16 @@ package.loaded["fleuron/screens/update_flow"] = {
 }
 local fake_screen = { night_mode = false }
 package.loaded["device"] = { screen = fake_screen }
-local custom_folder_create_count = 0
+local created_folder_names = {}
+local function stubCustomFolder(folder_name)
+    return {
+        createFolder = function() table.insert(created_folder_names, folder_name) end,
+        findImagePath = function() return nil end,
+    }
+end
 package.loaded["fleuron/core/custom_ornament_folder"] = {
-    createFolder = function() custom_folder_create_count = custom_folder_create_count + 1 end,
-    findImagePath = function() return nil end,
-    listOrnamentIds = function() return {} end,
+    ORNAMENTS = stubCustomFolder("ornaments"),
+    CORNERS = stubCustomFolder("corners"),
 }
 package.loaded["fleuron/core/night_ornament_image"] = {
     findPngBase64 = function(ornament_id) return "NIGHT_" .. ornament_id end,
@@ -503,10 +508,10 @@ runTest("menu icons are installed when a book opens", function()
     assertEqual(menu_icon_install_count, install_count_before + 1)
 end)
 
-runTest("the custom ornament folder is made when a book opens", function()
-    local create_count_before = custom_folder_create_count
+runTest("the folders for the user's own ornaments and corners are made when a book opens", function()
+    created_folder_names = {}
     openBook(buildFakeSettings())
-    assertEqual(custom_folder_create_count, create_count_before + 1)
+    assertEqual(table.concat(created_folder_names, " "), "ornaments corners")
 end)
 
 runTest("the page decoration is registered when a book opens and freed when it closes", function()

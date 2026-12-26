@@ -1,7 +1,7 @@
 -- An ornament image scaled to fit a box without stretching, centered in it on a white ground.
 -- With no image_path, or a box with no room, nothing is drawn.
--- In night mode a built-in ornament is inverted with the screen, as in the book, so no light box stays behind it. The
--- user's own keeps its colors, and so a light box.
+-- In night mode an ornament or corner is inverted with the screen, as in the book, so no light box stays behind it. The
+-- user's own headpieces and tailpieces keep their colors, and so a light box.
 local Blitbuffer = require("ffi/blitbuffer")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local Geom = require("ui/geometry")
@@ -23,7 +23,7 @@ function OrnamentImage:init()
             height = self.height,
             scale_factor = 0,
             alpha = true,
-            original_in_nightmode = not OrnamentCatalog.isBuiltinImagePath(self.image_path),
+            original_in_nightmode = OrnamentCatalog.isCustomImagePath(self.image_path),
         }
     end
 end

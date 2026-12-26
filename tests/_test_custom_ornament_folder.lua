@@ -6,9 +6,12 @@ local function makeTemporaryFolder()
     return folder_path
 end
 
-local function writeFile(file_path)
-    local file = assert(io.open(file_path, "w"))
-    file:write("image")
+local PNG_BYTES = "\137PNG\r\n\26\nimage"
+local JPG_BYTES = "\255\216\255\224image"
+
+local function writeFile(file_path, file_content)
+    local file = assert(io.open(file_path, "wb"))
+    file:write(file_content or PNG_BYTES)
     file:close()
 end
 
@@ -18,6 +21,7 @@ end
 
 local SETTINGS_FOLDER = makeTemporaryFolder()
 local ORNAMENT_FOLDER = SETTINGS_FOLDER .. "/fleuron/ornaments/"
+local CORNER_FOLDER = SETTINGS_FOLDER .. "/fleuron/corners/"
 local warned_messages = {}
 local is_make_path_failing = false
 
@@ -49,6 +53,7 @@ package.loaded["util"] = {
 }
 
 local CustomOrnamentFolder = dofile("fleuron/core/custom_ornament_folder.lua")
+local ornaments, corners = CustomOrnamentFolder.ORNAMENTS, CustomOrnamentFolder.CORNERS
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -69,19 +74,21 @@ local function assertEqual(actual_value, expected_value, context)
 end
 
 runTest("a missing folder lists no ornaments", function()
-    assertEqual(#CustomOrnamentFolder.listOrnamentIds(), 0)
+    assertEqual(#ornaments:listOrnamentIds(), 0)
 end)
 
 runTest("a folder that cannot be made is logged", function()
     is_make_path_failing = true
-    CustomOrnamentFolder.createFolder()
+    ornaments:createFolder()
     is_make_path_failing = false
     assertEqual(#warned_messages, 1)
     assertEqual(warned_messages[1]:find("read-only", 1, true) ~= nil, true, warned_messages[1])
 end)
 
-runTest("the folder is made in the settings folder", function()
-    CustomOrnamentFolder.createFolder()
+runTest("each folder is made in the settings folder", function()
+    ornaments:createFolder()
+    corners:createFolder()
+    assertEqual(os.execute('test -d "' .. CORNER_FOLDER .. '"'), 0)
     assertEqual(os.execute('test -d "' .. ORNAMENT_FOLDER .. '"'), 0)
 end)
 
@@ -93,22 +100,22 @@ runTest("only image files are listed, sorted by file name, each with its own id"
     os.execute('mkdir -p "' .. ORNAMENT_FOLDER .. 'folder.png"')
 
     local expected_file_names = { "PHOTO.JPEG", "leaf.jpg", "leaf.png", "my leaf.png", "my_leaf.png", "çiçek.png" }
-    local ornament_ids = CustomOrnamentFolder.listOrnamentIds()
+    local ornament_ids = ornaments:listOrnamentIds()
     assertEqual(#ornament_ids, #expected_file_names)
     for index, file_name in ipairs(expected_file_names) do
-        assertEqual(CustomOrnamentFolder.findImagePath(ornament_ids[index]), ORNAMENT_FOLDER .. file_name, file_name)
+        assertEqual(ornaments:findImagePath(ornament_ids[index]), ORNAMENT_FOLDER .. file_name, file_name)
     end
 end)
 
 runTest("the id is the prefix and the file name in hex", function()
-    assertEqual(CustomOrnamentFolder.findImagePath("custom_6c6561662e706e67"), ORNAMENT_FOLDER .. "leaf.png")
+    assertEqual(ornaments:findImagePath("custom_6c6561662e706e67"), ORNAMENT_FOLDER .. "leaf.png")
 end)
 
 runTest("the display name is the file name without its extension", function()
-    assertEqual(CustomOrnamentFolder.findDisplayName("custom_" .. encodeHex("my.leaf.png")), "my.leaf")
-    assertEqual(CustomOrnamentFolder.findDisplayName("custom_" .. encodeHex("çiçek.JPEG")), "çiçek")
-    assertEqual(CustomOrnamentFolder.findDisplayName("vd_36"), nil)
-    assertEqual(CustomOrnamentFolder.findDisplayName(nil), nil)
+    assertEqual(ornaments:findDisplayName("custom_" .. encodeHex("my.leaf.png")), "my.leaf")
+    assertEqual(ornaments:findDisplayName("custom_" .. encodeHex("çiçek.JPEG")), "çiçek")
+    assertEqual(ornaments:findDisplayName("vd_36"), nil)
+    assertEqual(ornaments:findDisplayName(nil), nil)
 end)
 
 runTest("ids that are not custom, broken or unsafe have no path", function()
@@ -121,8 +128,40 @@ runTest("ids that are not custom, broken or unsafe have no path", function()
         "custom_" .. encodeHex("folder.png"),
         "custom_" .. encodeHex("../outside.png"),
     }) do
-        assertEqual(CustomOrnamentFolder.findImagePath(ornament_id), nil, tostring(ornament_id))
+        assertEqual(ornaments:findImagePath(ornament_id), nil, tostring(ornament_id))
     end
+end)
+
+runTest("a file that is not a PNG or JPG inside is left out", function()
+    local broken_file_names = { "empty.png", "text.png", "cut.jpg" }
+    writeFile(CORNER_FOLDER .. "empty.png", "")
+    writeFile(CORNER_FOLDER .. "text.png", "this is not an image")
+    writeFile(CORNER_FOLDER .. "cut.jpg", JPG_BYTES:sub(1, 1))
+    assertEqual(#corners:listOrnamentIds(), 0)
+    for _index, file_name in ipairs(broken_file_names) do
+        assertEqual(corners:findImagePath("custom_" .. encodeHex(file_name)), nil, file_name)
+    end
+end)
+
+runTest("a JPG and a JPG named .png are images", function()
+    writeFile(CORNER_FOLDER .. "photo.jpg", JPG_BYTES)
+    writeFile(CORNER_FOLDER .. "photo.png", JPG_BYTES)
+    assertEqual(#corners:listOrnamentIds(), 2)
+end)
+
+runTest("each folder finds only its own images", function()
+    local corner_id = "custom_" .. encodeHex("photo.jpg")
+    assertEqual(corners:findImagePath(corner_id), CORNER_FOLDER .. "photo.jpg")
+    assertEqual(ornaments:findImagePath(corner_id), nil)
+end)
+
+runTest("the user's images come before the built-in ones, whose list stays the same", function()
+    local builtin_ids = { "fc_01", "fc_02" }
+    local corner_ids = corners:listWithBuiltinIds(builtin_ids)
+    assertEqual(#corner_ids, 4)
+    assertEqual(corner_ids[1], "custom_" .. encodeHex("photo.jpg"))
+    assertEqual(corner_ids[3], "fc_01")
+    assertEqual(#builtin_ids, 2)
 end)
 
 os.execute('rm -rf "' .. SETTINGS_FOLDER .. '"')

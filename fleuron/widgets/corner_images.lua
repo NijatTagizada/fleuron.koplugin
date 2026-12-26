@@ -1,5 +1,5 @@
 -- The ornaments in the corners of a page, each scaled and flipped once. A corner without settings, or with an image
--- that cannot be read, stays empty.
+-- that is missing or cannot be read, stays empty.
 -- corners_settings: for each id of CornerLayout.POSITIONS corner_id, size_percent, horizontal_margin_percent,
 -- vertical_margin_percent, is_flipped_horizontally and is_flipped_vertically.
 local Blitbuffer = require("ffi/blitbuffer")
@@ -30,7 +30,8 @@ local function flipImage(image, is_horizontal)
 end
 
 function CornerImages:buildCorner(position, corner_settings)
-    local image = RenderImage:renderImageFile(CornerCatalog.findImagePath(corner_settings.corner_id))
+    local image_path = CornerCatalog.findImagePath(corner_settings.corner_id)
+    local image = image_path and RenderImage:renderImageFile(image_path)
     if not image then
         return
     end

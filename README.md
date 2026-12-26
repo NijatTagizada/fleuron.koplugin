@@ -74,6 +74,14 @@ The frame and corners are saved in the same profile as the headpiece and tailpie
 - **Size:** a few hundred pixels wide is enough. A large image slows down opening a book, even more in night mode.
 - **Transparency:** a PNG with a transparent background fits any page; a JPG always has a background. For night mode, draw the lines in pure black: they turn white with the text, while other colors stay as they are.
 
+### Your own corners
+
+- **Where:** put PNG or JPG images in `settings/fleuron/corners/`, next to the `ornaments` folder above (on Kobo: `/mnt/onboard/.adds/koreader/settings/fleuron/corners/`). Fleuron creates this folder too.
+- **In Gallery:** in the Corners window your images come first, named after their file; the category **Mine** shows only them. New files show up without restarting KOReader.
+- **Direction:** draw the image for the top left corner. For the other corners, turn it with the horizontal and vertical flip in Layout.
+- **Size:** a few hundred pixels wide is enough.
+- **Transparency:** use a PNG with a transparent background; any other background, as in a JPG, covers the text under it. For night mode, draw the lines in pure black: they turn white with the text. Other colors are inverted too.
+
 ### Open it with a gesture
 
 Open a book, then go to **Settings** (the gear icon) → **Taps and gestures** → **Gesture manager**, pick a gesture → **General** → **Fleuron: Ornaments**, **Fleuron: Frame** or **Fleuron: Corners**. The gesture then opens that window while you read; each window can have its own gesture.

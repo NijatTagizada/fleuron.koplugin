@@ -17,8 +17,7 @@ package.loaded["libs/libkoreader-lfs"] = {
 }
 package.loaded["ffi/sha2"] = { bin_to_base64 = function(binary_string) return "PNG" .. #binary_string end }
 package.loaded["fleuron/core/custom_ornament_folder"] = {
-    findImagePath = function() return nil end,
-    listOrnamentIds = function() return {} end,
+    ORNAMENTS = { findImagePath = function() return nil end },
 }
 local OrnamentCatalog = dofile("fleuron/core/ornament_catalog.lua")
 local BuiltinProfiles = dofile("fleuron/core/builtin_profiles.lua")

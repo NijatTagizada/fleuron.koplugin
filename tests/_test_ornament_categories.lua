@@ -1,7 +1,7 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_ornament_categories.lua`.
 local custom_ornament_ids = {}
 package.loaded["fleuron/core/custom_ornament_folder"] = {
-    listOrnamentIds = function() return custom_ornament_ids end,
+    ORNAMENTS = { listOrnamentIds = function() return custom_ornament_ids end },
 }
 local CATALOG_ORNAMENT_IDS = { "custom_6c656166", "fl_01", "vo_06" }
 package.loaded["fleuron/core/ornament_catalog"] = {

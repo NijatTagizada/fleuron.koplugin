@@ -26,5 +26,20 @@ runTest("a category's text is found by its id", function()
     assertEqual(GalleryCategory.findText("unknown"), nil)
 end)
 
+runTest("Mine comes after All, and only when the user has own images", function()
+    local builtin_categories = { GalleryCategory.WOODCUT, GalleryCategory.FLORAL }
+    local function listCategoryIds(custom_ids)
+        local category_ids = {}
+        local custom_folder = { listOrnamentIds = function() return custom_ids end }
+        for _index, category in ipairs(GalleryCategory.listWithMine(custom_folder, builtin_categories)) do
+            table.insert(category_ids, category.id)
+        end
+        return table.concat(category_ids, " ")
+    end
+    assertEqual(listCategoryIds({}), "all woodcut floral")
+    assertEqual(listCategoryIds({ "custom_6c656166" }), "all mine woodcut floral")
+    assertEqual(#builtin_categories, 2)
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

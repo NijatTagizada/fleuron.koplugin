@@ -1,7 +1,9 @@
--- The built-in corner images, looked up by id. Every corner is in exactly one category.
+-- The corner images, looked up by id. Every built-in corner is in exactly one category; the user's own come from
+-- CustomOrnamentFolder, which is read on every listing, so new files show up without a restart.
 local GalleryCategory = require("fleuron/core/gallery_category")
 local ImageName = require("fleuron/core/image_name")
 local PluginPaths = require("fleuron/core/plugin_paths")
+local custom_corners = require("fleuron/core/custom_ornament_folder").CORNERS
 
 local CornerCatalog = {}
 
@@ -37,19 +39,19 @@ local CORNER_IDS_BY_CATEGORY_ID = {
     [GalleryCategory.ANIMALS.id] = buildAnimalIds(),
 }
 
-local corner_ids = {}
-local is_corner_id = {}
+local builtin_corner_ids = {}
+local is_builtin_corner_id = {}
 for _category_id, category_corner_ids in pairs(CORNER_IDS_BY_CATEGORY_ID) do
     for _index, corner_id in ipairs(category_corner_ids) do
-        table.insert(corner_ids, corner_id)
-        is_corner_id[corner_id] = true
+        table.insert(builtin_corner_ids, corner_id)
+        is_builtin_corner_id[corner_id] = true
     end
 end
-table.sort(corner_ids)
+table.sort(builtin_corner_ids)
 
--- All corner ids, sorted; read it, never change it.
+-- All corner ids: the user's own first, then the built-in ones, each part sorted.
 function CornerCatalog.listCornerIds()
-    return corner_ids
+    return custom_corners:listWithBuiltinIds(builtin_corner_ids)
 end
 
 function CornerCatalog.listCategoryCornerIds(category_id)
@@ -58,14 +60,15 @@ end
 
 -- nil for an unknown id.
 function CornerCatalog.findImagePath(corner_id)
-    if not is_corner_id[corner_id] then
-        return nil
+    if is_builtin_corner_id[corner_id] then
+        return PluginPaths.CORNER_FOLDER .. corner_id .. PluginPaths.PNG_EXTENSION
     end
-    return PluginPaths.CORNER_FOLDER .. corner_id .. PluginPaths.PNG_EXTENSION
+    return custom_corners:findImagePath(corner_id)
 end
 
+-- The user's own corner by its file name, a built-in one like "RC-01".
 function CornerCatalog.findDisplayName(corner_id)
-    return ImageName.format(corner_id)
+    return custom_corners:findDisplayName(corner_id) or ImageName.format(corner_id)
 end
 
 return CornerCatalog

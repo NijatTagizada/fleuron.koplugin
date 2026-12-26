@@ -37,11 +37,6 @@ package.loaded["libs/libkoreader-lfs"] = {
     dir = function(folder) return io.popen('ls "' .. folder .. '"'):lines() end,
 }
 
-local warned_messages = {}
-package.loaded["fleuron/core/plugin_logger"] = {
-    warn = function(...) table.insert(warned_messages, table.concat({ ... }, " ")) end,
-}
-
 local function writeTemporaryFile(file_content)
     local file_path = os.tmpname()
     local file = assert(io.open(file_path, "wb"))
@@ -52,26 +47,25 @@ end
 
 local JPG_BYTES = "\255\216\255\224jpg"
 local CUSTOM_ORNAMENT_ID = "custom_6d616e2e6a7067"
-local BROKEN_ORNAMENT_ID = "custom_62726f6b656e2e706e67"
-local EMPTY_ORNAMENT_ID = "custom_656d7074792e706e67"
 local image_path_by_custom_ornament_id = {
     [CUSTOM_ORNAMENT_ID] = writeTemporaryFile(JPG_BYTES),
-    [BROKEN_ORNAMENT_ID] = writeTemporaryFile("this is not an image"),
-    [EMPTY_ORNAMENT_ID] = writeTemporaryFile(""),
 }
 local UPPERCASE_PNG_ORNAMENT_ID = "custom_4c4541462e504e47"
 image_path_by_custom_ornament_id[UPPERCASE_PNG_ORNAMENT_ID] = "/ornaments/LEAF.PNG"
 local custom_ornament_ids = { CUSTOM_ORNAMENT_ID }
 package.loaded["fleuron/core/custom_ornament_folder"] = {
-    findImagePath = function(ornament_id) return image_path_by_custom_ornament_id[ornament_id] end,
-    findDisplayName = function(ornament_id) return ornament_id == CUSTOM_ORNAMENT_ID and "man" or nil end,
-    listOrnamentIds = function()
-        local ornament_ids = {}
-        for index, ornament_id in ipairs(custom_ornament_ids) do
-            ornament_ids[index] = ornament_id
-        end
-        return ornament_ids
-    end,
+    ORNAMENTS = {
+        path = "/ornaments/",
+        findImagePath = function(_folder, ornament_id) return image_path_by_custom_ornament_id[ornament_id] end,
+        findDisplayName = function(_folder, ornament_id) return ornament_id == CUSTOM_ORNAMENT_ID and "man" or nil end,
+        listWithBuiltinIds = function(_folder, builtin_ids)
+            local ornament_ids = { unpack(custom_ornament_ids) }
+            for _index, ornament_id in ipairs(builtin_ids) do
+                table.insert(ornament_ids, ornament_id)
+            end
+            return ornament_ids
+        end,
+    },
 }
 
 local OrnamentCatalog = dofile("fleuron/core/ornament_catalog.lua")
@@ -127,9 +121,10 @@ runTest("the user's ornaments come first, then every built-in ornament file once
     end
 end)
 
-runTest("a built-in ornament's image is told from the user's own", function()
-    assertEqual(OrnamentCatalog.isBuiltinImagePath(OrnamentCatalog.findImagePath(KNOWN_ORNAMENT_ID)), true)
-    assertEqual(OrnamentCatalog.isBuiltinImagePath(OrnamentCatalog.findImagePath(CUSTOM_ORNAMENT_ID)), false)
+runTest("the user's own ornament's image is told from a built-in one and from a corner", function()
+    assertEqual(OrnamentCatalog.isCustomImagePath(OrnamentCatalog.findImagePath(UPPERCASE_PNG_ORNAMENT_ID)), true)
+    assertEqual(OrnamentCatalog.isCustomImagePath(OrnamentCatalog.findImagePath(KNOWN_ORNAMENT_ID)), false)
+    assertEqual(OrnamentCatalog.isCustomImagePath("/corners/leaf.png"), false)
 end)
 
 runTest("the user's folder is listed again on every call", function()
@@ -156,15 +151,6 @@ runTest("only PNG images have a png path", function()
     assertEqual(OrnamentCatalog.findPngPath(UPPERCASE_PNG_ORNAMENT_ID), "/ornaments/LEAF.PNG")
     assertEqual(OrnamentCatalog.findPngPath(CUSTOM_ORNAMENT_ID), nil)
     assertEqual(OrnamentCatalog.findPngPath("missing_ornament"), nil)
-end)
-
-runTest("a file that is not a PNG or JPG gives no image and is logged", function()
-    warned_messages = {}
-    assertEqual(OrnamentCatalog.findImageBase64(BROKEN_ORNAMENT_ID), nil)
-    assertEqual(OrnamentCatalog.findImageBase64(EMPTY_ORNAMENT_ID), nil)
-    assertEqual(#warned_messages, 2)
-    local broken_image_path = image_path_by_custom_ornament_id[BROKEN_ORNAMENT_ID]
-    assertEqual(warned_messages[1]:find(broken_image_path, 1, true) ~= nil, true, warned_messages[1])
 end)
 
 runTest("known ornament has a png path, unknown or unsafe ids have none", function()

@@ -22,6 +22,13 @@ local function stubWidgetClass()
     return widget_class
 end
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+package.loaded["fleuron/core/custom_ornament_folder"] = {
+    CORNERS = {
+        findImagePath = function() return nil end,
+        findDisplayName = function() return nil end,
+        listWithBuiltinIds = function(_folder, builtin_ids) return builtin_ids end,
+    },
+}
 package.loaded["libs/libkoreader-lfs"] = {}
 package.loaded["ffi/sha2"] = {}
 package.loaded["fleuron/core/ornament_catalog"] = {}

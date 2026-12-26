@@ -1,6 +1,9 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_preset_cards.lua`.
 local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+package.loaded["fleuron/core/custom_ornament_folder"] = {
+    CORNERS = { findImagePath = function() return nil end },
+}
 package.loaded["fleuron/core/builtin_profiles"] = { PROFILES = {} }
 package.loaded["fleuron/core/ornament_catalog"] = {
     findImagePath = function(ornament_id)
