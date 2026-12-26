@@ -92,7 +92,7 @@ In night mode the ornaments look like the text, light on the dark page.
 
 ## Known limits
 
-Fleuron finds chapters through the book's table of contents. Some books do not mark their chapters there, so they get no ornaments.
+Ornaments (headpieces and tailpieces) are placed by the book's table of contents. Some books do not mark their chapters there, so they get no ornaments. The frame and corners do not depend on it.
 
 ## Credits
 
