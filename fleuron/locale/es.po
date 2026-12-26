@@ -198,6 +198,12 @@ msgstr "Patrones"
 msgid "Rustic"
 msgstr "Rústicos"
 
+msgid "Woodcut"
+msgstr "Xilografía"
+
+msgid "Animals"
+msgstr "Animales"
+
 msgid "Mine"
 msgstr "Míos"
 

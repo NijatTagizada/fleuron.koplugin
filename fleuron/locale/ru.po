@@ -198,6 +198,12 @@ msgstr "Узоры"
 msgid "Rustic"
 msgstr "Деревенские"
 
+msgid "Woodcut"
+msgstr "Гравюра"
+
+msgid "Animals"
+msgstr "Животные"
+
 msgid "Mine"
 msgstr "Мои"
 

@@ -59,22 +59,30 @@ msgid "Rustic"
 msgstr ""
 
 #: fleuron/core/gallery_category.lua:13
-msgid "Emblems"
+msgid "Woodcut"
 msgstr ""
 
 #: fleuron/core/gallery_category.lua:14
-msgid "Figures"
+msgid "Animals"
 msgstr ""
 
 #: fleuron/core/gallery_category.lua:15
-msgid "Scenes"
+msgid "Emblems"
 msgstr ""
 
 #: fleuron/core/gallery_category.lua:16
-msgid "Objects"
+msgid "Figures"
 msgstr ""
 
 #: fleuron/core/gallery_category.lua:17
+msgid "Scenes"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:18
+msgid "Objects"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:19
 msgid "Sci-fi"
 msgstr ""
 
@@ -90,19 +98,19 @@ msgstr ""
 msgid "Save as profile"
 msgstr ""
 
-#: fleuron/screens/frame_layout_tab.lua:18
+#: fleuron/screens/frame_layout_tab.lua:17
 msgid "Space left"
 msgstr ""
 
-#: fleuron/screens/frame_layout_tab.lua:19
+#: fleuron/screens/frame_layout_tab.lua:18
 msgid "Space right"
 msgstr ""
 
-#: fleuron/screens/frame_layout_tab.lua:23
+#: fleuron/screens/frame_layout_tab.lua:22
 msgid "Apply to"
 msgstr ""
 
-#: fleuron/screens/frame_layout_tab.lua:26
+#: fleuron/screens/frame_layout_tab.lua:25
 msgid "No frame: choose one in Gallery."
 msgstr ""
 
@@ -274,7 +282,7 @@ msgstr ""
 msgid "Category"
 msgstr ""
 
-#: fleuron/widgets/ornament_preview.lua:123
+#: fleuron/widgets/ornament_preview.lua:145
 msgid "Chapter III"
 msgstr ""
 
@@ -290,11 +298,11 @@ msgstr ""
 msgid "Tailpiece"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:149
+#: fleuron/widgets/preview_grid_tab.lua:145
 msgid "All books"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:154
+#: fleuron/widgets/preview_grid_tab.lua:150
 msgid "This book"
 msgstr ""
 

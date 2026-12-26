@@ -198,6 +198,12 @@ msgstr "Motifs"
 msgid "Rustic"
 msgstr "Rustiques"
 
+msgid "Woodcut"
+msgstr "Gravure sur bois"
+
+msgid "Animals"
+msgstr "Animaux"
+
 msgid "Mine"
 msgstr "Les miens"
 

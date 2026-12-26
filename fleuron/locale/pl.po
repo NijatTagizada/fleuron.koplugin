@@ -198,6 +198,12 @@ msgstr "Wzory"
 msgid "Rustic"
 msgstr "Rustykalne"
 
+msgid "Woodcut"
+msgstr "Drzeworyt"
+
+msgid "Animals"
+msgstr "Zwierzęta"
+
 msgid "Mine"
 msgstr "Moje"
 

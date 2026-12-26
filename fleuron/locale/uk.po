@@ -198,6 +198,12 @@ msgstr "Візерунки"
 msgid "Rustic"
 msgstr "Сільські"
 
+msgid "Woodcut"
+msgstr "Гравюра"
+
+msgid "Animals"
+msgstr "Тварини"
+
 msgid "Mine"
 msgstr "Мої"
 

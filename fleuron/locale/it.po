@@ -198,6 +198,12 @@ msgstr "Motivi"
 msgid "Rustic"
 msgstr "Rustici"
 
+msgid "Woodcut"
+msgstr "Xilografia"
+
+msgid "Animals"
+msgstr "Animali"
+
 msgid "Mine"
 msgstr "Miei"
 

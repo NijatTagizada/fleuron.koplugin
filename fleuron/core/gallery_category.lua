@@ -1,5 +1,5 @@
 -- The categories of all galleries, by motif: what each is called on the screen and its id in the code.
--- OrnamentCategories and FrameCategories say which of them a gallery offers and what is in them.
+-- OrnamentCategories, FrameCategories and CornerCategories say which of them a gallery offers and what is in them.
 local _ = require("fleuron_i18n").gettext
 
 local GalleryCategory = {
@@ -10,6 +10,8 @@ local GalleryCategory = {
     GEOMETRIC = { id = "geometric", text = _("Geometric") },
     PATTERNS = { id = "patterns", text = _("Patterns") },
     RUSTIC = { id = "rustic", text = _("Rustic") },
+    WOODCUT = { id = "woodcut", text = _("Woodcut") },
+    ANIMALS = { id = "animals", text = _("Animals") },
     EMBLEMS = { id = "emblems", text = _("Emblems") },
     FIGURES = { id = "figures", text = _("Figures") },
     SCENES = { id = "scenes", text = _("Scenes") },

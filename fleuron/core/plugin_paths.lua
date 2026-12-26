@@ -7,6 +7,7 @@ local PluginPaths = {
     ORNAMENT_FOLDER = FLEURON_FOLDER .. "ornaments/",
     FRAME_FOLDER = FLEURON_FOLDER .. "frames/",
     SMALL_FRAME_FOLDER = FLEURON_FOLDER .. "small_frames/",
+    CORNER_FOLDER = FLEURON_FOLDER .. "corners/",
     LOCALE_FOLDER = FLEURON_FOLDER .. "locale/",
     ICON_FOLDER = FLEURON_FOLDER .. "icons/",
 }

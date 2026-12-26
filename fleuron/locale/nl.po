@@ -198,6 +198,12 @@ msgstr "Patronen"
 msgid "Rustic"
 msgstr "Rustiek"
 
+msgid "Woodcut"
+msgstr "Houtsnede"
+
+msgid "Animals"
+msgstr "Dieren"
+
 msgid "Mine"
 msgstr "Eigen"
 
