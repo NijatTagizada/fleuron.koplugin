@@ -174,16 +174,16 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:58
-msgid "%1: %2"
-msgstr ""
-
 #: fleuron/screens/main_menu.lua:65
 msgid "Check for updates"
 msgstr ""
 
 #: fleuron/screens/main_menu.lua:66
 msgid "About"
+msgstr ""
+
+#: fleuron/screens/ornaments_window.lua:17
+msgid "Presets"
 msgstr ""
 
 #: fleuron/screens/profile_menu.lua:14
@@ -231,30 +231,34 @@ msgid "Layout"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:10
-msgid "OK"
+msgid "%1: %2"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:11
-msgid "Presets"
+msgid "OK"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:12
-msgid "Size"
+msgid "Ornaments"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:13
-msgid "Space above"
+msgid "Size"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:14
-msgid "Space below"
+msgid "Space above"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:15
-msgid "Space left"
+msgid "Space below"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:16
+msgid "Space left"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:17
 msgid "Space right"
 msgstr ""
 

@@ -260,3 +260,6 @@ msgstr "Verticaal"
 
 msgid "Empty corner: choose an ornament in Gallery."
 msgstr "Lege hoek: kies een ornament in de Galerij."
+
+msgid "Ornaments"
+msgstr "Ornamenten"

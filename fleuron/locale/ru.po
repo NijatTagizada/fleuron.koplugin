@@ -260,3 +260,6 @@ msgstr "По вертикали"
 
 msgid "Empty corner: choose an ornament in Gallery."
 msgstr "Угол пуст: выберите украшение в Галерее."
+
+msgid "Ornaments"
+msgstr "Украшения"

@@ -43,7 +43,7 @@ local function buildMenuActions(profile, is_following_all_books)
     local menu_state = { opened_screens = {}, is_gallery_preview_shown = true }
     menu_state.actions = {
         resolveActiveChoice = function() return profile, is_following_all_books end,
-        openSettingsWindow = function() table.insert(menu_state.opened_screens, "settings") end,
+        openOrnamentsWindow = function() table.insert(menu_state.opened_screens, "ornaments") end,
         openFrameWindow = function() table.insert(menu_state.opened_screens, "frame") end,
         openCornersWindow = function() table.insert(menu_state.opened_screens, "corners") end,
         isGalleryPreviewShown = function() return menu_state.is_gallery_preview_shown end,
@@ -63,7 +63,7 @@ runTest("row sits in the typeset menu and opens its entries in order", function(
     assertEqual(menu_item.sorting_hint, "typeset")
     assertEqual(menu_item.callback, nil)
     assertEqual(#menu_item.sub_item_table, 6)
-    assertEqual(menu_item.sub_item_table[1].text, "Presets ▸")
+    assertEqual(menu_item.sub_item_table[1].text, "Ornaments ▸")
     assertEqual(menu_item.sub_item_table[2].text, "Frame ▸")
     assertEqual(menu_item.sub_item_table[3].text, "Corners ▸")
     assertEqual(menu_item.sub_item_table[4].text, "Settings")
@@ -73,7 +73,7 @@ end)
 
 runTest("each submenu entry carries its icon", function()
     local submenu_items = MainMenu.buildMenuItem(MENU_TEXT, buildMenuActions(nil, true).actions).sub_item_table
-    assertEqual(submenu_items[1].fleuron_icon, "presets")
+    assertEqual(submenu_items[1].fleuron_icon, "ornaments")
     assertEqual(submenu_items[2].fleuron_icon, "frame")
     assertEqual(submenu_items[3].fleuron_icon, "corners")
     assertEqual(submenu_items[4].fleuron_icon, "settings")
@@ -94,7 +94,7 @@ runTest("each entry opens its screen", function()
             submenu_item.callback()
         end
     end
-    assertEqual(table.concat(menu_state.opened_screens, " "), "settings frame corners updates about")
+    assertEqual(table.concat(menu_state.opened_screens, " "), "ornaments frame corners updates about")
 end)
 
 runTest("Settings holds a gallery preview checkbox that turns the preview off and on", function()

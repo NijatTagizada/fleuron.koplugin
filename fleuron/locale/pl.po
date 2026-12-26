@@ -260,3 +260,6 @@ msgstr "Pionowo"
 
 msgid "Empty corner: choose an ornament in Gallery."
 msgstr "Pusty narożnik: wybierz ozdobnik w Galerii."
+
+msgid "Ornaments"
+msgstr "Ozdobniki"

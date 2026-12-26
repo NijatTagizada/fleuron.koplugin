@@ -5,9 +5,9 @@
   </picture>
 </p>
 
-A KOReader plugin that adds printer's ornaments to books: a headpiece at the start of each chapter and a tailpiece at its end. The book file is never changed. Works with EPUB and FB2.
+A KOReader plugin that adds printer's ornaments to books: a headpiece at the start of each chapter, a tailpiece at its end, and a frame or corner ornaments on every page. The book file is never changed. Works with EPUB and FB2.
 
-<h3 align="center">211 ornaments · 5 ready-made presets · your own profiles</h3>
+<h3 align="center">211 ornaments · 44 frames · 245 corners · 5 ready-made presets · your own profiles</h3>
 
 <p>
   <img src="assets/book_1.png" width="24%" alt="Ornaments in a book">
@@ -19,6 +19,10 @@ A KOReader plugin that adds printer's ornaments to books: a headpiece at the sta
 | Presets | Gallery | Layout |
 |---|---|---|
 | ![Presets tab](assets/presets.png) | ![Gallery tab](assets/gallery.png) | ![Layout tab](assets/layout.png) |
+
+| Frame | Corners | Corners: Layout |
+|---|---|---|
+| ![Frame window](assets/frame.png) | ![Corners window](assets/corners.png) | ![Layout tab of the Corners window](assets/corners_layout.png) |
 
 ## Installation
 
@@ -35,11 +39,26 @@ Restart KOReader after installing.
 ## Quick start
 
 1. Open a book.
-2. Tap the top of the screen, then the **typeset/document menu** (the page icon, second tab) → **Fleuron** → **Presets**.
+2. Tap the top of the screen, then the **typeset/document menu** (the page icon, second tab) → **Fleuron** → **Ornaments**.
 3. Pick a preset (Classic, Antique, Modern, Poetry, Fantasy). *All books* or *This book* next to the page preview sets where it applies.
 4. Tap **Apply**. Nothing reaches the book before that; the preview shows every change.
 
 The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** sets their size, the space above and below, and where the headpiece sits.
+
+### A frame around the page
+
+- **Choose:** open **Fleuron** → **Frame**, tap a frame in Gallery, then Apply. It is drawn on every page of the book.
+- **Layout:** sets whether it is for all books or this book, the frame's size, and the space on each side.
+- **Take it off:** tap the chosen frame again, then Apply.
+
+### Ornaments in the corners
+
+- **Choose:** open **Fleuron** → **Corners**, pick a corner next to the page preview, then tap an ornament in Gallery. Each corner has its own ornament, and you can leave some empty.
+- **Layout:** sets whether they are for all books or this book, and for the chosen corner the size, the space to its two edges, and a horizontal or vertical flip.
+- **Empty a corner:** tap its ornament again.
+- **Frame or corners:** a page has one of them; choosing one takes the other off.
+
+The frame and corners are saved in the same profile as the headpiece and tailpiece.
 
 ### Your own profile
 
@@ -57,7 +76,7 @@ The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** se
 
 ### Open it with a gesture
 
-Open a book, then go to **Settings** (the gear icon) → **Taps and gestures** → **Gesture manager**, pick a gesture → **General** → **Fleuron**. The gesture then opens Fleuron's window while you read.
+Open a book, then go to **Settings** (the gear icon) → **Taps and gestures** → **Gesture manager**, pick a gesture → **General** → **Fleuron: Ornaments**, **Fleuron: Frame** or **Fleuron: Corners**. The gesture then opens that window while you read; each window can have its own gesture.
 
 ## Night mode
 
@@ -69,7 +88,7 @@ Fleuron finds chapters through the book's table of contents. Some books do not m
 
 ## Credits
 
-The ornaments come from public-domain and CC0 sources, plus a few sci-fi ones drawn for Fleuron under CC BY 4.0; see [CREDITS.md](CREDITS.md).
+The ornaments, frames and corners come from public-domain, CC0 and other free-to-use sources, plus a few sci-fi ornaments drawn for Fleuron under CC BY 4.0; see [CREDITS.md](CREDITS.md).
 
 ## License
 

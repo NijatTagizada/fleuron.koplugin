@@ -2,7 +2,10 @@
 -- Runs main.lua with the real fleuron/ modules against a fake reader.
 package.loaded["logger"] = { dbg = function() end, info = function() end, warn = function() end, err = function() end }
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
-package.loaded["ffi/util"] = { template = function(template_text) return template_text end }
+package.loaded["ffi/util"] = { template = function(template_text, ...)
+    local values = { ... }
+    return (template_text:gsub("%%(%d)", function(number) return values[tonumber(number)] end))
+end }
 package.loaded["ui/event"] = { new = function(_event_class, handler_name) return { handler = handler_name } end }
 package.loaded["libs/libkoreader-lfs"] = {
     attributes = function(path)
@@ -30,7 +33,7 @@ package.loaded["ui/uimanager"] = {
 }
 package.loaded["fleuron/screens/corners_window"] = { new = function(_window_class, options) return options end }
 package.loaded["fleuron/screens/frame_window"] = { new = function(_window_class, options) return options end }
-package.loaded["fleuron/screens/settings_window"] = { new = function(_window_class, options) return options end }
+package.loaded["fleuron/screens/ornaments_window"] = { new = function(_window_class, options) return options end }
 local about_dialog_plugins = {}
 package.loaded["fleuron/screens/about_dialog"] = {
     show = function(plugin_info) table.insert(about_dialog_plugins, plugin_info) end,
@@ -100,7 +103,7 @@ local CLASSIC_PROFILE_ID = "classic"
 local USER_TWEAK_CSS = "p {}"
 local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 local PLUGIN_FULLNAME = "Fleuron"
-local PRESETS_ITEM_INDEX, FRAME_ITEM_INDEX, CORNERS_ITEM_INDEX = 1, 2, 3
+local ORNAMENTS_ITEM_INDEX, FRAME_ITEM_INDEX, CORNERS_ITEM_INDEX = 1, 2, 3
 local SETTINGS_ITEM_INDEX, UPDATES_ITEM_INDEX, ABOUT_ITEM_INDEX = 4, 5, 6
 
 local passed_count, failed_count = 0, 0
@@ -383,12 +386,12 @@ local function tapSubmenuItem(plugin, item_index)
     menu_items[Fleuron.name].sub_item_table[item_index].callback()
 end
 
-runTest("Presets opens the settings window titled with the plugin name, on the book's settings", function()
+runTest("Ornaments opens the Ornaments window on the book's settings", function()
     resetGlobalSettings()
     local plugin = openBook(buildFakeSettings())
-    tapSubmenuItem(plugin, PRESETS_ITEM_INDEX)
+    tapSubmenuItem(plugin, ORNAMENTS_ITEM_INDEX)
     assertEqual(#shown_widgets, 1)
-    assertEqual(shown_widgets[1].title, PLUGIN_FULLNAME)
+    assertEqual(shown_widgets[1].title, "Ornaments")
     assertEqual(shown_widgets[1].settings_store, plugin.settings_store)
 end)
 
@@ -416,18 +419,25 @@ runTest("Corners opens the Corners window, and applying there shows the corners 
     assertEqual(plugin.page_decoration.profile.corners, corners)
 end)
 
-runTest("the gesture action is named after the plugin and opens the settings window", function()
+runTest("each window has a gesture action that opens it", function()
     resetGlobalSettings()
     Fleuron.fullname = PLUGIN_FULLNAME
     local plugin = openBook(buildFakeSettings())
-    local action = registered_actions["fleuron_settings"]
-    assertEqual(action.title, PLUGIN_FULLNAME)
-    assertEqual(action.general, true)
-    assertEqual(action.rolling, true)
-    local shown_count_before = #shown_widgets
-    assertEqual(plugin["on" .. action.event](plugin), true)
-    assertEqual(#shown_widgets, shown_count_before + 1)
-    assertEqual(shown_widgets[#shown_widgets].settings_store, plugin.settings_store)
+    for action_id, texts in pairs({
+        fleuron_settings = { action_title = PLUGIN_FULLNAME .. ": Ornaments", window_title = "Ornaments" },
+        fleuron_frame = { action_title = PLUGIN_FULLNAME .. ": Frame", window_title = "Frame" },
+        fleuron_corners = { action_title = PLUGIN_FULLNAME .. ": Corners", window_title = "Corners" },
+    }) do
+        local action = registered_actions[action_id]
+        assertEqual(action.title, texts.action_title)
+        assertEqual(action.general, true, action_id)
+        assertEqual(action.rolling, true, action_id)
+        local shown_count_before = #shown_widgets
+        assertEqual(plugin["on" .. action.event](plugin), true, action_id)
+        assertEqual(#shown_widgets, shown_count_before + 1, action_id)
+        assertEqual(shown_widgets[#shown_widgets].title, texts.window_title)
+        assertEqual(shown_widgets[#shown_widgets].settings_store, plugin.settings_store)
+    end
 end)
 
 runTest("applying a choice from the window saves it and re-renders once", function()
@@ -436,7 +446,7 @@ runTest("applying a choice from the window saves it and re-renders once", functi
     local doc_settings = buildFakeSettings()
     local plugin, fake_ui = openBook(doc_settings)
     plugin:onReaderReady()
-    tapSubmenuItem(plugin, PRESETS_ITEM_INDEX)
+    tapSubmenuItem(plugin, ORNAMENTS_ITEM_INDEX)
     shown_widgets[#shown_widgets].on_apply(OFF_PROFILE_ID, false)
     assertEqual(doc_settings.stored_values.fleuron_profile_id, OFF_PROFILE_ID)
     assertEqual(hasOrnaments(fake_ui), false)
@@ -453,7 +463,7 @@ runTest("deleting the book's profile from the window re-renders without it", fun
     plugin:onReaderReady()
     assertEqual(hasOrnaments(fake_ui), true)
     local event_count = #fake_ui.handled_events
-    tapSubmenuItem(plugin, PRESETS_ITEM_INDEX)
+    tapSubmenuItem(plugin, ORNAMENTS_ITEM_INDEX)
     plugin.settings_store:saveCustomProfiles({})
     shown_widgets[#shown_widgets].on_profile_delete()
     assertEqual(hasOrnaments(fake_ui), false)

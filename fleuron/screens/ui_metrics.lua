@@ -1,4 +1,4 @@
--- Sizes, font and refresh mode shared by the settings window and its widgets, scaled to the screen like
+-- Sizes, font and refresh mode shared by Fleuron's windows and their widgets, scaled to the screen like
 -- KOReader's own Size. Touch targets stay at least about 8 mm high on a 300 dpi screen, the tabs and
 -- the Layout tab's rows about 6 mm.
 -- Redraws use the "ui" refresh: fast and without a full-screen flash. Closing a window that showed images

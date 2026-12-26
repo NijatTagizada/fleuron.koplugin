@@ -1,4 +1,4 @@
--- Usage: cd into the plugin dir, then `lua tests/_test_settings_window.lua`.
+-- Usage: cd into the plugin dir, then `lua tests/_test_ornaments_window.lua`.
 -- Checks the window's tabs and profile menu with KOReader widgets, the tabs and Apply's saving stubbed.
 local OFF_PROFILE_ID = "off"
 local CLASSIC = { id = "classic", name = "Classic" }
@@ -81,7 +81,7 @@ package.loaded["fleuron/core/active_choice"] = {
     resolve = function() return active_profile, is_following_all_books end,
 }
 package.loaded["fleuron/core/profile_catalog"] = dofile("fleuron/core/profile_catalog.lua")
-local SettingsWindow = dofile("fleuron/screens/settings_window.lua")
+local OrnamentsWindow = dofile("fleuron/screens/ornaments_window.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -110,7 +110,7 @@ local function openWindow(profile, custom_profiles)
     function settings_store:readCustomProfiles() return self.custom_profiles end
     function settings_store:readIsGalleryPreviewShown() return self.is_gallery_preview_shown end
     local delete_counter = { count = 0 }
-    local window = SettingsWindow:new{
+    local window = OrnamentsWindow:new{
         title = "Fleuron",
         settings_store = settings_store,
         on_profile_delete = function() delete_counter.count = delete_counter.count + 1 end,

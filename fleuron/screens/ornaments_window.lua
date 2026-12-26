@@ -1,4 +1,4 @@
--- Fleuron's settings window: the Presets · Gallery · Layout tabs, with the profile menu in the title bar.
+-- The Ornaments window: the Presets · Gallery · Layout tabs, with the profile menu in the title bar.
 -- Deleting a profile from the profile menu calls on_profile_delete() so the book re-renders at once; the draft keeps
 -- its choice, or becomes off when its own profile was deleted.
 local GalleryTab = require("fleuron/screens/gallery_tab")
@@ -9,25 +9,27 @@ local ProfileCatalog = require("fleuron/core/profile_catalog")
 local ProfileMenu = require("fleuron/screens/profile_menu")
 local UiTexts = require("fleuron/screens/ui_texts")
 local ProfileWindow = require("fleuron/widgets/profile_window")
+local _ = require("fleuron_i18n").gettext
 
 local PRESETS_TAB_INDEX, GALLERY_TAB_INDEX = 1, 2
 
-local SettingsWindow = ProfileWindow:extend{
-    tab_titles = { UiTexts.PRESETS, UiTexts.GALLERY, UiTexts.LAYOUT },
+local OrnamentsWindow = ProfileWindow:extend{
+    tab_titles = { _("Presets"), UiTexts.GALLERY, UiTexts.LAYOUT },
     selected_role = OrnamentRole.HEADPIECE,
     on_profile_delete = nil,
 }
 
-function SettingsWindow:init()
+function OrnamentsWindow:init()
     self:reloadProfiles()
     ProfileWindow.init(self)
 end
 
-function SettingsWindow:reloadProfiles()
-    self.ordered_profiles, self.profiles_by_id = ProfileCatalog.collectProfiles(self.settings_store:readCustomProfiles())
+function OrnamentsWindow:reloadProfiles()
+    local custom_profiles = self.settings_store:readCustomProfiles()
+    self.ordered_profiles, self.profiles_by_id = ProfileCatalog.collectProfiles(custom_profiles)
 end
 
-function SettingsWindow:buildTabContent()
+function OrnamentsWindow:buildTabContent()
     if self.selected_tab_index == PRESETS_TAB_INDEX then
         return PresetsTab:new(self:buildTabOptions{
             ordered_profiles = self.ordered_profiles,
@@ -40,12 +42,12 @@ function SettingsWindow:buildTabContent()
     return LayoutTab:new(self:buildTabOptions{})
 end
 
-function SettingsWindow:showTitleMenu()
+function OrnamentsWindow:showTitleMenu()
     self:showProfileMenu(self.profiles_by_id[self.draft:getSourceProfileId()])
 end
 
 -- profile nil means off.
-function SettingsWindow:showProfileMenu(profile)
+function OrnamentsWindow:showProfileMenu(profile)
     local function showChangedProfiles()
         self:reloadProfiles()
         self:redraw()
@@ -59,4 +61,4 @@ function SettingsWindow:showProfileMenu(profile)
     end)
 end
 
-return SettingsWindow
+return OrnamentsWindow

@@ -1,4 +1,4 @@
--- A small dialog in the settings window's look, centered over the screen: a bold title, an optional message,
+-- A small dialog in the look of Fleuron's windows, centered over the screen: a bold title, an optional message,
 -- then rows of buttons.
 -- A tap outside it or the Back key closes it; a button closes it before running its callback, if it has one.
 -- button_rows: list of rows, each a list of { text, callback, is_enabled (default true) }.

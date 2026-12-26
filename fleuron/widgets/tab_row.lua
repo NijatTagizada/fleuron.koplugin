@@ -1,4 +1,4 @@
--- The settings window's tabs, sharing the width equally; the chosen one is bold with a line under it.
+-- A window's tabs, sharing the width equally; the chosen one is bold with a line under it.
 -- A tap on another tab calls on_choose(tab_index) and the owner redraws; a tap on the chosen one does nothing.
 local Blitbuffer = require("ffi/blitbuffer")
 local Geom = require("ui/geometry")

@@ -260,3 +260,6 @@ msgstr "Vertical"
 
 msgid "Empty corner: choose an ornament in Gallery."
 msgstr "Coin vide : choisissez un ornement dans la Galerie."
+
+msgid "Ornaments"
+msgstr "Ornements"
