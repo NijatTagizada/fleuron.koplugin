@@ -81,7 +81,6 @@ local function assertEqual(actual_value, expected_value, context)
 end
 
 local function describeDrawings(corners_settings)
-    corners_settings.margin_percent = 0
     local corner_images = CornerImages:new{ width = 10, height = 20, corners_settings = corners_settings }
     local descriptions = {}
     for _index, drawing in ipairs(corner_images.drawings) do
@@ -93,18 +92,25 @@ end
 
 runTest("each corner is flipped by its own settings", function()
     assertEqual(describeDrawings({
-        top_left = { corner_id = "rc_01", size_percent = 20 },
-        top_right = { corner_id = "rc_01", size_percent = 20, is_flipped_horizontally = true },
-        bottom_left = { corner_id = "rc_01", size_percent = 20, is_flipped_vertically = true },
-        bottom_right = { corner_id = "rc_01", size_percent = 20, is_flipped_horizontally = true,
+        top_left = { corner_id = "rc_01", size_percent = 20, margin_percent = 0 },
+        top_right = { corner_id = "rc_01", size_percent = 20, margin_percent = 0, is_flipped_horizontally = true },
+        bottom_left = { corner_id = "rc_01", size_percent = 20, margin_percent = 0, is_flipped_vertically = true },
+        bottom_right = { corner_id = "rc_01", size_percent = 20, margin_percent = 0, is_flipped_horizontally = true,
             is_flipped_vertically = true },
     }), "0,0 ab/cd; 8,0 ba/dc; 0,18 cd/ab; 8,18 dc/ba")
 end)
 
+runTest("each corner has its own distance from the edges", function()
+    assertEqual(describeDrawings({
+        top_left = { corner_id = "rc_01", size_percent = 20, margin_percent = 10 },
+        bottom_right = { corner_id = "rc_01", size_percent = 20, margin_percent = 30 },
+    }), "1,1 ab/cd; 5,15 ab/cd")
+end)
+
 runTest("a corner without settings or without a readable image stays empty", function()
     assertEqual(describeDrawings({
-        top_right = { corner_id = "rc_02", size_percent = 20 },
-        bottom_right = { corner_id = "rc_01", size_percent = 20 },
+        top_right = { corner_id = "rc_02", size_percent = 20, margin_percent = 0 },
+        bottom_right = { corner_id = "rc_01", size_percent = 20, margin_percent = 0 },
     }), "8,18 ab/cd")
     assertEqual(warning_count, 0)
 end)

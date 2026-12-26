@@ -1,7 +1,7 @@
 -- The ornaments in the corners of a page, each scaled and flipped once. A corner without settings, or with an image
 -- that cannot be read, stays empty.
--- corners_settings: margin_percent, shared by the corners, and for each id of CornerLayout.POSITIONS corner_id,
--- size_percent, is_flipped_horizontally and is_flipped_vertically.
+-- corners_settings: for each id of CornerLayout.POSITIONS corner_id, size_percent, margin_percent,
+-- is_flipped_horizontally and is_flipped_vertically.
 local Blitbuffer = require("ffi/blitbuffer")
 local RenderImage = require("ui/renderimage")
 local CornerCatalog = require("fleuron/core/corner_catalog")
@@ -35,7 +35,7 @@ function CornerImages:buildCorner(position, corner_settings)
         return
     end
     local place = CornerLayout.placeImage(position, image:getWidth(), image:getHeight(), corner_settings.size_percent,
-        self.corners_settings.margin_percent, self.width, self.height)
+        corner_settings.margin_percent, self.width, self.height)
     image = RenderImage:scaleBlitBuffer(image, place.width, place.height)
     if corner_settings.is_flipped_horizontally then
         image = flipImage(image, true)

@@ -1,5 +1,6 @@
 -- The built-in corner images, looked up by id. Every corner is in exactly one category.
 local GalleryCategory = require("fleuron/core/gallery_category")
+local ImageName = require("fleuron/core/image_name")
 local PluginPaths = require("fleuron/core/plugin_paths")
 
 local CornerCatalog = {}
@@ -61,6 +62,10 @@ function CornerCatalog.findImagePath(corner_id)
         return nil
     end
     return PluginPaths.CORNER_FOLDER .. corner_id .. PluginPaths.PNG_EXTENSION
+end
+
+function CornerCatalog.findDisplayName(corner_id)
+    return ImageName.format(corner_id)
 end
 
 return CornerCatalog

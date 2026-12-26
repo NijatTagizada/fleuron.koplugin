@@ -233,3 +233,33 @@ msgstr "Ruimte rechts"
 
 msgid "No frame: choose one in Gallery."
 msgstr "Geen kader: kies er een in de Galerij."
+
+msgid "Corners"
+msgstr "Hoeken"
+
+msgid "Top left"
+msgstr "Linksboven"
+
+msgid "Top right"
+msgstr "Rechtsboven"
+
+msgid "Bottom left"
+msgstr "Linksonder"
+
+msgid "Bottom right"
+msgstr "Rechtsonder"
+
+msgid "Flip"
+msgstr "Spiegelen"
+
+msgid "Horizontal"
+msgstr "Horizontaal"
+
+msgid "Vertical"
+msgstr "Verticaal"
+
+msgid "Distance from edge"
+msgstr "Afstand tot de rand"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Lege hoek: kies een ornament in de Galerij."

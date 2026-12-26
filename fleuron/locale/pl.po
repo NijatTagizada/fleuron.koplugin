@@ -233,3 +233,33 @@ msgstr "Odstęp z prawej"
 
 msgid "No frame: choose one in Gallery."
 msgstr "Brak ramki: wybierz ją w Galerii."
+
+msgid "Corners"
+msgstr "Narożniki"
+
+msgid "Top left"
+msgstr "Lewy górny"
+
+msgid "Top right"
+msgstr "Prawy górny"
+
+msgid "Bottom left"
+msgstr "Lewy dolny"
+
+msgid "Bottom right"
+msgstr "Prawy dolny"
+
+msgid "Flip"
+msgstr "Odbij"
+
+msgid "Horizontal"
+msgstr "Poziomo"
+
+msgid "Vertical"
+msgstr "Pionowo"
+
+msgid "Distance from edge"
+msgstr "Odstęp od krawędzi"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Pusty narożnik: wybierz ozdobnik w Galerii."

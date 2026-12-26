@@ -19,7 +19,7 @@ local MARGIN_CONTROLS = {
 }
 
 function FrameLayoutTab:buildRows()
-    local rows = { self:buildChoiceRow(_("Apply to"), self:buildScopeChoices()) }
+    local rows = { self:buildScopeRow() }
     local frame_settings = self.draft:getOrnamentSettings().frame
     if not frame_settings then
         table.insert(rows, self:buildHintRow(_("No frame: choose one in Gallery.")))

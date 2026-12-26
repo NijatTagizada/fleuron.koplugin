@@ -160,8 +160,8 @@ function ProfileDraft:setFrameMargin(side, margin_percent)
     end
 end
 
--- Puts the image into the corner, keeping its size and flips; an empty corner gets the default ones. The corner's own
--- image empties it. position_id: an id of CornerLayout.POSITIONS.
+-- Puts the image into the corner, keeping its size, margin and flips; an empty corner gets the default ones. The
+-- corner's own image empties it. position_id: an id of CornerLayout.POSITIONS.
 function ProfileDraft:toggleCorner(position_id, corner_id)
     local corners = self.ornaments.corners or {}
     local corner = corners[position_id]
@@ -192,20 +192,17 @@ function ProfileDraft:setCornerSize(position_id, size_percent)
     setCornerValue(self, position_id, "size_percent", CornerLimits.clampSize(size_percent))
 end
 
+-- The space between the corner's ornament and both edges of the page.
+function ProfileDraft:setCornerMargin(position_id, margin_percent)
+    setCornerValue(self, position_id, "margin_percent", FrameLimits.clampMargin(margin_percent))
+end
+
 function ProfileDraft:setCornerFlippedHorizontally(position_id, is_flipped)
     setCornerValue(self, position_id, "is_flipped_horizontally", is_flipped)
 end
 
 function ProfileDraft:setCornerFlippedVertically(position_id, is_flipped)
     setCornerValue(self, position_id, "is_flipped_vertically", is_flipped)
-end
-
--- The space between the page's edge and all four corners.
-function ProfileDraft:setCornersMargin(margin_percent)
-    local corners = self.ornaments.corners
-    if corners then
-        corners.margin_percent = FrameLimits.clampMargin(margin_percent)
-    end
 end
 
 -- The size setters keep the value inside OrnamentLimits; a role without an ornament is ignored.

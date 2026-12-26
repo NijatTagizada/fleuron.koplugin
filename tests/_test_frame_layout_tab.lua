@@ -24,8 +24,7 @@ end
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 -- Rows are the options they are built with.
 local SettingsRowsTab = stubWidgetClass()
-function SettingsRowsTab:buildScopeChoices() return "scope choices" end
-function SettingsRowsTab:buildChoiceRow(label, choices) return { label = label, choices = choices } end
+function SettingsRowsTab:buildScopeRow() return "scope row" end
 function SettingsRowsTab:buildHintRow(text) return { hint = text } end
 function SettingsRowsTab:buildStepperRow(label, stepper_options)
     stepper_options.label = label
@@ -65,8 +64,7 @@ end
 runTest("without a frame there is the scope and a hint", function()
     local rows = buildTab(nil):buildRows()
     assertEqual(#rows, 2)
-    assertEqual(rows[1].label, "Apply to")
-    assertEqual(rows[1].choices, "scope choices")
+    assertEqual(rows[1], "scope row")
     assertEqual(rows[2].hint, "No frame: choose one in Gallery.")
 end)
 

@@ -4,7 +4,8 @@
 -- until Apply, which saves the draft, closes the window and calls on_apply(profile_id, is_for_all_books). Cancel and
 -- the close button drop the draft.
 -- A window sets tab_titles and defines buildTabContent(), from buildTabOptions(); showTitleMenu(), when defined, gives
--- the title bar a menu button. selected_category_id is the category its gallery shows.
+-- the title bar a menu button. selected_category_id is the category its gallery shows, selected_role what its tabs edit
+-- when a profile has more than one (see PreviewGridTab's focus_role).
 -- Everything is sized from the current screen and rebuilt when it changes size (window resize, Android rotation).
 local Blitbuffer = require("ffi/blitbuffer")
 local Device = require("device")
@@ -31,6 +32,7 @@ local ProfileWindow = InputContainer:extend{
     on_apply = nil,
     tab_titles = nil,
     selected_tab_index = 1,
+    selected_role = nil,
     selected_category_id = GalleryCategory.ALL.id,
     covers_fullscreen = true,
 }
@@ -89,6 +91,8 @@ function ProfileWindow:buildTabOptions(tab_options)
     tab_options.width = self.dimen.w
     tab_options.height = self.tab_height
     tab_options.draft = self.draft
+    tab_options.focus_role = self.selected_role
+    tab_options.on_role_change = function(role) self.selected_role = role end
     tab_options.is_for_all_books = self.is_for_all_books
     tab_options.on_scope_change = function(is_for_all_books) self.is_for_all_books = is_for_all_books end
     tab_options.show_parent = self

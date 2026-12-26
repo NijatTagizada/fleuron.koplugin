@@ -1,5 +1,5 @@
--- A tappable ornament image, page with a frame, or dash for "no ornament" above a label. The chosen tile has a bold
--- label and thin rounded lines at its four corners. Used for preset cards and Gallery cells.
+-- A tappable ornament image, page with a frame or corners, or dash for "no ornament" above a label. The chosen tile has
+-- a bold label and thin rounded lines at its four corners. Used for preset cards and Gallery cells.
 local Blitbuffer = require("ffi/blitbuffer")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local FrameContainer = require("ui/widget/container/framecontainer")
@@ -19,6 +19,7 @@ local OrnamentTile = TappableWidget:extend{
     height = nil,
     image_path = nil,
     frame_settings = nil,
+    corners_settings = nil,
     label = nil,
     is_selected = false,
 }
@@ -41,13 +42,14 @@ function OrnamentTile:init()
     local image_widget
     if self.image_path then
         image_widget = OrnamentImage:new{ image_path = self.image_path, width = inner_width, height = image_height }
-    elseif self.frame_settings then
+    elseif self.frame_settings or self.corners_settings then
         local page_width, page_height = LayoutMath.fitShape(Screen:getWidth(), Screen:getHeight(), inner_width,
             image_height)
         image_widget = FramedPage:new{
             width = page_width,
             height = page_height,
             frame_settings = self.frame_settings,
+            corners_settings = self.corners_settings,
         }
     else
         image_widget = TextWidget:new{ text = NO_ORNAMENT_MARK, face = label_face }

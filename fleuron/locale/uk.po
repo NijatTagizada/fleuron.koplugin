@@ -233,3 +233,33 @@ msgstr "Відступ справа"
 
 msgid "No frame: choose one in Gallery."
 msgstr "Немає рамки: виберіть її в Галереї."
+
+msgid "Corners"
+msgstr "Кути"
+
+msgid "Top left"
+msgstr "Угорі ліворуч"
+
+msgid "Top right"
+msgstr "Угорі праворуч"
+
+msgid "Bottom left"
+msgstr "Унизу ліворуч"
+
+msgid "Bottom right"
+msgstr "Унизу праворуч"
+
+msgid "Flip"
+msgstr "Віддзеркалити"
+
+msgid "Horizontal"
+msgstr "По горизонталі"
+
+msgid "Vertical"
+msgstr "По вертикалі"
+
+msgid "Distance from edge"
+msgstr "Відступ від краю"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Кут порожній: виберіть прикрасу в Галереї."

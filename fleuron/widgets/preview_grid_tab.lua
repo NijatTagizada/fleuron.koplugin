@@ -3,9 +3,9 @@
 -- not fit under it go on pages. Without the preview (is_preview_shown false) the choices stand side by side and the
 -- items fill the height.
 -- A tab sets column_count, or minimum_column_width to fit as many columns as the width allows, and defines
--- buildItems(). The choice is focus_role, the role the tab edits, unless the tab defines its own buildChoices();
--- buildScopeChoices() offers whether Apply is for all books or this book. A tab may also define its own
--- buildChoiceList(width, is_stacked).
+-- buildItems(). The choice is focus_role, the role the tab edits (in the Corners window a corner), unless the tab
+-- defines its own buildChoices(); buildScopeChoices() offers whether Apply is for all books or this book. A tab may
+-- also define its own buildChoiceList(width, is_stacked).
 -- buildHeading() may return a widget to stand on the page buttons' line. Items are ornament cards unless the tab
 -- defines buildPage(page_items, row_height); buildItems() may set row_height to fit them.
 local FrameContainer = require("ui/widget/container/framecontainer")
@@ -35,6 +35,7 @@ local PreviewGridTab = InputContainer:extend{
     row_height = UiMetrics.TILE_HEIGHT,
     focus_role = nil,
     is_preview_shown = true,
+    is_opening_on_selected = false,
     on_role_change = nil,
     is_for_all_books = true,
     on_scope_change = nil,
@@ -84,10 +85,12 @@ function PreviewGridTab:buildTab()
         items = items,
         buildPage = function(page_items, row_height) return self:buildPage(page_items, row_height) end,
         page_number = self.page_number,
+        is_opening_on_selected = self.is_opening_on_selected,
         on_page_change = function(page_number) self:showPage(page_number) end,
         show_parent = self.show_parent,
     }
     self.page_number = paged_grid.page_number
+    self.is_opening_on_selected = false
     self[1] = VerticalGroup:new{
         buildSection(choice_row or self:buildPreviewRow(free_height - paged_grid:getSize().h)),
         SeparatorLine:new{ width = self.width },
@@ -100,6 +103,7 @@ function PreviewGridTab:buildPreviewRow(height)
         max_width = math.floor(self.inner_width * MAXIMUM_PREVIEW_WIDTH_RATIO),
         height = height,
         ornament_settings = self.draft:getOrnamentSettings(),
+        focus_role = self.focus_role,
     }
     return HorizontalGroup:new{
         preview,
@@ -131,10 +135,10 @@ function PreviewGridTab:buildChoices()
     return choices
 end
 
--- The other role opens on the page with its own selected item.
+-- The other role opens on the page with its own selected item; an empty one stays on the page shown.
 function PreviewGridTab:chooseRole(role)
     self.focus_role = role
-    self.page_number = nil
+    self.is_opening_on_selected = true
     self.on_role_change(role)
     self:redraw()
 end

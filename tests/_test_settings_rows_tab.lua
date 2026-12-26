@@ -28,6 +28,7 @@ for _index, module_name in ipairs({
 }) do
     package.loaded[module_name] = stubWidgetClass()
 end
+package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
 local redraw_count = 0
 package.loaded["fleuron/widgets/preview_grid_tab"].redraw = function() redraw_count = redraw_count + 1 end
 package.loaded["ui/geometry"] = { new = function(_geometry_class, rectangle) return rectangle end }

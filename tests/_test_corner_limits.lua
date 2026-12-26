@@ -24,11 +24,10 @@ local FRAME_ID = "rf_19"
 
 runTest("values inside the limits are copied without sharing tables", function()
     local saved_corners = {
-        margin_percent = 4,
-        bottom_left = { corner_id = "rc_01", size_percent = 80, is_flipped_vertically = true },
+        bottom_left = { corner_id = "rc_01", size_percent = 80, margin_percent = 4, is_flipped_vertically = true },
     }
     local corners = CornerLimits.clampCorners(saved_corners)
-    assertEqual(corners.margin_percent, 4)
+    assertEqual(corners.bottom_left.margin_percent, 4)
     assertEqual(corners.bottom_left.corner_id, "rc_01")
     assertEqual(corners.bottom_left.size_percent, 80)
     assertEqual(corners.bottom_left.is_flipped_horizontally, false)
@@ -46,13 +45,12 @@ end)
 
 runTest("broken corners are left out, the others stay", function()
     local corners = CornerLimits.clampCorners({
-        margin_percent = "broken",
         top_left = { corner_id = "rc_40" },
         top_right = "broken",
         bottom_left = { corner_id = {} },
-        bottom_right = { corner_id = "hm_007", is_flipped_horizontally = "yes" },
+        bottom_right = { corner_id = "hm_007", margin_percent = "broken", is_flipped_horizontally = "yes" },
     })
-    assertEqual(corners.margin_percent, 0)
+    assertEqual(corners.bottom_right.margin_percent, 0)
     assertEqual(corners.top_left, nil)
     assertEqual(corners.top_right, nil)
     assertEqual(corners.bottom_left, nil)
@@ -63,7 +61,7 @@ end)
 runTest("no settings, broken settings and no known corner give nil", function()
     assertEqual(CornerLimits.clampCorners(nil), nil)
     assertEqual(CornerLimits.clampCorners("broken"), nil)
-    assertEqual(CornerLimits.clampCorners({ margin_percent = 3, top_left = { corner_id = "rc_99" } }), nil)
+    assertEqual(CornerLimits.clampCorners({ top_left = { corner_id = "rc_99", margin_percent = 3 } }), nil)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

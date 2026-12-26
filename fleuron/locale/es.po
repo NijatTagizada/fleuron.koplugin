@@ -233,3 +233,33 @@ msgstr "Espacio derecho"
 
 msgid "No frame: choose one in Gallery."
 msgstr "Sin marco: elija uno en la Galería."
+
+msgid "Corners"
+msgstr "Esquinas"
+
+msgid "Top left"
+msgstr "Superior izquierda"
+
+msgid "Top right"
+msgstr "Superior derecha"
+
+msgid "Bottom left"
+msgstr "Inferior izquierda"
+
+msgid "Bottom right"
+msgstr "Inferior derecha"
+
+msgid "Flip"
+msgstr "Voltear"
+
+msgid "Horizontal"
+msgstr "Horizontal"
+
+msgid "Vertical"
+msgstr "Vertical"
+
+msgid "Distance from edge"
+msgstr "Distancia al borde"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Esquina vacía: elija un ornamento en la Galería."

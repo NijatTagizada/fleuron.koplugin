@@ -1,6 +1,6 @@
 -- Choices of which one is chosen, under each other or side by side in equal parts of the width. With max_width instead
 -- of width they stand side by side, each as wide as its text, or in equal parts of max_width when that is too wide.
--- choices: list of { title, detail, is_selected, callback } (see RadioButton).
+-- choices: list of { title, detail, is_selected, is_checkbox, callback } (see RadioButton).
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local HorizontalSpan = require("ui/widget/horizontalspan")
 local VerticalGroup = require("ui/widget/verticalgroup")
@@ -37,6 +37,7 @@ function RadioList:buildButton(choice, button_width)
         title = choice.title,
         detail = choice.detail,
         is_selected = choice.is_selected,
+        is_checkbox = choice.is_checkbox,
         callback = choice.callback,
     }
 end

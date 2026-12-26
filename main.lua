@@ -6,8 +6,8 @@
 -- - ReaderReady (book rendered, TOC readable) and TocReset (custom TOC edited, book re-rendered): if a profile with
 --   a headpiece or tailpiece is active and the book was never scanned or its TOC changed since, find its chapters,
 --   save them in the book's settings and re-render with the ornaments.
--- - Menu row: opens a submenu; its settings and Frame windows save an applied choice; the book is re-rendered when
---   the CSS changes and gets the profile's page frame or corners.
+-- - Menu row: opens a submenu; its settings, Frame and Corners windows save an applied choice; the book is re-rendered
+--   when the CSS changes and gets the profile's page frame or corners.
 -- - Gesture action: opens the settings window from a gesture, a hotkey or a KOReader profile.
 -- - Night mode with "Invert Images" on uses night versions of the ornament images; when either changes, the CSS is
 --   rebuilt. "Invert Images" sends no event to plugins (ReaderTypeset handles it), only the UpdatePos after it.
@@ -19,6 +19,7 @@ local Screen = require("device").screen
 local AboutDialog = require("fleuron/screens/about_dialog")
 local ActiveChoice = require("fleuron/core/active_choice")
 local ChapterLocator = require("fleuron/core/chapter_locator")
+local CornersWindow = require("fleuron/screens/corners_window")
 local CustomOrnamentFolder = require("fleuron/core/custom_ornament_folder")
 local FrameWindow = require("fleuron/screens/frame_window")
 local MainMenu = require("fleuron/screens/main_menu")
@@ -187,6 +188,10 @@ function Fleuron:openFrameWindow()
     self:showProfileWindow(FrameWindow, { title = UiTexts.FRAME })
 end
 
+function Fleuron:openCornersWindow()
+    self:showProfileWindow(CornersWindow, { title = UiTexts.CORNERS })
+end
+
 -- KOReader runs the action only in reflowable books, because it is also a "rolling" one.
 function Fleuron:onShowFleuronSettings()
     self:openSettingsWindow()
@@ -198,6 +203,7 @@ function Fleuron:addToMainMenu(menu_items)
         resolveActiveChoice = function() return ActiveChoice.resolve(self.settings_store) end,
         openSettingsWindow = function() self:openSettingsWindow() end,
         openFrameWindow = function() self:openFrameWindow() end,
+        openCornersWindow = function() self:openCornersWindow() end,
         isGalleryPreviewShown = function() return self.settings_store:readIsGalleryPreviewShown() end,
         saveIsGalleryPreviewShown = function(is_shown) self.settings_store:saveIsGalleryPreviewShown(is_shown) end,
         checkForUpdates = function() UpdateFlow.checkForUpdates(self) end,

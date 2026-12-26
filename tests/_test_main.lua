@@ -28,6 +28,7 @@ package.loaded["ui/uimanager"] = {
     nextTick = function(_uimanager, scheduled_function) scheduled_function() end,
     show = function(_uimanager, widget) table.insert(shown_widgets, widget) end,
 }
+package.loaded["fleuron/screens/corners_window"] = { new = function(_window_class, options) return options end }
 package.loaded["fleuron/screens/frame_window"] = { new = function(_window_class, options) return options end }
 package.loaded["fleuron/screens/settings_window"] = { new = function(_window_class, options) return options end }
 local about_dialog_plugins = {}
@@ -99,7 +100,8 @@ local CLASSIC_PROFILE_ID = "classic"
 local USER_TWEAK_CSS = "p {}"
 local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 local PLUGIN_FULLNAME = "Fleuron"
-local PRESETS_ITEM_INDEX, FRAME_ITEM_INDEX, SETTINGS_ITEM_INDEX, UPDATES_ITEM_INDEX, ABOUT_ITEM_INDEX = 1, 2, 3, 4, 5
+local PRESETS_ITEM_INDEX, FRAME_ITEM_INDEX, CORNERS_ITEM_INDEX = 1, 2, 3
+local SETTINGS_ITEM_INDEX, UPDATES_ITEM_INDEX, ABOUT_ITEM_INDEX = 4, 5, 6
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -400,6 +402,18 @@ runTest("Frame opens the Frame window, and applying there shows the frame of the
     plugin.settings_store:saveCustomProfiles({ { id = "custom_1", name = "Framed", frame = { frame_id = "cf_13" } } })
     window.on_apply("custom_1", false)
     assertEqual(plugin.page_decoration.profile.frame.frame_id, "cf_13")
+end)
+
+runTest("Corners opens the Corners window, and applying there shows the corners of the chosen profile", function()
+    resetGlobalSettings()
+    local plugin = openBook(buildFakeSettings())
+    tapSubmenuItem(plugin, CORNERS_ITEM_INDEX)
+    local window = shown_widgets[#shown_widgets]
+    assertEqual(window.title, "Corners")
+    local corners = { top_left = { corner_id = "rc_01" } }
+    plugin.settings_store:saveCustomProfiles({ { id = "custom_1", name = "Corners", corners = corners } })
+    window.on_apply("custom_1", false)
+    assertEqual(plugin.page_decoration.profile.corners, corners)
 end)
 
 runTest("the gesture action is named after the plugin and opens the settings window", function()

@@ -4,6 +4,7 @@ local FLEURON_FOLDER = debug.getinfo(1, "S").source:match("^@(.*[/\\])[^/\\]+[/\
 
 local PluginPaths = {
     PNG_EXTENSION = ".png",
+    FLEURON_FOLDER = FLEURON_FOLDER,
     ORNAMENT_FOLDER = FLEURON_FOLDER .. "ornaments/",
     FRAME_FOLDER = FLEURON_FOLDER .. "frames/",
     SMALL_FRAME_FOLDER = FLEURON_FOLDER .. "small_frames/",

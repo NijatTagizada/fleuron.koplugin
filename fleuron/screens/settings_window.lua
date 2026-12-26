@@ -14,24 +14,17 @@ local PRESETS_TAB_INDEX, GALLERY_TAB_INDEX = 1, 2
 
 local SettingsWindow = ProfileWindow:extend{
     tab_titles = { UiTexts.PRESETS, UiTexts.GALLERY, UiTexts.LAYOUT },
+    selected_role = OrnamentRole.HEADPIECE,
     on_profile_delete = nil,
 }
 
 function SettingsWindow:init()
     self:reloadProfiles()
-    self.selected_role = OrnamentRole.HEADPIECE
     ProfileWindow.init(self)
 end
 
 function SettingsWindow:reloadProfiles()
     self.ordered_profiles, self.profiles_by_id = ProfileCatalog.collectProfiles(self.settings_store:readCustomProfiles())
-end
-
--- Options of the tabs that edit one role, plus the tab's own; they share the chosen role.
-function SettingsWindow:buildRoleTabOptions(tab_options)
-    tab_options.focus_role = self.selected_role
-    tab_options.on_role_change = function(role) self.selected_role = role end
-    return self:buildTabOptions(tab_options)
 end
 
 function SettingsWindow:buildTabContent()
@@ -42,9 +35,9 @@ function SettingsWindow:buildTabContent()
         })
     end
     if self.selected_tab_index == GALLERY_TAB_INDEX then
-        return GalleryTab:new(self:buildRoleTabOptions(self:buildGalleryOptions()))
+        return GalleryTab:new(self:buildTabOptions(self:buildGalleryOptions()))
     end
-    return LayoutTab:new(self:buildRoleTabOptions{})
+    return LayoutTab:new(self:buildTabOptions{})
 end
 
 function SettingsWindow:showTitleMenu()

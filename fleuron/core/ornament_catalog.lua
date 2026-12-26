@@ -70,8 +70,9 @@ function OrnamentCatalog.findImagePath(ornament_id)
     return CustomOrnamentFolder.findImagePath(ornament_id) or findBuiltinImagePath(ornament_id)
 end
 
+-- Also true for the corner images.
 function OrnamentCatalog.isBuiltinImagePath(image_path)
-    return image_path:sub(1, #PluginPaths.ORNAMENT_FOLDER) == PluginPaths.ORNAMENT_FOLDER
+    return image_path:sub(1, #PluginPaths.FLEURON_FOLDER) == PluginPaths.FLEURON_FOLDER
 end
 
 -- The user's own ornament by its file name, a built-in one like "VO-06".

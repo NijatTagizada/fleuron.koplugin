@@ -2,9 +2,10 @@
 -- with page buttons above them. A heading widget, when given, stands at the start of that line and is always shown.
 -- The grid keeps its height on a last page with fewer rows, and with a heading also when all items fit, so that line
 -- never moves. With is_filling_height, which needs a heading, rows grow from row_height so the grid fills max_height.
--- buildPage(page_items, row_height) returns the widget showing one page. Without a page_number it opens on the page
--- with the item marked is_selected; after init page_number holds the page shown. A swipe over the grid turns the
--- page as in KOReader's menus: west to the next page, east to the previous one.
+-- buildPage(page_items, row_height) returns the widget showing one page. Without a page_number, or with
+-- is_opening_on_selected, it opens on the page with the item marked is_selected, if there is one; after init
+-- page_number holds the page shown. A swipe over the grid turns the page as in KOReader's menus: west to the next page,
+-- east to the previous one.
 local BD = require("ui/bidi")
 local GestureRange = require("ui/gesturerange")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
@@ -27,6 +28,7 @@ local PagedGrid = InputContainer:extend{
     items = nil,
     buildPage = nil,
     page_number = nil,
+    is_opening_on_selected = false,
     on_page_change = nil,
     show_parent = nil,
 }
@@ -40,7 +42,7 @@ local function findSelectedIndex(items)
             return item_index
         end
     end
-    return 1
+    return nil
 end
 
 function PagedGrid:countItemsPerPage()
@@ -81,6 +83,14 @@ function PagedGrid:buildTopLine()
     }
 end
 
+function PagedGrid:findOpeningPage(items_per_page)
+    local selected_index = findSelectedIndex(self.items)
+    if selected_index and (self.is_opening_on_selected or not self.page_number) then
+        return Pagination.findPageOfItem(selected_index, items_per_page)
+    end
+    return math.min(self.page_number or 1, self.page_count)
+end
+
 function PagedGrid:init()
     local items_per_page = self:countItemsPerPage()
     local row_count = math.ceil(items_per_page / self.column_count)
@@ -89,7 +99,7 @@ function PagedGrid:init()
         row_height = LayoutMath.stretchRowHeight(self.max_height - TOP_LINE_HEIGHT, row_count, UiMetrics.GAP, row_height)
     end
     self.page_count = Pagination.countPages(#self.items, items_per_page)
-    self.page_number = self.page_number or Pagination.findPageOfItem(findSelectedIndex(self.items), items_per_page)
+    self.page_number = self:findOpeningPage(items_per_page)
     local page_items = Pagination.sliceItems(self.items, self.page_number, items_per_page)
     local empty_row_count = row_count - math.ceil(#page_items / self.column_count)
     local is_paged = self.page_count > 1

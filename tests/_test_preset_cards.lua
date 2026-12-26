@@ -70,6 +70,20 @@ runTest("a profile hands over its page frame at the card size; one without has n
     assertEqual(PresetCards.buildCards({ broken }, nil, ignoreChoice)[2].frame_settings, nil)
 end)
 
+runTest("a profile hands over its corners at the card size, keeping their flips", function()
+    local cornered = { id = "cornered", name = "Cornered", corners = {
+        top_left = { corner_id = "rc_01", size_percent = 10 },
+        bottom_right = { corner_id = "rc_01", is_flipped_vertically = true },
+    } }
+    local cards = PresetCards.buildCards({ cornered, CLASSIC }, cornered.id, ignoreChoice)
+    assertEqual(cards[1].corners_settings, nil)
+    assertEqual(cards[2].corners_settings.top_left.size_percent, 45)
+    assertEqual(cards[2].corners_settings.bottom_right.size_percent, 45)
+    assertEqual(cards[2].corners_settings.bottom_right.is_flipped_vertically, true)
+    assertEqual(cards[2].corners_settings.top_right, nil)
+    assertEqual(cards[3].corners_settings, nil)
+end)
+
 runTest("only the selected profile's card is selected, also Off", function()
     local cards = PresetCards.buildCards(PROFILES, MODERN.id, ignoreChoice)
     assertEqual(cards[1].is_selected, false)

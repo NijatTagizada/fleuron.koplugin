@@ -3,6 +3,7 @@ local _ = require("fleuron_i18n").gettext
 
 return {
     CANCEL = _("Cancel"),
+    CORNERS = _("Corners"),
     FRAME = _("Frame"),
     GALLERY = _("Gallery"),
     LAYOUT = _("Layout"),

@@ -10,6 +10,7 @@ local LabeledRow = require("fleuron/widgets/labeled_row")
 local PreviewGridTab = require("fleuron/widgets/preview_grid_tab")
 local RadioList = require("fleuron/widgets/radio_list")
 local ValueStepper = require("fleuron/widgets/value_stepper")
+local _ = require("fleuron_i18n").gettext
 
 local SettingsRowsTab = PreviewGridTab:extend{
     column_count = 1,
@@ -49,6 +50,11 @@ function SettingsRowsTab:buildChoiceRow(label, choices)
             }
         end,
     }
+end
+
+-- Whether Apply is for all books or this book.
+function SettingsRowsTab:buildScopeRow()
+    return self:buildChoiceRow(_("Apply to"), self:buildScopeChoices())
 end
 
 -- stepper_options: value, step, clampValue and on_change of a ValueStepper.

@@ -21,13 +21,14 @@ function CornerLimits.clampSize(size_percent)
 end
 
 -- A copy of one corner's settings with every value inside the limits, or nil when there is no such corner image.
-function CornerLimits.clampCorner(corner_settings)
+local function clampCorner(corner_settings)
     if not ValueTypes.isTable(corner_settings) or not CornerCatalog.findImagePath(corner_settings.corner_id) then
         return nil
     end
     return {
         corner_id = corner_settings.corner_id,
         size_percent = CornerLimits.clampSize(corner_settings.size_percent),
+        margin_percent = FrameLimits.clampMargin(corner_settings.margin_percent),
         is_flipped_horizontally = corner_settings.is_flipped_horizontally == true,
         is_flipped_vertically = corner_settings.is_flipped_vertically == true,
     }
@@ -40,13 +41,9 @@ function CornerLimits.clampCorners(corners_settings)
     end
     local clamped_corners = {}
     for _index, position in ipairs(CornerLayout.POSITIONS) do
-        clamped_corners[position.id] = CornerLimits.clampCorner(corners_settings[position.id])
+        clamped_corners[position.id] = clampCorner(corners_settings[position.id])
     end
-    if not next(clamped_corners) then
-        return nil
-    end
-    clamped_corners.margin_percent = FrameLimits.clampMargin(corners_settings.margin_percent)
-    return clamped_corners
+    return next(clamped_corners) and clamped_corners or nil
 end
 
 return CornerLimits

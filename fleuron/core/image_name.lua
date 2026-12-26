@@ -1,4 +1,4 @@
--- The name shown for a built-in ornament or frame image: its id, written like "VO-06".
+-- The name shown for a built-in ornament, frame or corner image: its id, written like "VO-06".
 local ImageName = {}
 
 function ImageName.format(image_id)

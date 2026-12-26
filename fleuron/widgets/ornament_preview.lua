@@ -3,10 +3,11 @@
 -- title, text as gray lines filling the space that is left, tailpiece. The page is PAGE_WIDTH_IN_EM wide,
 -- less than a real one, so the ornaments are large enough to see; a wide ornament is cut down to the page's width
 -- sooner than in the book. When everything would not fit the height, all of it is drawn smaller.
--- ornament_settings: { headpiece = {...}, tailpiece = {...}, frame = {...} }, the first two with ornament_id,
--- height_in_em, space_above_in_em, space_below_in_em (and position for the headpiece), all present and inside
--- OrnamentLimits, the frame from FrameLimits.clampFrame; a missing one is not drawn. A page with a frame has wider
--- margins.
+-- ornament_settings: { headpiece = {...}, tailpiece = {...}, frame = {...}, corners = {...} }, the first two with
+-- ornament_id, height_in_em, space_above_in_em, space_below_in_em (and position for the headpiece), all present and
+-- inside OrnamentLimits, the frame from FrameLimits.clampFrame and the corners from CornerLimits.clampCorners; a
+-- missing one is not drawn. A page with a frame has wider margins.
+-- When focus_role is a corner, a dashed box marks it.
 local Blitbuffer = require("ffi/blitbuffer")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local FrameContainer = require("ui/widget/container/framecontainer")
@@ -18,11 +19,14 @@ local TextWidget = require("ui/widget/textwidget")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
+local CornerLayout = require("fleuron/core/corner_layout")
+local CornerLimits = require("fleuron/core/corner_limits")
 local HeadpiecePosition = require("fleuron/core/headpiece_position")
 local LayoutMath = require("fleuron/core/layout_math")
 local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local UiMetrics = require("fleuron/screens/ui_metrics")
+local DashedBox = require("fleuron/widgets/dashed_box")
 local FramedPage = require("fleuron/widgets/framed_page")
 local OrnamentImage = require("fleuron/widgets/ornament_image")
 local _ = require("fleuron_i18n").gettext
@@ -31,6 +35,7 @@ local OrnamentPreview = WidgetContainer:extend{
     max_width = nil,
     height = nil,
     ornament_settings = nil,
+    focus_role = nil,
 }
 
 local PAGE_WIDTH_IN_EM = 16
@@ -54,27 +59,47 @@ function OrnamentPreview:init()
         dimen = self.dimen,
         OverlapGroup:new{
             dimen = Geom:new{ w = page_width, h = page_height },
+            allow_mirroring = false,
             FramedPage:new{
                 width = page_width,
                 height = page_height,
                 has_border = true,
                 frame_settings = self.ornament_settings.frame,
+                corners_settings = self.ornament_settings.corners,
+                content = FrameContainer:new{ bordersize = 0, padding = page_margin, self.page },
             },
-            FrameContainer:new{ bordersize = 0, padding = page_margin, self.page },
+            self:buildCornerMark(page_width - 2 * UiMetrics.BORDER, page_height - 2 * UiMetrics.BORDER),
         },
     }
 end
 
--- With a frame the content starts further in than the frame, whose own margins are in percent of the page.
-function OrnamentPreview:findPageMargin(width)
-    local frame_settings = self.ornament_settings.frame
-    if not frame_settings then
-        return UiMetrics.CONTENT_PADDING
+-- The box the focused corner's ornament fits in, or a new ornament would when the corner is empty; nil without one.
+-- A box larger than the page ends at its edges.
+function OrnamentPreview:buildCornerMark(page_width, page_height)
+    local corners = self.ornament_settings.corners or {}
+    for _index, position in ipairs(CornerLayout.POSITIONS) do
+        if position.id == self.focus_role then
+            local corner = corners[position.id] or {}
+            local place = CornerLayout.placeImage(position, 1, 1, CornerLimits.clampSize(corner.size_percent),
+                corner.margin_percent or 0, page_width, page_height)
+            local box = Geom:new{ x = place.page_x, y = place.page_y, w = place.width, h = place.height }
+                :intersect(Geom:new{ x = 0, y = 0, w = page_width, h = page_height })
+            return DashedBox:new{
+                width = box.w,
+                height = box.h,
+                overlap_offset = { UiMetrics.BORDER + box.x, UiMetrics.BORDER + box.y },
+            }
+        end
     end
-    local margin_percents = frame_settings.margin_percents
-    local widest_percent = math.max(margin_percents.left, margin_percents.top, margin_percents.right,
-        margin_percents.bottom)
-    return math.floor(width * (FRAMED_MARGIN_RATIO + widest_percent / 100))
+    return nil
+end
+
+-- The same for any size and margins of the frame or corners, as they do not move the book's text either.
+function OrnamentPreview:findPageMargin(width)
+    if self.ornament_settings.frame then
+        return math.floor(width * FRAMED_MARGIN_RATIO)
+    end
+    return UiMetrics.CONTENT_PADDING
 end
 
 function OrnamentPreview:addToPage(widget, widget_height)

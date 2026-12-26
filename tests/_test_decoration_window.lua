@@ -1,4 +1,4 @@
--- Usage: cd into the plugin dir, then `lua tests/_test_frame_window.lua`.
+-- Usage: cd into the plugin dir, then `lua tests/_test_decoration_window.lua`.
 local function stubWidgetClass()
     local widget_class = {}
     widget_class.__index = widget_class
@@ -27,10 +27,8 @@ function ProfileWindow:applyDraft()
     table.insert(applied_profile_ids, self.draft.is_modified and "saved" or self.draft.profile_id)
 end
 package.loaded["fleuron/widgets/profile_window"] = ProfileWindow
-package.loaded["fleuron/screens/frame_gallery_tab"] = {}
-package.loaded["fleuron/screens/frame_layout_tab"] = {}
 package.loaded["fleuron/screens/ui_texts"] = { GALLERY = "Gallery", LAYOUT = "Layout" }
-local FrameWindow = dofile("fleuron/screens/frame_window.lua")
+local DecorationWindow = dofile("fleuron/widgets/decoration_window.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -60,14 +58,25 @@ local function buildDraft(has_ornament)
     return draft
 end
 
-runTest("applying with an ornament or frame left saves the draft", function()
-    FrameWindow:new{ draft = buildDraft(true) }:applyDraft()
+runTest("applying with an ornament left saves the draft", function()
+    DecorationWindow:new{ draft = buildDraft(true) }:applyDraft()
     assertEqual(applied_profile_ids[1], "saved")
 end)
 
 runTest("applying with nothing left turns the profile off instead of changing it", function()
-    FrameWindow:new{ draft = buildDraft(false) }:applyDraft()
+    DecorationWindow:new{ draft = buildDraft(false) }:applyDraft()
     assertEqual(applied_profile_ids[2], "off")
+end)
+
+runTest("the first tab is the gallery, the second the layout", function()
+    local TestWindow = DecorationWindow:extend{
+        gallery_tab_class = { new = function() return "gallery" end },
+        layout_tab_class = { new = function() return "layout" end },
+        buildTabOptions = function(_window, tab_options) return tab_options end,
+        buildGalleryOptions = function() return {} end,
+    }
+    assertEqual(TestWindow:new{ selected_tab_index = 1 }:buildTabContent(), "gallery")
+    assertEqual(TestWindow:new{ selected_tab_index = 2 }:buildTabContent(), "layout")
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

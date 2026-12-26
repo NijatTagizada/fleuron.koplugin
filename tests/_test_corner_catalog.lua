@@ -43,6 +43,10 @@ runTest("a corner's image is found by its id", function()
     assertEqual(CornerCatalog.findImagePath("hm_007"), "fleuron/corners/hm_007.png")
 end)
 
+runTest("a corner is named after its id", function()
+    assertEqual(CornerCatalog.findDisplayName("rc_01"), "RC-01")
+end)
+
 runTest("an unknown or broken id has no image", function()
     assertEqual(CornerCatalog.findImagePath("rc_40"), nil)
     assertEqual(CornerCatalog.findImagePath("../frames/cf_01"), nil)

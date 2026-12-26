@@ -2,8 +2,10 @@
 -- The texts are measured, so nothing is cut or drawn over: a detail without room after the title goes under it, a
 -- title wider than the button takes more lines, and the button grows with them from minimum_height. Without a width
 -- the button is as wide as its texts.
--- A tap on the chosen one does nothing, so a stray tap never changes the screen.
+-- A tap on the chosen one does nothing, so a stray tap never changes the screen. With is_checkbox the mark is a
+-- checkbox instead, and every tap counts.
 local Blitbuffer = require("ffi/blitbuffer")
+local CheckMark = require("ui/widget/checkmark")
 local Geom = require("ui/geometry")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local HorizontalSpan = require("ui/widget/horizontalspan")
@@ -21,19 +23,21 @@ local RadioButton = TappableWidget:extend{
     title = nil,
     detail = nil,
     is_selected = false,
+    is_checkbox = false,
 }
 
 function RadioButton:init()
     self.title_face = UiMetrics.getFace(UiMetrics.CONTROL_FONT_SIZE)
-    local radio_mark = RadioMark:new{ checked = self.is_selected, face = self.title_face }
-    local texts_left = UiMetrics.CONTENT_PADDING + radio_mark:getSize().w
+    local mark_class = self.is_checkbox and CheckMark or RadioMark
+    local mark = mark_class:new{ checked = self.is_selected, face = self.title_face }
+    local texts_left = UiMetrics.CONTENT_PADDING + mark:getSize().w
     local texts = self:buildTexts(self.width and self.width - texts_left - UiMetrics.CONTENT_PADDING or math.huge)
     local width = self.width or texts_left + texts:getSize().w
     local height = math.max(self.minimum_height, texts:getSize().h)
     self:setTapArea(width, height)
     self[1] = LeftContainer:new{
         dimen = Geom:new{ w = width, h = height },
-        HorizontalGroup:new{ HorizontalSpan:new{ width = UiMetrics.CONTENT_PADDING }, radio_mark, texts },
+        HorizontalGroup:new{ HorizontalSpan:new{ width = UiMetrics.CONTENT_PADDING }, mark, texts },
     }
 end
 
@@ -61,7 +65,7 @@ function RadioButton:buildTexts(text_width)
 end
 
 function RadioButton:onTapSelect()
-    if not self.is_selected then
+    if self.is_checkbox or not self.is_selected then
         TappableWidget.onTapSelect(self)
     end
     return true
