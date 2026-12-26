@@ -1,4 +1,4 @@
--- The settings window's profile menu, opened from the title bar or by holding a preset card: rename or delete a
+-- The Ornaments window's profile menu, opened from the title bar or by holding a preset card: rename or delete a
 -- custom profile. For a built-in preset or off both actions are shown disabled.
 local T = require("ffi/util").template
 local UIManager = require("ui/uimanager")

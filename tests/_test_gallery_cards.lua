@@ -1,5 +1,5 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_gallery_cards.lua`.
-package.loaded["fleuron/core/ornament_catalog"] = {
+local catalog = {
     findImagePath = function(ornament_id) return "ornaments/" .. ornament_id .. ".png" end,
     findDisplayName = function(ornament_id) return "Name of " .. ornament_id end,
 }
@@ -27,7 +27,7 @@ local ORNAMENT_IDS = { "vd_36", "vo_06", "fs_01" }
 local function ignoreChoice() end
 
 runTest("one card per ornament, in the given order, with its name and image", function()
-    local cards = GalleryCards.buildCards(ORNAMENT_IDS, nil, ignoreChoice)
+    local cards = GalleryCards.buildCards(catalog, ORNAMENT_IDS, nil, ignoreChoice)
     assertEqual(#cards, 3)
     assertEqual(cards[1].label, "Name of vd_36")
     assertEqual(cards[2].label, "Name of vo_06")
@@ -35,16 +35,17 @@ runTest("one card per ornament, in the given order, with its name and image", fu
 end)
 
 runTest("only the role's ornament is selected; an empty role selects none", function()
-    local cards = GalleryCards.buildCards(ORNAMENT_IDS, "vo_06", ignoreChoice)
+    local cards = GalleryCards.buildCards(catalog, ORNAMENT_IDS, "vo_06", ignoreChoice)
     assertEqual(cards[1].is_selected, false)
     assertEqual(cards[2].is_selected, true)
-    cards = GalleryCards.buildCards(ORNAMENT_IDS, nil, ignoreChoice)
+    cards = GalleryCards.buildCards(catalog, ORNAMENT_IDS, nil, ignoreChoice)
     assertEqual(cards[2].is_selected, false)
 end)
 
 runTest("a tap hands over the card's ornament id", function()
     local chosen_ornament_id
-    local cards = GalleryCards.buildCards(ORNAMENT_IDS, nil, function(ornament_id) chosen_ornament_id = ornament_id end)
+    local cards = GalleryCards.buildCards(catalog, ORNAMENT_IDS, nil,
+        function(ornament_id) chosen_ornament_id = ornament_id end)
     cards[3].callback()
     assertEqual(chosen_ornament_id, "fs_01")
 end)

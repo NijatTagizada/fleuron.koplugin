@@ -5,6 +5,7 @@ local CssBuilder = require("fleuron/core/css_builder")
 local NightOrnamentImage = require("fleuron/core/night_ornament_image")
 local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 local OrnamentLimits = require("fleuron/core/ornament_limits")
+local OrnamentRole = require("fleuron/core/ornament_role")
 
 local ProfileCss = {}
 
@@ -20,6 +21,16 @@ local function buildOrnamentStyle(ornament_settings, is_inverting_images)
         ornament_style.image_base64 = findImageBase64(ornament_style.ornament_id, is_inverting_images)
     end
     return ornament_style
+end
+
+-- True when the profile has ornaments at the chapters, not only a page frame or corners.
+function ProfileCss.needsChapters(profile)
+    for _index, role in ipairs(OrnamentRole.ALL) do
+        if profile[role] then
+            return true
+        end
+    end
+    return false
 end
 
 -- is_inverting_images: the reader is in night mode with "Invert Images" on. Returns the CSS text, or "" when

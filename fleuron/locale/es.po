@@ -192,6 +192,18 @@ msgstr "Florales"
 msgid "Geometric"
 msgstr "Geométricos"
 
+msgid "Patterns"
+msgstr "Patrones"
+
+msgid "Rustic"
+msgstr "Rústicos"
+
+msgid "Woodcut"
+msgstr "Xilografía"
+
+msgid "Animals"
+msgstr "Animales"
+
 msgid "Mine"
 msgstr "Míos"
 
@@ -206,3 +218,48 @@ msgstr "Escenas"
 
 msgid "Sci-fi"
 msgstr "Ciencia ficción"
+
+msgid "Frame"
+msgstr "Marco"
+
+msgid "Apply to"
+msgstr "Aplicar a"
+
+msgid "Space left"
+msgstr "Espacio izquierdo"
+
+msgid "Space right"
+msgstr "Espacio derecho"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Sin marco: elija uno en la Galería."
+
+msgid "Corners"
+msgstr "Esquinas"
+
+msgid "Top left"
+msgstr "Superior izquierda"
+
+msgid "Top right"
+msgstr "Superior derecha"
+
+msgid "Bottom left"
+msgstr "Inferior izquierda"
+
+msgid "Bottom right"
+msgstr "Inferior derecha"
+
+msgid "Flip"
+msgstr "Voltear"
+
+msgid "Horizontal"
+msgstr "Horizontal"
+
+msgid "Vertical"
+msgstr "Vertical"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Esquina vacía: elija un ornamento en la Galería."
+
+msgid "Ornaments"
+msgstr "Ornamentos"

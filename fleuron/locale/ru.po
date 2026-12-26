@@ -192,6 +192,18 @@ msgstr "Цветочные"
 msgid "Geometric"
 msgstr "Геометрические"
 
+msgid "Patterns"
+msgstr "Узоры"
+
+msgid "Rustic"
+msgstr "Деревенские"
+
+msgid "Woodcut"
+msgstr "Ксилография"
+
+msgid "Animals"
+msgstr "Животные"
+
 msgid "Mine"
 msgstr "Мои"
 
@@ -206,3 +218,48 @@ msgstr "Сцены"
 
 msgid "Sci-fi"
 msgstr "Фантастика"
+
+msgid "Frame"
+msgstr "Рамка"
+
+msgid "Apply to"
+msgstr "Применить к"
+
+msgid "Space left"
+msgstr "Отступ слева"
+
+msgid "Space right"
+msgstr "Отступ справа"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Нет рамки: выберите её в Галерее."
+
+msgid "Corners"
+msgstr "Углы"
+
+msgid "Top left"
+msgstr "Вверху слева"
+
+msgid "Top right"
+msgstr "Вверху справа"
+
+msgid "Bottom left"
+msgstr "Внизу слева"
+
+msgid "Bottom right"
+msgstr "Внизу справа"
+
+msgid "Flip"
+msgstr "Отразить"
+
+msgid "Horizontal"
+msgstr "По горизонтали"
+
+msgid "Vertical"
+msgstr "По вертикали"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Угол пуст: выберите украшение в Галерее."
+
+msgid "Ornaments"
+msgstr "Украшения"

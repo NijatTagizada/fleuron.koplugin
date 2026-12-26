@@ -1,5 +1,6 @@
 -- Allowed ornament height and spacing, in em. Values are clamped and rounded to the step wherever a profile
 -- is read, so even a broken settings file cannot produce a blurry or page-sized ornament.
+local Limits = require("fleuron/core/limits")
 local ValueTypes = require("fleuron/core/value_types")
 
 local OrnamentLimits = {
@@ -11,8 +12,7 @@ local OrnamentLimits = {
 }
 
 local function clampToStep(value, minimum, maximum)
-    local rounded_value = math.floor(value / OrnamentLimits.STEP_IN_EM + 0.5) * OrnamentLimits.STEP_IN_EM
-    return math.max(minimum, math.min(maximum, rounded_value))
+    return Limits.clampToStep(value, minimum, maximum, OrnamentLimits.STEP_IN_EM)
 end
 
 -- The height inside the limits, or nil when it is missing (the ornament is then left out).

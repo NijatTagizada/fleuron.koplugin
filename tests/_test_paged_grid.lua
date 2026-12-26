@@ -58,12 +58,12 @@ local function assertEqual(actual_value, expected_value, context)
 end
 
 -- 2 columns of 100 px rows in 280 px: 2 rows per page next to the navigator, so 10 items make 3 pages.
--- options (optional): heading and is_filling_height.
+-- options (optional): heading, is_filling_height, is_opening_on_selected and selected_index.
 local function buildGrid(item_count, page_number, options)
     options = options or {}
     local items = {}
     for item_index = 1, item_count do
-        items[item_index] = {}
+        items[item_index] = { is_selected = item_index == options.selected_index }
     end
     local changed_pages = {}
     local grid = PagedGrid:new{
@@ -75,6 +75,7 @@ local function buildGrid(item_count, page_number, options)
         buildPage = function(_page_items, row_height) return { row_height = row_height } end,
         heading = options.heading,
         is_filling_height = options.is_filling_height,
+        is_opening_on_selected = options.is_opening_on_selected,
         page_number = page_number,
         on_page_change = function(target_page) table.insert(changed_pages, target_page) end,
     }
@@ -121,6 +122,26 @@ runTest("a grid on one page does not listen to swipes", function()
     assertEqual(grid.ges_events.Swipe, nil)
     grid = buildGrid(10)
     assertEqual(grid.ges_events.Swipe ~= nil, true)
+end)
+
+local function findShownPage(selected_index, page_number, is_opening_on_selected)
+    local grid = buildGrid(10, page_number, {
+        selected_index = selected_index,
+        is_opening_on_selected = is_opening_on_selected,
+    })
+    return grid.page_number
+end
+
+runTest("the page of the selected item is shown without a page number or when asked for", function()
+    assertEqual(findShownPage(10, nil), 3)
+    assertEqual(findShownPage(10, 2), 2, "page number:")
+    assertEqual(findShownPage(10, 2, true), 3, "asked for:")
+end)
+
+runTest("without a selected item the given page is kept, within the pages there are", function()
+    assertEqual(findShownPage(nil, 2, true), 2)
+    assertEqual(findShownPage(nil, nil), 1)
+    assertEqual(findShownPage(nil, 9), 3)
 end)
 
 local HEADING = { getSize = function() return { w = 200, h = 50 } end }

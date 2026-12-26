@@ -192,6 +192,18 @@ msgstr "Bloemen"
 msgid "Geometric"
 msgstr "Geometrisch"
 
+msgid "Patterns"
+msgstr "Patronen"
+
+msgid "Rustic"
+msgstr "Rustiek"
+
+msgid "Woodcut"
+msgstr "Houtsnede"
+
+msgid "Animals"
+msgstr "Dieren"
+
 msgid "Mine"
 msgstr "Eigen"
 
@@ -206,3 +218,48 @@ msgstr "Taferelen"
 
 msgid "Sci-fi"
 msgstr "Sciencefiction"
+
+msgid "Frame"
+msgstr "Kader"
+
+msgid "Apply to"
+msgstr "Toepassen op"
+
+msgid "Space left"
+msgstr "Ruimte links"
+
+msgid "Space right"
+msgstr "Ruimte rechts"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Geen kader: kies er een in de Galerij."
+
+msgid "Corners"
+msgstr "Hoeken"
+
+msgid "Top left"
+msgstr "Linksboven"
+
+msgid "Top right"
+msgstr "Rechtsboven"
+
+msgid "Bottom left"
+msgstr "Linksonder"
+
+msgid "Bottom right"
+msgstr "Rechtsonder"
+
+msgid "Flip"
+msgstr "Spiegelen"
+
+msgid "Horizontal"
+msgstr "Horizontaal"
+
+msgid "Vertical"
+msgstr "Verticaal"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Lege hoek: kies een ornament in de Galerij."
+
+msgid "Ornaments"
+msgstr "Ornamenten"

@@ -3,11 +3,12 @@
 -- Flow:
 -- - init (before the book's first rendering): build the CSS from the saved chapter list and the active
 --   profile, and hook it into the reader's styles, so the ornaments are part of the very first rendering.
--- - ReaderReady (book rendered, TOC readable) and TocReset (custom TOC edited, book re-rendered): if a profile is
---   active and the book was never scanned or its TOC changed since, find its chapters, save them in the book's
---   settings and re-render with the ornaments.
--- - Menu row: opens a submenu; its settings window saves an applied choice and re-renders when the CSS changes.
--- - Gesture action: opens the settings window from a gesture, a hotkey or a KOReader profile.
+-- - ReaderReady (book rendered, TOC readable) and TocReset (custom TOC edited, book re-rendered): if a profile with
+--   a headpiece or tailpiece is active and the book was never scanned or its TOC changed since, find its chapters,
+--   save them in the book's settings and re-render with the ornaments.
+-- - Menu row: opens a submenu; its Ornaments, Frame and Corners windows save an applied choice; the book is re-rendered
+--   when the CSS changes and gets the profile's page frame or corners.
+-- - Gesture actions: open the Ornaments, Frame or Corners window from a gesture, a hotkey or a KOReader profile.
 -- - Night mode with "Invert Images" on uses night versions of the ornament images; when either changes, the CSS is
 --   rebuilt. "Invert Images" sends no event to plugins (ReaderTypeset handles it), only the UpdatePos after it.
 -- Only reflowable books (EPUB, FB2, ...) are handled; the plugin stays silent for PDFs and other page-based files.
@@ -18,38 +19,61 @@ local Screen = require("device").screen
 local AboutDialog = require("fleuron/screens/about_dialog")
 local ActiveChoice = require("fleuron/core/active_choice")
 local ChapterLocator = require("fleuron/core/chapter_locator")
+local CornersWindow = require("fleuron/screens/corners_window")
 local CustomOrnamentFolder = require("fleuron/core/custom_ornament_folder")
+local FrameWindow = require("fleuron/screens/frame_window")
 local MainMenu = require("fleuron/screens/main_menu")
 local MenuIcons = require("fleuron/screens/menu_icons")
+local PageDecoration = require("fleuron/widgets/page_decoration")
 local ProfileCss = require("fleuron/core/profile_css")
 local SettingsStore = require("fleuron/core/settings_store")
-local SettingsWindow = require("fleuron/screens/settings_window")
+local OrnamentsWindow = require("fleuron/screens/ornaments_window")
 local StyleInjector = require("fleuron/core/style_injector")
+local UiTexts = require("fleuron/screens/ui_texts")
 local UpdateFlow = require("fleuron/screens/update_flow")
 local ValueTypes = require("fleuron/core/value_types")
+local T = require("ffi/util").template
 
 local Fleuron = WidgetContainer:extend{
     name = "fleuron",
     is_doc_only = true,
 }
 
-function Fleuron:init()
-    Dispatcher:registerAction("fleuron_settings", {
+-- Users' gestures are saved with the action_id, so it never changes. KOReader runs the action only in reflowable books,
+-- because it is also a "rolling" one.
+function Fleuron:registerWindowAction(action_id, event_name, window_name)
+    Dispatcher:registerAction(action_id, {
         category = "none",
-        event = "ShowFleuronSettings",
-        title = self.fullname,
+        event = event_name,
+        title = T(UiTexts.NAME_WITH_DETAIL, self.fullname, window_name),
         general = true,
         rolling = true,
     })
+end
+
+function Fleuron:init()
+    self:registerWindowAction("fleuron_settings", "ShowFleuronOrnaments", UiTexts.ORNAMENTS)
+    self:registerWindowAction("fleuron_frame", "ShowFleuronFrame", UiTexts.FRAME)
+    self:registerWindowAction("fleuron_corners", "ShowFleuronCorners", UiTexts.CORNERS)
     if not self.ui.rolling then
         return
     end
     self.settings_store = SettingsStore.new(G_reader_settings, self.ui.doc_settings)
-    self.ornament_css_text = self:buildOrnamentCss(self:findActiveProfile())
+    local profile = self:findActiveProfile()
+    self.ornament_css_text = self:buildOrnamentCss(profile)
     StyleInjector.install(self.ui, function() return self:readOrnamentCss() end)
     MenuIcons.install()
     CustomOrnamentFolder.createFolder()
     self.ui.menu:registerToMainMenu(self)
+    self.page_decoration = PageDecoration:new{}
+    self.page_decoration:setProfile(profile)
+    self.ui.view:registerViewModule("fleuron_page_decoration", self.page_decoration)
+end
+
+function Fleuron:onCloseDocument()
+    if self.page_decoration then
+        self.page_decoration:free()
+    end
 end
 
 -- Runs on the next tick so the other modules finish handling the event before a re-render starts.
@@ -130,10 +154,17 @@ end
 -- Scans the book if needed and re-renders only when the CSS changed.
 function Fleuron:refreshOrnaments()
     local profile = self:findActiveProfile()
-    if profile then
+    if profile and ProfileCss.needsChapters(profile) then
         self:locateChaptersIfTocChanged()
     end
     self:applyOrnamentCss(profile)
+end
+
+-- The book is painted again anyway when the window that changed the choice closes, so a new frame or corner shows
+-- without a re-render.
+function Fleuron:showActiveProfile()
+    self.page_decoration:setProfile(self:findActiveProfile())
+    self:refreshOrnaments()
 end
 
 function Fleuron:refreshNightOrnaments()
@@ -145,28 +176,42 @@ end
 -- profile_id is a profile id or ProfileResolver.OFF_PROFILE_ID.
 function Fleuron:applyChoice(profile_id, is_for_all_books)
     ActiveChoice.save(self.settings_store, profile_id, is_for_all_books)
-    self:refreshOrnaments()
+    self:showActiveProfile()
 end
 
-function Fleuron:openSettingsWindow()
-    UIManager:show(SettingsWindow:new{
-        title = self.fullname,
-        settings_store = self.settings_store,
-        on_apply = function(profile_id, is_for_all_books) self:applyChoice(profile_id, is_for_all_books) end,
-        on_profile_delete = function() self:refreshOrnaments() end,
+-- window_options: the window's own options. Returns true, so a gesture's event stops here.
+function Fleuron:showProfileWindow(window_class, window_options)
+    window_options.settings_store = self.settings_store
+    window_options.on_apply = function(profile_id, is_for_all_books) self:applyChoice(profile_id, is_for_all_books) end
+    UIManager:show(window_class:new(window_options))
+    return true
+end
+
+function Fleuron:openOrnamentsWindow()
+    return self:showProfileWindow(OrnamentsWindow, {
+        title = UiTexts.ORNAMENTS,
+        on_profile_delete = function() self:showActiveProfile() end,
     })
 end
 
--- KOReader runs the action only in reflowable books, because it is also a "rolling" one.
-function Fleuron:onShowFleuronSettings()
-    self:openSettingsWindow()
-    return true
+function Fleuron:openFrameWindow()
+    return self:showProfileWindow(FrameWindow, { title = UiTexts.FRAME })
 end
+
+function Fleuron:openCornersWindow()
+    return self:showProfileWindow(CornersWindow, { title = UiTexts.CORNERS })
+end
+
+Fleuron.onShowFleuronOrnaments = Fleuron.openOrnamentsWindow
+Fleuron.onShowFleuronFrame = Fleuron.openFrameWindow
+Fleuron.onShowFleuronCorners = Fleuron.openCornersWindow
 
 function Fleuron:addToMainMenu(menu_items)
     menu_items[self.name] = MainMenu.buildMenuItem(self.fullname, {
         resolveActiveChoice = function() return ActiveChoice.resolve(self.settings_store) end,
-        openSettingsWindow = function() self:openSettingsWindow() end,
+        openOrnamentsWindow = function() self:openOrnamentsWindow() end,
+        openFrameWindow = function() self:openFrameWindow() end,
+        openCornersWindow = function() self:openCornersWindow() end,
         isGalleryPreviewShown = function() return self.settings_store:readIsGalleryPreviewShown() end,
         saveIsGalleryPreviewShown = function(is_shown) self.settings_store:saveIsGalleryPreviewShown(is_shown) end,
         checkForUpdates = function() UpdateFlow.checkForUpdates(self) end,

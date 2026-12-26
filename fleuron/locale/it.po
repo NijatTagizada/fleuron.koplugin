@@ -192,6 +192,18 @@ msgstr "Floreali"
 msgid "Geometric"
 msgstr "Geometrici"
 
+msgid "Patterns"
+msgstr "Motivi"
+
+msgid "Rustic"
+msgstr "Rustici"
+
+msgid "Woodcut"
+msgstr "Xilografia"
+
+msgid "Animals"
+msgstr "Animali"
+
 msgid "Mine"
 msgstr "Miei"
 
@@ -206,3 +218,48 @@ msgstr "Scene"
 
 msgid "Sci-fi"
 msgstr "Fantascienza"
+
+msgid "Frame"
+msgstr "Cornice"
+
+msgid "Apply to"
+msgstr "Applica a"
+
+msgid "Space left"
+msgstr "Spazio a sinistra"
+
+msgid "Space right"
+msgstr "Spazio a destra"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Nessuna cornice: scegline una nella Galleria."
+
+msgid "Corners"
+msgstr "Angoli"
+
+msgid "Top left"
+msgstr "In alto a sinistra"
+
+msgid "Top right"
+msgstr "In alto a destra"
+
+msgid "Bottom left"
+msgstr "In basso a sinistra"
+
+msgid "Bottom right"
+msgstr "In basso a destra"
+
+msgid "Flip"
+msgstr "Rifletti"
+
+msgid "Horizontal"
+msgstr "Orizzontale"
+
+msgid "Vertical"
+msgstr "Verticale"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Angolo vuoto: scegli un fregio nella Galleria."
+
+msgid "Ornaments"
+msgstr "Fregi"

@@ -1,4 +1,4 @@
--- The settings window's button: a touch target high, with the window's control font. Takes every Button option.
+-- The button of Fleuron's windows: a touch target high, with the window's control font. Takes every Button option.
 -- No vertical padding: KOReader's Button adds it around the given height, and layouts count on that height.
 local Button = require("ui/widget/button")
 local UiMetrics = require("fleuron/screens/ui_metrics")

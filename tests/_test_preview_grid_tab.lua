@@ -111,7 +111,7 @@ runTest("without the preview the choice is one row and the items get all the hei
     assertEqual(created_grids[1].max_height, 488)
 end)
 
-runTest("choosing the other role edits it and opens on its own page", function()
+runTest("choosing the other role edits it and opens once on its selected item", function()
     local chosen_roles = {}
     local tab = buildTab(PreviewGridTab, {
         focus_role = "headpiece",
@@ -121,7 +121,8 @@ runTest("choosing the other role edits it and opens on its own page", function()
     created_lists[1].choices[2].callback()
     assertEqual(tab.focus_role, "tailpiece")
     assertEqual(chosen_roles[1], "tailpiece")
-    assertEqual(tab.page_number, nil)
+    assertEqual(created_grids[#created_grids].is_opening_on_selected, true)
+    assertEqual(tab.is_opening_on_selected, false, "only once:")
     assertEqual(created_lists[2].choices[2].is_selected, true)
 end)
 

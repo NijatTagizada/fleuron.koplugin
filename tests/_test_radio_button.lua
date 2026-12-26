@@ -22,13 +22,15 @@ local function stubWidgetClass()
     return widget_class
 end
 for _index, module_name in ipairs({
-    "ui/widget/container/inputcontainer", "ui/widget/container/leftcontainer", "ui/widget/horizontalgroup",
-    "ui/widget/horizontalspan", "ui/widget/radiomark", "ui/widget/textboxwidget", "ui/widget/textwidget",
+    "ui/widget/checkmark", "ui/widget/container/inputcontainer", "ui/widget/container/leftcontainer",
+    "ui/widget/horizontalgroup", "ui/widget/horizontalspan", "ui/widget/radiomark", "ui/widget/textboxwidget", "ui/widget/textwidget",
     "ui/widget/verticalgroup",
 }) do
     package.loaded[module_name] = stubWidgetClass()
 end
-package.loaded["ui/widget/radiomark"].getSize = function() return { w = 20, h = LINE_HEIGHT } end
+local function measureMark() return { w = 20, h = LINE_HEIGHT } end
+package.loaded["ui/widget/radiomark"].getSize = measureMark
+package.loaded["ui/widget/checkmark"].getSize = measureMark
 package.loaded["ui/widget/textwidget"].getSize = function(widget)
     return { w = math.min(widget.max_width or math.huge, #widget.text * LETTER_WIDTH), h = LINE_HEIGHT }
 end
@@ -127,6 +129,19 @@ runTest("a tap chooses another choice and does nothing on the chosen one", funct
     assertEqual(tap_count, 1)
     local chosen_button = RadioButton:new{ width = 200, title = "Headpiece", is_selected = true, callback = countTap }
     assertEqual(chosen_button:onTapSelect(), true)
+    assertEqual(tap_count, 1)
+end)
+
+runTest("every tap on a checkbox counts", function()
+    local tap_count = 0
+    local checkbox = RadioButton:new{
+        width = 200,
+        title = "Horizontal",
+        is_checkbox = true,
+        is_selected = true,
+        callback = function() tap_count = tap_count + 1 end,
+    }
+    checkbox:onTapSelect()
     assertEqual(tap_count, 1)
 end)
 

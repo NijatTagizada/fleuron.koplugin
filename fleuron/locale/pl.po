@@ -192,6 +192,18 @@ msgstr "Kwiatowe"
 msgid "Geometric"
 msgstr "Geometryczne"
 
+msgid "Patterns"
+msgstr "Wzory"
+
+msgid "Rustic"
+msgstr "Rustykalne"
+
+msgid "Woodcut"
+msgstr "Drzeworyt"
+
+msgid "Animals"
+msgstr "Zwierzęta"
+
 msgid "Mine"
 msgstr "Moje"
 
@@ -206,3 +218,48 @@ msgstr "Sceny"
 
 msgid "Sci-fi"
 msgstr "Sci-fi"
+
+msgid "Frame"
+msgstr "Ramka"
+
+msgid "Apply to"
+msgstr "Zastosuj do"
+
+msgid "Space left"
+msgstr "Odstęp z lewej"
+
+msgid "Space right"
+msgstr "Odstęp z prawej"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Brak ramki: wybierz ją w Galerii."
+
+msgid "Corners"
+msgstr "Narożniki"
+
+msgid "Top left"
+msgstr "Lewy górny"
+
+msgid "Top right"
+msgstr "Prawy górny"
+
+msgid "Bottom left"
+msgstr "Lewy dolny"
+
+msgid "Bottom right"
+msgstr "Prawy dolny"
+
+msgid "Flip"
+msgstr "Odbij"
+
+msgid "Horizontal"
+msgstr "Poziomo"
+
+msgid "Vertical"
+msgstr "Pionowo"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Pusty narożnik: wybierz ozdobnik w Galerii."
+
+msgid "Ornaments"
+msgstr "Ozdobniki"

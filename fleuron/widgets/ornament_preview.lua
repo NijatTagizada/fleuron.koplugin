@@ -1,24 +1,33 @@
 -- A small book page showing how the ornaments will look, drawn from the settings alone: the book is not re-rendered.
--- It is as high as given and takes a page's width from that, at most max_width. A chapter page is drawn on it:
--- headpiece, title, text as gray lines filling the space that is left, tailpiece. The page is PAGE_WIDTH_IN_EM wide,
+-- The page has the screen's shape, as large as fits in max_width x height. A chapter page is drawn on it: headpiece,
+-- title, text as gray lines filling the space that is left, tailpiece. The page is PAGE_WIDTH_IN_EM wide,
 -- less than a real one, so the ornaments are large enough to see; a wide ornament is cut down to the page's width
 -- sooner than in the book. When everything would not fit the height, all of it is drawn smaller.
--- ornament_settings: { headpiece = {...}, tailpiece = {...} }, each with ornament_id, height_in_em,
--- space_above_in_em, space_below_in_em (and position for the headpiece), all present and inside OrnamentLimits;
--- a missing ornament is not drawn.
+-- ornament_settings: { headpiece = {...}, tailpiece = {...}, frame = {...}, corners = {...} }, the first two with
+-- ornament_id, height_in_em, space_above_in_em, space_below_in_em (and position for the headpiece), all present and
+-- inside OrnamentLimits, the frame from FrameLimits.clampFrame and the corners from CornerLimits.clampCorners; a
+-- missing one is not drawn. A page with a frame has wider margins.
+-- When focus_role is a corner, a dashed box marks it.
 local Blitbuffer = require("ffi/blitbuffer")
+local CenterContainer = require("ui/widget/container/centercontainer")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
 local LineWidget = require("ui/widget/linewidget")
+local OverlapGroup = require("ui/widget/overlapgroup")
 local Screen = require("device").screen
 local TextWidget = require("ui/widget/textwidget")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
+local CornerLayout = require("fleuron/core/corner_layout")
+local CornerLimits = require("fleuron/core/corner_limits")
 local HeadpiecePosition = require("fleuron/core/headpiece_position")
+local LayoutMath = require("fleuron/core/layout_math")
 local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local UiMetrics = require("fleuron/screens/ui_metrics")
+local DashedBox = require("fleuron/widgets/dashed_box")
+local FramedPage = require("fleuron/widgets/framed_page")
 local OrnamentImage = require("fleuron/widgets/ornament_image")
 local _ = require("fleuron_i18n").gettext
 
@@ -26,33 +35,69 @@ local OrnamentPreview = WidgetContainer:extend{
     max_width = nil,
     height = nil,
     ornament_settings = nil,
+    focus_role = nil,
 }
 
-local PAGE_WIDTH_TO_HEIGHT_RATIO = 0.75
 local PAGE_WIDTH_IN_EM = 16
+local FRAMED_MARGIN_RATIO = 0.12
 local TITLE_SIZE_IN_EM = 1.3
 local TEXT_LINE_THICKNESS_IN_EM = 0.4
 local TEXT_LINE_PITCH_IN_EM = 1.5
 
--- The fixed dimen keeps the given size: FrameContainer reports only its content's height, not its own.
+-- The page is centered in the given height, which the preview always keeps.
 function OrnamentPreview:init()
-    local width = math.min(self.max_width, math.floor(self.height * PAGE_WIDTH_TO_HEIGHT_RATIO))
-    self.dimen = Geom:new{ w = width, h = self.height }
-    local frame_inset = UiMetrics.BORDER + UiMetrics.CONTENT_PADDING
-    self.inner_width = width - 2 * frame_inset
-    self.free_height = self.height - 2 * frame_inset
+    local page_width, page_height = LayoutMath.fitShape(Screen:getWidth(), Screen:getHeight(), self.max_width,
+        self.height)
+    self.dimen = Geom:new{ w = page_width, h = self.height }
+    local page_margin = UiMetrics.BORDER + self:findPageMargin(page_width)
+    self.inner_width = page_width - 2 * page_margin
+    self.free_height = page_height - 2 * page_margin
     self.page = VerticalGroup:new{ align = "center" }
     self.em = self:findFittingEm()
     self:buildPage()
-    self[1] = FrameContainer:new{
-        width = width,
-        height = self.height,
-        bordersize = UiMetrics.BORDER,
-        color = Blitbuffer.COLOR_DARK_GRAY,
-        radius = UiMetrics.CORNER_RADIUS,
-        padding = UiMetrics.CONTENT_PADDING,
-        self.page,
+    self[1] = CenterContainer:new{
+        dimen = self.dimen,
+        OverlapGroup:new{
+            dimen = Geom:new{ w = page_width, h = page_height },
+            allow_mirroring = false,
+            FramedPage:new{
+                width = page_width,
+                height = page_height,
+                has_border = true,
+                frame_settings = self.ornament_settings.frame,
+                corners_settings = self.ornament_settings.corners,
+                content = FrameContainer:new{ bordersize = 0, padding = page_margin, self.page },
+            },
+            self:buildCornerMark(page_width - 2 * UiMetrics.BORDER, page_height - 2 * UiMetrics.BORDER),
+        },
     }
+end
+
+-- The box the focused corner's ornament fits in, or a new ornament would when the corner is empty; nil without one.
+-- A box larger than the page ends at its edges.
+function OrnamentPreview:buildCornerMark(page_width, page_height)
+    local position = CornerLayout.findPosition(self.focus_role)
+    if not position then
+        return nil
+    end
+    local corners = self.ornament_settings.corners or {}
+    local place = CornerLayout.placeImage(position, 1, 1, corners[position.id] or CornerLimits.DEFAULT_PLACEMENT,
+        page_width, page_height)
+    local box = Geom:new{ x = place.page_x, y = place.page_y, w = place.width, h = place.height }
+        :intersect(Geom:new{ x = 0, y = 0, w = page_width, h = page_height })
+    return DashedBox:new{
+        width = box.w,
+        height = box.h,
+        overlap_offset = { UiMetrics.BORDER + box.x, UiMetrics.BORDER + box.y },
+    }
+end
+
+-- The same for any size and margins of the frame or corners, as they do not move the book's text either.
+function OrnamentPreview:findPageMargin(width)
+    if self.ornament_settings.frame then
+        return math.floor(width * FRAMED_MARGIN_RATIO)
+    end
+    return UiMetrics.CONTENT_PADDING
 end
 
 function OrnamentPreview:addToPage(widget, widget_height)

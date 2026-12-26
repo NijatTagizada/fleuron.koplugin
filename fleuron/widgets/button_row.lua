@@ -1,4 +1,4 @@
--- A row of borderless buttons sharing the width equally, in the settings window's look (e.g. Cancel | Apply).
+-- A row of borderless buttons sharing the width equally, in the look of Fleuron's windows (e.g. Cancel | Apply).
 -- buttons: list of { text, callback, is_enabled (default true), is_preselected }.
 local Blitbuffer = require("ffi/blitbuffer")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
