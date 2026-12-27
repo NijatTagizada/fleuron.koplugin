@@ -12,8 +12,8 @@ A KOReader plugin that adds printer's ornaments to books: a headpiece at the sta
 <p>
   <img src="assets/book_1.png" width="24%" alt="Ornaments in a book">
   <img src="assets/book_2.png" width="24%" alt="Ornaments in a book">
-  <img src="assets/book_3.png" width="24%" alt="Ornaments in a book">
-  <img src="assets/book_4.png" width="24%" alt="Ornaments in a book">
+  <img src="assets/book_3.png" width="24%" alt="Corner ornaments on a book page">
+  <img src="assets/book_4.png" width="24%" alt="A frame around a book page">
 </p>
 
 | Profiles | Ornaments | Ornaments: Layout |
