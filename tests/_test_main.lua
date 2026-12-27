@@ -2,7 +2,10 @@
 -- Runs main.lua with the real fleuron/ modules against a fake reader.
 package.loaded["logger"] = { dbg = function() end, info = function() end, warn = function() end, err = function() end }
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
-package.loaded["ffi/util"] = { template = function(template_text) return template_text end }
+package.loaded["ffi/util"] = { template = function(template_text, ...)
+    local values = { ... }
+    return (template_text:gsub("%%(%d)", function(number) return values[tonumber(number)] end))
+end }
 package.loaded["ui/event"] = { new = function(_event_class, handler_name) return { handler = handler_name } end }
 package.loaded["libs/libkoreader-lfs"] = {
     attributes = function(path)
@@ -19,12 +22,19 @@ package.loaded["ffi/sha2"] = {
     bin_to_base64 = function(binary_string) return "PNG" .. #binary_string end,
     md5 = function(text) return "md5(" .. text .. ")" end,
 }
+local registered_actions = {}
+package.loaded["dispatcher"] = {
+    registerAction = function(_dispatcher, action_name, action) registered_actions[action_name] = action end,
+}
 local shown_widgets = {}
 package.loaded["ui/uimanager"] = {
     nextTick = function(_uimanager, scheduled_function) scheduled_function() end,
     show = function(_uimanager, widget) table.insert(shown_widgets, widget) end,
 }
-package.loaded["fleuron/screens/settings_window"] = { new = function(_window_class, options) return options end }
+package.loaded["fleuron/screens/corners_window"] = { new = function(_window_class, options) return options end }
+package.loaded["fleuron/screens/frame_window"] = { new = function(_window_class, options) return options end }
+package.loaded["fleuron/screens/ornaments_window"] = { new = function(_window_class, options) return options end }
+package.loaded["fleuron/screens/profiles_window"] = { new = function(_window_class, options) return options end }
 local about_dialog_plugins = {}
 package.loaded["fleuron/screens/about_dialog"] = {
     show = function(plugin_info) table.insert(about_dialog_plugins, plugin_info) end,
@@ -35,19 +45,35 @@ package.loaded["fleuron/screens/update_flow"] = {
 }
 local fake_screen = { night_mode = false }
 package.loaded["device"] = { screen = fake_screen }
-local custom_folder_create_count = 0
+local created_folder_names = {}
+local function stubCustomFolder(folder_name)
+    return {
+        createFolder = function() table.insert(created_folder_names, folder_name) end,
+        findImagePath = function() return nil end,
+    }
+end
 package.loaded["fleuron/core/custom_ornament_folder"] = {
-    createFolder = function() custom_folder_create_count = custom_folder_create_count + 1 end,
-    findImagePath = function() return nil end,
-    listOrnamentIds = function() return {} end,
+    ORNAMENTS = stubCustomFolder("ornaments"),
+    CORNERS = stubCustomFolder("corners"),
 }
 package.loaded["fleuron/core/night_ornament_image"] = {
     findPngBase64 = function(ornament_id) return "NIGHT_" .. ornament_id end,
 }
 local menu_icon_install_count = 0
+package.loaded["util"] = { splitToChars = function(text) return { text } end }
+package.loaded["ui/widget/menu"] = { getMenuText = function(item) return item.text end }
 package.loaded["fleuron/screens/menu_icons"] = {
     ICON_FIELD = "fleuron_icon",
     install = function() menu_icon_install_count = menu_icon_install_count + 1 end,
+}
+
+local page_decoration_free_count = 0
+package.loaded["fleuron/widgets/page_decoration"] = {
+    new = function(_widget_class, widget)
+        widget.free = function() page_decoration_free_count = page_decoration_free_count + 1 end
+        widget.setProfile = function(_widget, profile) widget.profile = profile or {} end
+        return widget
+    end,
 }
 
 local WidgetContainer = {}
@@ -84,7 +110,8 @@ local CLASSIC_PROFILE_ID = "classic"
 local USER_TWEAK_CSS = "p {}"
 local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 local PLUGIN_FULLNAME = "Fleuron"
-local PRESETS_ITEM_INDEX, UPDATES_ITEM_INDEX, ABOUT_ITEM_INDEX = 1, 2, 3
+local ORNAMENTS_ITEM_INDEX, FRAME_ITEM_INDEX, CORNERS_ITEM_INDEX, PROFILES_ITEM_INDEX = 1, 2, 3, 4
+local SETTINGS_ITEM_INDEX, UPDATES_ITEM_INDEX, ABOUT_ITEM_INDEX = 5, 6, 7
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -112,6 +139,7 @@ local function buildFakeUi(doc_settings)
         doc_settings = doc_settings,
         handled_events = {},
         registered_menus = 0,
+        registered_view_modules = 0,
         toc_scan_count = 0,
         toc_entries = { { xpointer = "/body/DocFragment[2]" }, { xpointer = "/body/DocFragment[3]" } },
         styletweak = { getCssText = function() return USER_TWEAK_CSS end },
@@ -129,6 +157,11 @@ local function buildFakeUi(doc_settings)
         fillToc = function(toc_module) toc_module.toc = fake_ui.toc_entries end,
     }
     fake_ui.menu = { registerToMainMenu = function() fake_ui.registered_menus = fake_ui.registered_menus + 1 end }
+    fake_ui.view = {
+        registerViewModule = function()
+            fake_ui.registered_view_modules = fake_ui.registered_view_modules + 1
+        end,
+    }
     fake_ui.handleEvent = function(_ui, event) table.insert(fake_ui.handled_events, event.handler) end
     return fake_ui
 end
@@ -166,7 +199,9 @@ runTest("page-based documents are left alone", function()
     fake_ui.rolling = nil
     local plugin = Fleuron:new{ ui = fake_ui }
     plugin:onReaderReady()
+    plugin:onCloseDocument()
     assertEqual(fake_ui.registered_menus, 0)
+    assertEqual(fake_ui.registered_view_modules, 0)
     assertEqual(fake_ui.styletweak:getCssText(), USER_TWEAK_CSS)
     assertEqual(#fake_ui.handled_events, 0)
 end)
@@ -358,13 +393,59 @@ local function tapSubmenuItem(plugin, item_index)
     menu_items[Fleuron.name].sub_item_table[item_index].callback()
 end
 
-runTest("Presets opens the settings window titled with the plugin name, on the book's settings", function()
+runTest("Ornaments opens the Ornaments window on the book's settings", function()
     resetGlobalSettings()
     local plugin = openBook(buildFakeSettings())
-    tapSubmenuItem(plugin, PRESETS_ITEM_INDEX)
+    tapSubmenuItem(plugin, ORNAMENTS_ITEM_INDEX)
     assertEqual(#shown_widgets, 1)
-    assertEqual(shown_widgets[1].title, PLUGIN_FULLNAME)
+    assertEqual(shown_widgets[1].title, "Ornaments")
     assertEqual(shown_widgets[1].settings_store, plugin.settings_store)
+end)
+
+runTest("Frame opens the Frame window, and applying there shows the frame of the chosen profile", function()
+    resetGlobalSettings()
+    local plugin = openBook(buildFakeSettings())
+    tapSubmenuItem(plugin, FRAME_ITEM_INDEX)
+    local window = shown_widgets[#shown_widgets]
+    assertEqual(window.title, "Frame")
+    assertEqual(window.settings_store, plugin.settings_store)
+    plugin.settings_store:saveCustomProfiles({ { id = "custom_1", name = "Framed", frame = { frame_id = "cf_13" } } })
+    window.on_apply("custom_1", false)
+    assertEqual(plugin.page_decoration.profile.frame.frame_id, "cf_13")
+end)
+
+runTest("Corners opens the Corners window, and applying there shows the corners of the chosen profile", function()
+    resetGlobalSettings()
+    local plugin = openBook(buildFakeSettings())
+    tapSubmenuItem(plugin, CORNERS_ITEM_INDEX)
+    local window = shown_widgets[#shown_widgets]
+    assertEqual(window.title, "Corners")
+    local corners = { top_left = { corner_id = "rc_01" } }
+    plugin.settings_store:saveCustomProfiles({ { id = "custom_1", name = "Corners", corners = corners } })
+    window.on_apply("custom_1", false)
+    assertEqual(plugin.page_decoration.profile.corners, corners)
+end)
+
+runTest("each window has a gesture action that opens it", function()
+    resetGlobalSettings()
+    Fleuron.fullname = PLUGIN_FULLNAME
+    local plugin = openBook(buildFakeSettings())
+    for action_id, texts in pairs({
+        fleuron_profiles = { action_title = PLUGIN_FULLNAME .. ": Profiles", window_title = "Profiles" },
+        fleuron_settings = { action_title = PLUGIN_FULLNAME .. ": Ornaments", window_title = "Ornaments" },
+        fleuron_frame = { action_title = PLUGIN_FULLNAME .. ": Frame", window_title = "Frame" },
+        fleuron_corners = { action_title = PLUGIN_FULLNAME .. ": Corners", window_title = "Corners" },
+    }) do
+        local action = registered_actions[action_id]
+        assertEqual(action.title, texts.action_title)
+        assertEqual(action.general, true, action_id)
+        assertEqual(action.rolling, true, action_id)
+        local shown_count_before = #shown_widgets
+        assertEqual(plugin["on" .. action.event](plugin), true, action_id)
+        assertEqual(#shown_widgets, shown_count_before + 1, action_id)
+        assertEqual(shown_widgets[#shown_widgets].title, texts.window_title)
+        assertEqual(shown_widgets[#shown_widgets].settings_store, plugin.settings_store)
+    end
 end)
 
 runTest("applying a choice from the window saves it and re-renders once", function()
@@ -373,7 +454,7 @@ runTest("applying a choice from the window saves it and re-renders once", functi
     local doc_settings = buildFakeSettings()
     local plugin, fake_ui = openBook(doc_settings)
     plugin:onReaderReady()
-    tapSubmenuItem(plugin, PRESETS_ITEM_INDEX)
+    tapSubmenuItem(plugin, PROFILES_ITEM_INDEX)
     shown_widgets[#shown_widgets].on_apply(OFF_PROFILE_ID, false)
     assertEqual(doc_settings.stored_values.fleuron_profile_id, OFF_PROFILE_ID)
     assertEqual(hasOrnaments(fake_ui), false)
@@ -390,7 +471,7 @@ runTest("deleting the book's profile from the window re-renders without it", fun
     plugin:onReaderReady()
     assertEqual(hasOrnaments(fake_ui), true)
     local event_count = #fake_ui.handled_events
-    tapSubmenuItem(plugin, PRESETS_ITEM_INDEX)
+    tapSubmenuItem(plugin, PROFILES_ITEM_INDEX)
     plugin.settings_store:saveCustomProfiles({})
     shown_widgets[#shown_widgets].on_profile_delete()
     assertEqual(hasOrnaments(fake_ui), false)
@@ -411,16 +492,69 @@ runTest("Check for updates checks for this plugin", function()
     assertEqual(update_check_plugins[#update_check_plugins], plugin)
 end)
 
+runTest("the gallery preview checkbox under Settings is saved in the global settings", function()
+    resetGlobalSettings()
+    local plugin = openBook(buildFakeSettings())
+    plugin.fullname = PLUGIN_FULLNAME
+    local menu_items = {}
+    plugin:addToMainMenu(menu_items)
+    local preview_item = menu_items[Fleuron.name].sub_item_table[SETTINGS_ITEM_INDEX].sub_item_table[1]
+    assertEqual(preview_item.checked_func(), true)
+    preview_item.callback()
+    assertEqual(G_reader_settings.stored_values[GLOBAL_SETTINGS_KEY].is_gallery_preview_shown, false)
+    assertEqual(preview_item.checked_func(), false)
+end)
+
 runTest("menu icons are installed when a book opens", function()
     local install_count_before = menu_icon_install_count
     openBook(buildFakeSettings())
     assertEqual(menu_icon_install_count, install_count_before + 1)
 end)
 
-runTest("the custom ornament folder is made when a book opens", function()
-    local create_count_before = custom_folder_create_count
+runTest("the folders for the user's own ornaments and corners are made when a book opens", function()
+    created_folder_names = {}
     openBook(buildFakeSettings())
-    assertEqual(custom_folder_create_count, create_count_before + 1)
+    assertEqual(table.concat(created_folder_names, " "), "ornaments corners")
+end)
+
+runTest("the page decoration is registered when a book opens and freed when it closes", function()
+    local free_count_before = page_decoration_free_count
+    local plugin, fake_ui = openBook(buildFakeSettings())
+    assertEqual(fake_ui.registered_view_modules, 1)
+    plugin:onCloseDocument()
+    assertEqual(page_decoration_free_count, free_count_before + 1)
+end)
+
+runTest("a profile with only a page frame does not scan the book; adding an ornament does", function()
+    resetGlobalSettings()
+    local framed_profile = { id = "custom_1", name = "Framed", frame = { frame_id = "rf_19" } }
+    G_reader_settings:saveSetting(GLOBAL_SETTINGS_KEY, {
+        custom_profiles = { framed_profile },
+        all_books_profile_id = framed_profile.id,
+    })
+    local plugin, fake_ui = openBook(buildFakeSettings())
+    plugin:onReaderReady()
+    assertEqual(fake_ui.toc_scan_count, 0)
+    assertEqual(#fake_ui.handled_events, 0)
+    framed_profile.headpiece = BuiltinProfiles.PROFILES[1].headpiece
+    plugin:applyChoice(framed_profile.id, true)
+    assertEqual(fake_ui.toc_scan_count, 1)
+    assertEqual(hasOrnaments(fake_ui), true)
+end)
+
+runTest("the page frame follows the book's profile", function()
+    resetGlobalSettings()
+    local framed_profile = { id = "custom_1", name = "Framed", frame = { frame_id = "rf_19", size_percent = 80 } }
+    G_reader_settings:saveSetting(GLOBAL_SETTINGS_KEY, { custom_profiles = { framed_profile } })
+    local doc_settings = buildFakeSettings()
+    local plugin = openBook(doc_settings)
+    assertEqual(plugin.page_decoration.profile.frame, nil, "no profile:")
+    plugin:applyChoice(framed_profile.id, false)
+    assertEqual(plugin.page_decoration.profile.frame.frame_id, "rf_19")
+    assertEqual(plugin.page_decoration.profile.frame.size_percent, 80)
+    assertEqual(openBook(doc_settings).page_decoration.profile.frame.frame_id, "rf_19", "reopened:")
+    plugin:applyChoice(CLASSIC_PROFILE_ID, false)
+    assertEqual(plugin.page_decoration.profile.frame, nil, "profile without a frame:")
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

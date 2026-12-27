@@ -1,36 +1,29 @@
--- The Layout tab: the headpiece's position and the chosen role's ornament size and spacing, with a preview of that
--- ornament's place. Changes go to the draft only; the book changes on Apply. A role without an ornament shows a
--- hint instead of the controls.
-local Geom = require("ui/geometry")
-local LeftContainer = require("ui/widget/container/leftcontainer")
-local TextWidget = require("ui/widget/textwidget")
-local VerticalGroup = require("ui/widget/verticalgroup")
-local VerticalSpan = require("ui/widget/verticalspan")
+-- The Ornaments window's Layout tab: whether Apply is for all books or this book, the headpiece's position and the
+-- chosen role's ornament size and spacing, with a preview of the page. A role without an ornament shows a hint instead
+-- of its rows.
 local HeadpiecePosition = require("fleuron/core/headpiece_position")
 local OrnamentLimits = require("fleuron/core/ornament_limits")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local ProfileDraft = require("fleuron/core/profile_draft")
-local UiMetrics = require("fleuron/screens/ui_metrics")
-local ChoiceRow = require("fleuron/widgets/choice_row")
-local LabeledRow = require("fleuron/widgets/labeled_row")
-local PreviewGridTab = require("fleuron/widgets/preview_grid_tab")
-local ValueStepper = require("fleuron/widgets/value_stepper")
+local UiTexts = require("fleuron/screens/ui_texts")
+local SettingsRowsTab = require("fleuron/widgets/settings_rows_tab")
 local _ = require("fleuron_i18n").gettext
 
-local LayoutTab = PreviewGridTab:extend{
-    column_count = 1,
-    row_height = UiMetrics.LAYOUT_ROW_HEIGHT,
-}
+local LayoutTab = SettingsRowsTab:extend{}
 
 local POSITIONS = { HeadpiecePosition.ABOVE, HeadpiecePosition.BELOW, HeadpiecePosition.BOTH }
-local POSITION_TEXTS = { _("Above"), _("Below"), _("Both") }
+local POSITION_TEXTS = {
+    [HeadpiecePosition.ABOVE] = _("Above"),
+    [HeadpiecePosition.BELOW] = _("Below"),
+    [HeadpiecePosition.BOTH] = _("Both"),
+}
 
 local SIZE_CONTROLS = {
-    { label = _("Size"), field_name = "height_in_em",
+    { label = UiTexts.SIZE, field_name = "height_in_em",
       clampValue = OrnamentLimits.clampHeight, setValue = ProfileDraft.setHeight },
-    { label = _("Space above"), field_name = "space_above_in_em",
+    { label = UiTexts.SPACE_ABOVE, field_name = "space_above_in_em",
       clampValue = OrnamentLimits.clampSpace, setValue = ProfileDraft.setSpaceAbove },
-    { label = _("Space below"), field_name = "space_below_in_em",
+    { label = UiTexts.SPACE_BELOW, field_name = "space_below_in_em",
       clampValue = OrnamentLimits.clampSpace, setValue = ProfileDraft.setSpaceBelow },
 }
 
@@ -39,80 +32,41 @@ local MISSING_ORNAMENT_TEXTS = {
     [OrnamentRole.TAILPIECE] = _("No tailpiece: choose one in Gallery."),
 }
 
-function LayoutTab:buildPage(page_items)
-    local page_group = VerticalGroup:new{ align = "left" }
-    for item_index, row in ipairs(page_items) do
-        if item_index > 1 then
-            table.insert(page_group, VerticalSpan:new{ width = UiMetrics.GAP })
-        end
-        table.insert(page_group, row)
+function LayoutTab:buildPositionRow(chosen_position)
+    local choices = {}
+    for _index, position in ipairs(POSITIONS) do
+        table.insert(choices, {
+            title = POSITION_TEXTS[position],
+            is_selected = position == chosen_position,
+            callback = function() self:changeDraft(ProfileDraft.setHeadpiecePosition, position) end,
+        })
     end
-    return page_group
+    return self:buildChoiceRow(_("Position"), choices)
 end
 
-function LayoutTab:buildPositionRow(position)
-    return LabeledRow:new{
-        width = self.inner_width,
-        height = self.row_height,
-        label = _("Position"),
-        buildControl = function(control_width)
-            return ChoiceRow:new{
-                width = control_width,
-                height = self.row_height,
-                choice_texts = POSITION_TEXTS,
-                selected_index = ChoiceRow.findChoiceIndex(POSITIONS, position),
-                style = ChoiceRow.STYLE.SEGMENTED,
-                on_choose = function(choice_index) self:changeDraft(ProfileDraft.setHeadpiecePosition,
-                    POSITIONS[choice_index]) end,
-                show_parent = self.show_parent,
-            }
-        end,
-    }
-end
-
-function LayoutTab:buildSizeStepper(size_control, ornament)
-    return ValueStepper:new{
-        width = self.inner_width,
-        height = self.row_height,
-        label = size_control.label,
+function LayoutTab:buildSizeRow(size_control, ornament)
+    return self:buildStepperRow(size_control.label, {
         value = ornament[size_control.field_name],
         step = OrnamentLimits.STEP_IN_EM,
         clampValue = size_control.clampValue,
         on_change = function(value) self:changeDraft(size_control.setValue, self.focus_role, value) end,
-        show_parent = self.show_parent,
-    }
+    })
 end
 
-function LayoutTab:buildMissingOrnamentHint()
-    return LeftContainer:new{
-        dimen = Geom:new{ w = self.inner_width, h = self.row_height },
-        TextWidget:new{
-            text = MISSING_ORNAMENT_TEXTS[self.focus_role],
-            face = UiMetrics.getFace(UiMetrics.CONTROL_FONT_SIZE),
-            max_width = self.inner_width,
-        },
-    }
-end
-
-function LayoutTab:buildItems()
+function LayoutTab:buildRows()
+    local rows = { self:buildScopeRow() }
     local ornament = self.draft:getOrnamentSettings()[self.focus_role]
     if not ornament then
-        return { self:buildMissingOrnamentHint() }
+        table.insert(rows, self:buildHintRow(MISSING_ORNAMENT_TEXTS[self.focus_role]))
+        return rows
     end
-    local rows = {}
     if self.focus_role == OrnamentRole.HEADPIECE then
         table.insert(rows, self:buildPositionRow(ornament.position))
     end
     for _index, size_control in ipairs(SIZE_CONTROLS) do
-        table.insert(rows, self:buildSizeStepper(size_control, ornament))
+        table.insert(rows, self:buildSizeRow(size_control, ornament))
     end
     return rows
-end
-
--- Calls the ProfileDraft setter with the given arguments, then redraws the preview and the controls.
-function LayoutTab:changeDraft(setValue, ...)
-    setValue(self.draft, ...)
-    self:redraw()
 end
 
 return LayoutTab

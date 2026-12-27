@@ -7,115 +7,199 @@ msgid "Fleuron"
 msgstr ""
 
 #: _meta.lua:9
-msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
-msgstr ""
-
-#: fleuron/core/builtin_profiles.lua:43
-msgid "Classic"
+msgid "Adds printer's ornaments to books: headpieces, tailpieces, page frames and corners."
 msgstr ""
 
 #: fleuron/core/builtin_profiles.lua:44
-msgid "Antique"
+msgid "Classic"
 msgstr ""
 
 #: fleuron/core/builtin_profiles.lua:45
-msgid "Modern"
+msgid "Antique"
 msgstr ""
 
 #: fleuron/core/builtin_profiles.lua:46
-msgid "Poetry"
+msgid "Modern"
 msgstr ""
 
 #: fleuron/core/builtin_profiles.lua:47
+msgid "Poetry"
+msgstr ""
+
+#: fleuron/core/builtin_profiles.lua:48
 msgid "Fantasy"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:6
+msgid "All"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:7
+msgid "Mine"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:8
+msgid "Floral"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:9
+msgid "Scrolls"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:10
+msgid "Geometric"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:11
+msgid "Patterns"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:12
+msgid "Rustic"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:13
+msgid "Woodcut"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:14
+msgid "Animals"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:15
+msgid "Emblems"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:16
+msgid "Figures"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:17
+msgid "Scenes"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:18
+msgid "Objects"
+msgstr ""
+
+#: fleuron/core/gallery_category.lua:19
+msgid "Sci-fi"
 msgstr ""
 
 #: fleuron/core/profile_catalog.lua:58
 msgid "Off"
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:26
+#: fleuron/screens/corner_choices.lua:10
+msgid "Top left"
+msgstr ""
+
+#: fleuron/screens/corner_choices.lua:11
+msgid "Top right"
+msgstr ""
+
+#: fleuron/screens/corner_choices.lua:12
+msgid "Bottom left"
+msgstr ""
+
+#: fleuron/screens/corner_choices.lua:13
+msgid "Bottom right"
+msgstr ""
+
+#: fleuron/screens/corner_layout_tab.lua:25
+msgid "Flip"
+msgstr ""
+
+#: fleuron/screens/corner_layout_tab.lua:26
+msgid "Horizontal"
+msgstr ""
+
+#: fleuron/screens/corner_layout_tab.lua:28
+msgid "Vertical"
+msgstr ""
+
+#: fleuron/screens/corner_layout_tab.lua:57
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr ""
+
+#: fleuron/screens/draft_saver.lua:20
+msgid "Save as profile"
+msgstr ""
+
+#: fleuron/screens/frame_layout_tab.lua:25
+msgid "No frame: choose one in Gallery."
+msgstr ""
+
+#: fleuron/screens/layout_tab.lua:16
 msgid "Above"
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:26
+#: fleuron/screens/layout_tab.lua:17
 msgid "Below"
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:26
+#: fleuron/screens/layout_tab.lua:18
 msgid "Both"
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:29
-msgid "Size"
-msgstr ""
-
 #: fleuron/screens/layout_tab.lua:31
-msgid "Space above"
-msgstr ""
-
-#: fleuron/screens/layout_tab.lua:33
-msgid "Space below"
-msgstr ""
-
-#: fleuron/screens/layout_tab.lua:38
 msgid "No headpiece: choose one in Gallery."
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:39
+#: fleuron/screens/layout_tab.lua:32
 msgid "No tailpiece: choose one in Gallery."
 msgstr ""
 
-#: fleuron/screens/layout_tab.lua:57
+#: fleuron/screens/layout_tab.lua:44
 msgid "Position"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:19
+#: fleuron/screens/main_menu.lua:34
 msgid "%1 · all books"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:21
+#: fleuron/screens/main_menu.lua:36
 msgid "%1 · this book"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:35
-msgid "%1: %2"
+#: fleuron/screens/main_menu.lua:56
+msgid "Show preview in Gallery"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:39
+#: fleuron/screens/main_menu.lua:67
+msgid "Settings"
+msgstr ""
+
+#: fleuron/screens/main_menu.lua:78
 msgid "Check for updates"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:40
+#: fleuron/screens/main_menu.lua:79
 msgid "About"
 msgstr ""
 
-#: fleuron/screens/presets_tab.lua:20
-msgid "All books"
-msgstr ""
-
-#: fleuron/screens/presets_tab.lua:21
-msgid "This book"
-msgstr ""
-
-#: fleuron/screens/presets_tab.lua:27
-msgid "Applies to"
-msgstr ""
-
-#: fleuron/screens/profile_menu.lua:14
+#: fleuron/screens/profile_menu.lua:15
 msgid "Delete"
 msgstr ""
 
-#: fleuron/screens/profile_menu.lua:17
+#: fleuron/screens/profile_menu.lua:18
 msgid "Rename profile"
 msgstr ""
 
 #: fleuron/screens/profile_menu.lua:25
+msgid "Duplicate profile"
+msgstr ""
+
+#: fleuron/screens/profile_menu.lua:32
 msgid "Delete profile \"%1\"?"
 msgstr ""
 
-#: fleuron/screens/profile_menu.lua:49
+#: fleuron/screens/profile_menu.lua:57
 msgid "Rename"
+msgstr ""
+
+#: fleuron/screens/profile_menu.lua:65
+msgid "Duplicate"
 msgstr ""
 
 #: fleuron/screens/profile_name_dialog.lua:17
@@ -126,36 +210,60 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: fleuron/screens/settings_window.lua:43
-msgid "Gallery"
-msgstr ""
-
-#: fleuron/screens/settings_window.lua:43
-msgid "Layout"
-msgstr ""
-
-#: fleuron/screens/settings_window.lua:100
-msgid "Apply"
-msgstr ""
-
-#: fleuron/screens/settings_window.lua:191
-msgid "Select at least one ornament."
-msgstr ""
-
-#: fleuron/screens/settings_window.lua:197
-msgid "Save as profile"
-msgstr ""
-
 #: fleuron/screens/ui_texts.lua:5
 msgid "Cancel"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:6
-msgid "OK"
+msgid "Corners"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:7
-msgid "Presets"
+msgid "Frame"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:8
+msgid "Gallery"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:9
+msgid "Layout"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:10
+msgid "%1: %2"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:11
+msgid "OK"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:12
+msgid "Ornaments"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:13
+msgid "Profiles"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:14
+msgid "Size"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:15
+msgid "Space above"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:16
+msgid "Space below"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:17
+msgid "Space left"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:18
+msgid "Space right"
 msgstr ""
 
 #: fleuron/screens/update_flow.lua:30
@@ -210,22 +318,38 @@ msgstr ""
 msgid "%1 is up to date."
 msgstr ""
 
-#: fleuron/widgets/ornament_preview.lua:44
-msgid "Preview"
+#: fleuron/widgets/category_button.lua:44
+msgid "Category"
 msgstr ""
 
-#: fleuron/widgets/ornament_preview.lua:142
+#: fleuron/widgets/ornament_preview.lua:168
 msgid "Chapter III"
 msgstr ""
 
-#: fleuron/widgets/page_navigator.lua:38
+#: fleuron/widgets/page_navigator.lua:39
 msgid "%1 / %2"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:32
+#: fleuron/widgets/preview_grid_tab.lua:46
 msgid "Headpiece"
 msgstr ""
 
-#: fleuron/widgets/preview_grid_tab.lua:33
+#: fleuron/widgets/preview_grid_tab.lua:47
 msgid "Tailpiece"
+msgstr ""
+
+#: fleuron/widgets/preview_grid_tab.lua:149
+msgid "All books"
+msgstr ""
+
+#: fleuron/widgets/preview_grid_tab.lua:154
+msgid "This book"
+msgstr ""
+
+#: fleuron/widgets/profile_window.lua:96
+msgid "Apply"
+msgstr ""
+
+#: fleuron/widgets/settings_rows_tab.lua:58
+msgid "Apply to"
 msgstr ""

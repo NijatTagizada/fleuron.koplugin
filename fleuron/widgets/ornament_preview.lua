@@ -1,67 +1,103 @@
--- A small page showing how the ornaments will look, drawn from the settings alone: the book is not re-rendered.
--- Without focus_role it shows a chapter page (headpiece, title, text, tailpiece); with an OrnamentRole it shows
--- only that ornament's place, larger. Text is drawn as gray lines filling the space that is left; when the
--- ornaments and title would not fit, the whole page is drawn smaller.
--- ornament_settings: { headpiece = {...}, tailpiece = {...} }, each with ornament_id, height_in_em,
--- space_above_in_em, space_below_in_em (and position for the headpiece), all present and inside OrnamentLimits;
--- a missing ornament is not drawn.
+-- A small book page showing how the ornaments will look, drawn from the settings alone: the book is not re-rendered.
+-- The page has the screen's shape, as large as fits in max_width x height. A chapter page is drawn on it: headpiece,
+-- title, text as gray lines filling the space that is left, tailpiece. The page is PAGE_WIDTH_IN_EM wide,
+-- less than a real one, so the ornaments are large enough to see; a wide ornament is cut down to the page's width
+-- sooner than in the book. When everything would not fit the height, all of it is drawn smaller.
+-- ornament_settings: { headpiece = {...}, tailpiece = {...}, frame = {...}, corners = {...} }, the first two with
+-- ornament_id, height_in_em, space_above_in_em, space_below_in_em (and position for the headpiece), all present and
+-- inside OrnamentLimits, the frame from FrameLimits.clampFrame and the corners from CornerLimits.clampCorners; a
+-- missing one is not drawn. A page with a frame has wider margins.
+-- When focus_role is a corner, a dashed box marks it.
 local Blitbuffer = require("ffi/blitbuffer")
+local CenterContainer = require("ui/widget/container/centercontainer")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
-local LeftContainer = require("ui/widget/container/leftcontainer")
 local LineWidget = require("ui/widget/linewidget")
+local OverlapGroup = require("ui/widget/overlapgroup")
 local Screen = require("device").screen
 local TextWidget = require("ui/widget/textwidget")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
+local CornerLayout = require("fleuron/core/corner_layout")
+local CornerLimits = require("fleuron/core/corner_limits")
 local HeadpiecePosition = require("fleuron/core/headpiece_position")
+local LayoutMath = require("fleuron/core/layout_math")
 local OrnamentCatalog = require("fleuron/core/ornament_catalog")
 local OrnamentRole = require("fleuron/core/ornament_role")
 local UiMetrics = require("fleuron/screens/ui_metrics")
+local DashedBox = require("fleuron/widgets/dashed_box")
+local FramedPage = require("fleuron/widgets/framed_page")
 local OrnamentImage = require("fleuron/widgets/ornament_image")
 local _ = require("fleuron_i18n").gettext
 
 local OrnamentPreview = WidgetContainer:extend{
-    width = nil,
+    max_width = nil,
     height = nil,
     ornament_settings = nil,
     focus_role = nil,
 }
 
+local PAGE_WIDTH_IN_EM = 16
+local FRAMED_MARGIN_RATIO = 0.12
 local TITLE_SIZE_IN_EM = 1.3
 local TEXT_LINE_THICKNESS_IN_EM = 0.4
 local TEXT_LINE_PITCH_IN_EM = 1.5
 
--- The fixed dimen keeps the given size: FrameContainer reports only its content's height, not its own.
+-- The page is centered in the given height, which the preview always keeps.
 function OrnamentPreview:init()
-    self.dimen = Geom:new{ w = self.width, h = self.height }
-    self.font_size = self.focus_role and UiMetrics.FOCUSED_PREVIEW_FONT_SIZE or UiMetrics.PREVIEW_FONT_SIZE
-    self.em = Screen:scaleBySize(self.font_size)
-    local frame_inset = UiMetrics.BORDER + UiMetrics.CONTENT_PADDING
-    self.inner_width = self.width - 2 * frame_inset
-    local label_widget = TextWidget:new{
-        text = _("Preview"),
-        face = UiMetrics.getFace(UiMetrics.LABEL_FONT_SIZE),
-        bold = true,
-        max_width = self.inner_width,
-    }
-    local label_height = label_widget:getSize().h
+    local page_width, page_height = LayoutMath.fitShape(Screen:getWidth(), Screen:getHeight(), self.max_width,
+        self.height)
+    self.dimen = Geom:new{ w = page_width, h = self.height }
+    local page_margin = UiMetrics.BORDER + self:findPageMargin(page_width)
+    self.inner_width = page_width - 2 * page_margin
+    self.free_height = page_height - 2 * page_margin
     self.page = VerticalGroup:new{ align = "center" }
-    self.free_height = self.height - 2 * frame_inset - label_height
-    self:fitEmToHeight()
+    self.em = self:findFittingEm()
     self:buildPage()
-    self[1] = FrameContainer:new{
-        width = self.width,
-        height = self.height,
-        bordersize = UiMetrics.BORDER,
-        radius = UiMetrics.CORNER_RADIUS,
-        padding = UiMetrics.CONTENT_PADDING,
-        VerticalGroup:new{
-            LeftContainer:new{ dimen = Geom:new{ w = self.inner_width, h = label_height }, label_widget },
-            self.page,
+    self[1] = CenterContainer:new{
+        dimen = self.dimen,
+        OverlapGroup:new{
+            dimen = Geom:new{ w = page_width, h = page_height },
+            allow_mirroring = false,
+            FramedPage:new{
+                width = page_width,
+                height = page_height,
+                has_border = true,
+                frame_settings = self.ornament_settings.frame,
+                corners_settings = self.ornament_settings.corners,
+                content = FrameContainer:new{ bordersize = 0, padding = page_margin, self.page },
+            },
+            self:buildCornerMark(page_width - 2 * UiMetrics.BORDER, page_height - 2 * UiMetrics.BORDER),
         },
     }
+end
+
+-- The box the focused corner's ornament fits in, or a new ornament would when the corner is empty; nil without one.
+-- A box larger than the page ends at its edges.
+function OrnamentPreview:buildCornerMark(page_width, page_height)
+    local position = CornerLayout.findPosition(self.focus_role)
+    if not position then
+        return nil
+    end
+    local corners = self.ornament_settings.corners or {}
+    local place = CornerLayout.placeImage(position, 1, 1, corners[position.id] or CornerLimits.DEFAULT_PLACEMENT,
+        page_width, page_height)
+    local box = Geom:new{ x = place.page_x, y = place.page_y, w = place.width, h = place.height }
+        :intersect(Geom:new{ x = 0, y = 0, w = page_width, h = page_height })
+    return DashedBox:new{
+        width = box.w,
+        height = box.h,
+        overlap_offset = { UiMetrics.BORDER + box.x, UiMetrics.BORDER + box.y },
+    }
+end
+
+-- The same for any size and margins of the frame or corners, as they do not move the book's text either.
+function OrnamentPreview:findPageMargin(width)
+    if self.ornament_settings.frame then
+        return math.floor(width * FRAMED_MARGIN_RATIO)
+    end
+    return UiMetrics.CONTENT_PADDING
 end
 
 function OrnamentPreview:addToPage(widget, widget_height)
@@ -77,19 +113,12 @@ function OrnamentPreview:measureOrnamentInEm(role)
     return ornament_style.space_above_in_em + ornament_style.height_in_em + ornament_style.space_below_in_em
 end
 
-function OrnamentPreview:isRoleShown(role)
-    return self.focus_role == nil or self.focus_role == role
-end
-
 function OrnamentPreview:readHeadpiecePosition()
     return (self.ornament_settings[OrnamentRole.HEADPIECE] or {}).position
 end
 
 -- How many times the role's ornament is drawn: a headpiece both above and below the title counts twice.
 function OrnamentPreview:countShownCopies(role)
-    if not self:isRoleShown(role) then
-        return 0
-    end
     if role ~= OrnamentRole.HEADPIECE then
         return 1
     end
@@ -104,17 +133,13 @@ function OrnamentPreview:countShownCopies(role)
     return copy_count
 end
 
--- Shrinks the page scale until the shown ornaments, the title and one text line fit in the free height.
-function OrnamentPreview:fitEmToHeight()
+-- The em for the page's width, or a smaller one with which the ornaments, the title and one text line fit its height.
+function OrnamentPreview:findFittingEm()
     local needed_in_em = TITLE_SIZE_IN_EM + 2 * TEXT_LINE_PITCH_IN_EM
     for _index, role in ipairs(OrnamentRole.ALL) do
         needed_in_em = needed_in_em + self:countShownCopies(role) * self:measureOrnamentInEm(role)
     end
-    local fitting_em = math.max(1, math.floor(self.free_height / needed_in_em))
-    if fitting_em < self.em then
-        self.font_size = self.font_size * fitting_em / self.em
-        self.em = fitting_em
-    end
+    return math.max(1, math.floor(math.min(self.inner_width / PAGE_WIDTH_IN_EM, self.free_height / needed_in_em)))
 end
 
 function OrnamentPreview:addSpace(space_in_em)
@@ -138,9 +163,10 @@ function OrnamentPreview:addOrnament(role)
 end
 
 function OrnamentPreview:addTitle()
+    local font_size_per_pixel = 100 / Screen:scaleBySize(100)
     local title_widget = TextWidget:new{
         text = _("Chapter III"),
-        face = UiMetrics.getFace(math.floor(self.font_size * TITLE_SIZE_IN_EM)),
+        face = UiMetrics.getFace(math.floor(TITLE_SIZE_IN_EM * self.em * font_size_per_pixel)),
         bold = true,
         max_width = self.inner_width,
     }
@@ -148,11 +174,12 @@ function OrnamentPreview:addTitle()
     self:addSpace(TEXT_LINE_PITCH_IN_EM - TEXT_LINE_THICKNESS_IN_EM)
 end
 
--- Fills the free height with text lines, leaving reserved_height for what comes after them.
-function OrnamentPreview:addTextLines(reserved_height)
+-- Fills the free height with text lines, leaving room for the tailpiece after them.
+function OrnamentPreview:addTextLines()
+    local tailpiece_height = math.floor(self:measureOrnamentInEm(OrnamentRole.TAILPIECE) * self.em)
     local line_thickness = math.max(1, math.floor(TEXT_LINE_THICKNESS_IN_EM * self.em))
     local line_pitch = math.floor(TEXT_LINE_PITCH_IN_EM * self.em)
-    local line_count = math.floor((self.free_height - reserved_height) / line_pitch)
+    local line_count = math.floor((self.free_height - tailpiece_height) / line_pitch)
     for _line_index = 1, line_count do
         self:addToPage(VerticalGroup:new{
             LineWidget:new{
@@ -166,21 +193,15 @@ end
 
 function OrnamentPreview:buildPage()
     local headpiece_position = self:readHeadpiecePosition()
-    if self:isRoleShown(OrnamentRole.HEADPIECE) then
-        if HeadpiecePosition.isAbove(headpiece_position) then
-            self:addOrnament(OrnamentRole.HEADPIECE)
-        end
-        self:addTitle()
-        if HeadpiecePosition.isBelow(headpiece_position) then
-            self:addOrnament(OrnamentRole.HEADPIECE)
-        end
+    if HeadpiecePosition.isAbove(headpiece_position) then
+        self:addOrnament(OrnamentRole.HEADPIECE)
     end
-    if self:isRoleShown(OrnamentRole.TAILPIECE) then
-        self:addTextLines(math.floor(self:measureOrnamentInEm(OrnamentRole.TAILPIECE) * self.em))
-        self:addOrnament(OrnamentRole.TAILPIECE)
-    else
-        self:addTextLines(0)
+    self:addTitle()
+    if HeadpiecePosition.isBelow(headpiece_position) then
+        self:addOrnament(OrnamentRole.HEADPIECE)
     end
+    self:addTextLines()
+    self:addOrnament(OrnamentRole.TAILPIECE)
 end
 
 return OrnamentPreview

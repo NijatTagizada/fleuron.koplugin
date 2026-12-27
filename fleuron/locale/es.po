@@ -6,8 +6,8 @@ msgstr ""
 msgid "Fleuron"
 msgstr "Fleuron"
 
-msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
-msgstr "Añade ornamentos tipográficos a los libros: cabeceras al inicio de los capítulos y viñetas de cierre al final."
+msgid "Adds printer's ornaments to books: headpieces, tailpieces, page frames and corners."
+msgstr "Añade ornamentos tipográficos a los libros: cabeceras, viñetas de cierre, marcos de página y esquinas."
 
 msgid "Classic"
 msgstr "Clásico"
@@ -69,11 +69,14 @@ msgstr "Todos los libros"
 msgid "This book"
 msgstr "Este libro"
 
-msgid "Applies to"
-msgstr "Se aplica a"
-
 msgid "Delete"
 msgstr "Eliminar"
+
+msgid "Duplicate"
+msgstr "Duplicar"
+
+msgid "Duplicate profile"
+msgstr "Duplicar perfil"
 
 msgid "Rename profile"
 msgstr "Renombrar perfil"
@@ -90,9 +93,6 @@ msgstr "Nombre del perfil"
 msgid "Save"
 msgstr "Guardar"
 
-msgid "Presets"
-msgstr "Preajustes"
-
 msgid "Gallery"
 msgstr "Galería"
 
@@ -102,9 +102,6 @@ msgstr "Diseño"
 msgid "Apply"
 msgstr "Aplicar"
 
-msgid "Select at least one ornament."
-msgstr "Seleccione al menos un ornamento."
-
 msgid "OK"
 msgstr "Aceptar"
 
@@ -113,9 +110,6 @@ msgstr "Guardar como perfil"
 
 msgid "Cancel"
 msgstr "Cancelar"
-
-msgid "Preview"
-msgstr "Vista previa"
 
 msgid "Chapter III"
 msgstr "Capítulo III"
@@ -128,6 +122,12 @@ msgstr "Cabecera"
 
 msgid "Tailpiece"
 msgstr "Viñeta de cierre"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Show preview in Gallery"
+msgstr "Mostrar vista previa en la Galería"
 
 msgid "Check for updates"
 msgstr "Buscar actualizaciones"
@@ -173,3 +173,96 @@ msgstr "Esta versión no tiene archivo de descarga."
 
 msgid "You can also download the update from %1"
 msgstr "También puede descargar la actualización desde %1"
+
+msgid "All"
+msgstr "Todos"
+
+msgid "Category"
+msgstr "Categoría"
+
+msgid "Emblems"
+msgstr "Emblemas"
+
+msgid "Figures"
+msgstr "Figuras"
+
+msgid "Floral"
+msgstr "Florales"
+
+msgid "Geometric"
+msgstr "Geométricos"
+
+msgid "Patterns"
+msgstr "Patrones"
+
+msgid "Rustic"
+msgstr "Rústicos"
+
+msgid "Woodcut"
+msgstr "Xilografía"
+
+msgid "Animals"
+msgstr "Animales"
+
+msgid "Mine"
+msgstr "Míos"
+
+msgid "Objects"
+msgstr "Objetos"
+
+msgid "Scrolls"
+msgstr "Volutas"
+
+msgid "Scenes"
+msgstr "Escenas"
+
+msgid "Sci-fi"
+msgstr "Ciencia ficción"
+
+msgid "Frame"
+msgstr "Marco"
+
+msgid "Apply to"
+msgstr "Aplicar a"
+
+msgid "Space left"
+msgstr "Espacio izquierdo"
+
+msgid "Space right"
+msgstr "Espacio derecho"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Sin marco: elija uno en la Galería."
+
+msgid "Corners"
+msgstr "Esquinas"
+
+msgid "Top left"
+msgstr "Superior izquierda"
+
+msgid "Top right"
+msgstr "Superior derecha"
+
+msgid "Bottom left"
+msgstr "Inferior izquierda"
+
+msgid "Bottom right"
+msgstr "Inferior derecha"
+
+msgid "Flip"
+msgstr "Voltear"
+
+msgid "Horizontal"
+msgstr "Horizontal"
+
+msgid "Vertical"
+msgstr "Vertical"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Esquina vacía: elija un ornamento en la Galería."
+
+msgid "Profiles"
+msgstr "Perfiles"
+
+msgid "Ornaments"
+msgstr "Ornamentos"

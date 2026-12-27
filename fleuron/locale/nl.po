@@ -6,8 +6,8 @@ msgstr ""
 msgid "Fleuron"
 msgstr "Fleuron"
 
-msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
-msgstr "Voegt typografische ornamenten toe aan boeken: kopvignetten aan het begin en slotvignetten aan het einde van hoofdstukken."
+msgid "Adds printer's ornaments to books: headpieces, tailpieces, page frames and corners."
+msgstr "Voegt typografische ornamenten toe aan boeken: kopvignetten, slotvignetten, paginakaders en hoekornamenten."
 
 msgid "Classic"
 msgstr "Klassiek"
@@ -69,11 +69,14 @@ msgstr "Alle boeken"
 msgid "This book"
 msgstr "Dit boek"
 
-msgid "Applies to"
-msgstr "Geldt voor"
-
 msgid "Delete"
 msgstr "Verwijderen"
+
+msgid "Duplicate"
+msgstr "Dupliceren"
+
+msgid "Duplicate profile"
+msgstr "Profiel dupliceren"
 
 msgid "Rename profile"
 msgstr "Profiel hernoemen"
@@ -90,9 +93,6 @@ msgstr "Profielnaam"
 msgid "Save"
 msgstr "Opslaan"
 
-msgid "Presets"
-msgstr "Voorinstellingen"
-
 msgid "Gallery"
 msgstr "Galerij"
 
@@ -102,9 +102,6 @@ msgstr "Opmaak"
 msgid "Apply"
 msgstr "Toepassen"
 
-msgid "Select at least one ornament."
-msgstr "Selecteer ten minste één ornament."
-
 msgid "OK"
 msgstr "OK"
 
@@ -113,9 +110,6 @@ msgstr "Opslaan als profiel"
 
 msgid "Cancel"
 msgstr "Annuleren"
-
-msgid "Preview"
-msgstr "Voorbeeld"
 
 msgid "Chapter III"
 msgstr "Hoofdstuk III"
@@ -128,6 +122,12 @@ msgstr "Kopvignet"
 
 msgid "Tailpiece"
 msgstr "Slotvignet"
+
+msgid "Settings"
+msgstr "Instellingen"
+
+msgid "Show preview in Gallery"
+msgstr "Voorbeeld tonen in Galerij"
 
 msgid "Check for updates"
 msgstr "Controleren op updates"
@@ -173,3 +173,96 @@ msgstr "Deze versie heeft geen downloadbestand."
 
 msgid "You can also download the update from %1"
 msgstr "Je kunt de update ook downloaden via %1"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Category"
+msgstr "Categorie"
+
+msgid "Emblems"
+msgstr "Emblemen"
+
+msgid "Figures"
+msgstr "Figuren"
+
+msgid "Floral"
+msgstr "Bloemen"
+
+msgid "Geometric"
+msgstr "Geometrisch"
+
+msgid "Patterns"
+msgstr "Patronen"
+
+msgid "Rustic"
+msgstr "Rustiek"
+
+msgid "Woodcut"
+msgstr "Houtsnede"
+
+msgid "Animals"
+msgstr "Dieren"
+
+msgid "Mine"
+msgstr "Eigen"
+
+msgid "Objects"
+msgstr "Voorwerpen"
+
+msgid "Scrolls"
+msgstr "Krullen"
+
+msgid "Scenes"
+msgstr "Taferelen"
+
+msgid "Sci-fi"
+msgstr "Sciencefiction"
+
+msgid "Frame"
+msgstr "Kader"
+
+msgid "Apply to"
+msgstr "Toepassen op"
+
+msgid "Space left"
+msgstr "Ruimte links"
+
+msgid "Space right"
+msgstr "Ruimte rechts"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Geen kader: kies er een in de Galerij."
+
+msgid "Corners"
+msgstr "Hoeken"
+
+msgid "Top left"
+msgstr "Linksboven"
+
+msgid "Top right"
+msgstr "Rechtsboven"
+
+msgid "Bottom left"
+msgstr "Linksonder"
+
+msgid "Bottom right"
+msgstr "Rechtsonder"
+
+msgid "Flip"
+msgstr "Spiegelen"
+
+msgid "Horizontal"
+msgstr "Horizontaal"
+
+msgid "Vertical"
+msgstr "Verticaal"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Lege hoek: kies een ornament in de Galerij."
+
+msgid "Profiles"
+msgstr "Profielen"
+
+msgid "Ornaments"
+msgstr "Ornamenten"

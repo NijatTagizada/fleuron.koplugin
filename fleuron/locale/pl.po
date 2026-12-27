@@ -6,8 +6,8 @@ msgstr ""
 msgid "Fleuron"
 msgstr "Fleuron"
 
-msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
-msgstr "Dodaje do książek ozdobniki drukarskie: winiety na początku rozdziałów i finaliki na ich końcu."
+msgid "Adds printer's ornaments to books: headpieces, tailpieces, page frames and corners."
+msgstr "Dodaje do książek ozdobniki drukarskie: winiety, finaliki, ramki stron i narożniki."
 
 msgid "Classic"
 msgstr "Klasyczny"
@@ -69,11 +69,14 @@ msgstr "Wszystkie książki"
 msgid "This book"
 msgstr "Ta książka"
 
-msgid "Applies to"
-msgstr "Dotyczy"
-
 msgid "Delete"
 msgstr "Usuń"
+
+msgid "Duplicate"
+msgstr "Duplikuj"
+
+msgid "Duplicate profile"
+msgstr "Duplikuj profil"
 
 msgid "Rename profile"
 msgstr "Zmień nazwę profilu"
@@ -90,9 +93,6 @@ msgstr "Nazwa profilu"
 msgid "Save"
 msgstr "Zapisz"
 
-msgid "Presets"
-msgstr "Szablony"
-
 msgid "Gallery"
 msgstr "Galeria"
 
@@ -102,9 +102,6 @@ msgstr "Układ"
 msgid "Apply"
 msgstr "Zastosuj"
 
-msgid "Select at least one ornament."
-msgstr "Wybierz co najmniej jeden ozdobnik."
-
 msgid "OK"
 msgstr "OK"
 
@@ -113,9 +110,6 @@ msgstr "Zapisz jako profil"
 
 msgid "Cancel"
 msgstr "Anuluj"
-
-msgid "Preview"
-msgstr "Podgląd"
 
 msgid "Chapter III"
 msgstr "Rozdział III"
@@ -128,6 +122,12 @@ msgstr "Winieta"
 
 msgid "Tailpiece"
 msgstr "Finalik"
+
+msgid "Settings"
+msgstr "Ustawienia"
+
+msgid "Show preview in Gallery"
+msgstr "Pokaż podgląd w Galerii"
 
 msgid "Check for updates"
 msgstr "Sprawdź aktualizacje"
@@ -173,3 +173,96 @@ msgstr "To wydanie nie ma pliku do pobrania."
 
 msgid "You can also download the update from %1"
 msgstr "Aktualizację możesz też pobrać ze strony %1"
+
+msgid "All"
+msgstr "Wszystkie"
+
+msgid "Category"
+msgstr "Kategoria"
+
+msgid "Emblems"
+msgstr "Emblematy"
+
+msgid "Figures"
+msgstr "Postacie"
+
+msgid "Floral"
+msgstr "Kwiatowe"
+
+msgid "Geometric"
+msgstr "Geometryczne"
+
+msgid "Patterns"
+msgstr "Wzory"
+
+msgid "Rustic"
+msgstr "Rustykalne"
+
+msgid "Woodcut"
+msgstr "Drzeworyt"
+
+msgid "Animals"
+msgstr "Zwierzęta"
+
+msgid "Mine"
+msgstr "Moje"
+
+msgid "Objects"
+msgstr "Przedmioty"
+
+msgid "Scrolls"
+msgstr "Woluty"
+
+msgid "Scenes"
+msgstr "Sceny"
+
+msgid "Sci-fi"
+msgstr "Sci-fi"
+
+msgid "Frame"
+msgstr "Ramka"
+
+msgid "Apply to"
+msgstr "Zastosuj do"
+
+msgid "Space left"
+msgstr "Odstęp z lewej"
+
+msgid "Space right"
+msgstr "Odstęp z prawej"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Brak ramki: wybierz ją w Galerii."
+
+msgid "Corners"
+msgstr "Narożniki"
+
+msgid "Top left"
+msgstr "Lewy górny"
+
+msgid "Top right"
+msgstr "Prawy górny"
+
+msgid "Bottom left"
+msgstr "Lewy dolny"
+
+msgid "Bottom right"
+msgstr "Prawy dolny"
+
+msgid "Flip"
+msgstr "Odbij"
+
+msgid "Horizontal"
+msgstr "Poziomo"
+
+msgid "Vertical"
+msgstr "Pionowo"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Pusty narożnik: wybierz ozdobnik w Galerii."
+
+msgid "Profiles"
+msgstr "Profile"
+
+msgid "Ornaments"
+msgstr "Ozdobniki"

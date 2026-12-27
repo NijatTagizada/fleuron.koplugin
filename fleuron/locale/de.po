@@ -6,8 +6,8 @@ msgstr ""
 msgid "Fleuron"
 msgstr "Fleuron"
 
-msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
-msgstr "Fügt Büchern Buchschmuck hinzu: Kopfvignetten am Kapitelanfang und Schlussvignetten am Kapitelende."
+msgid "Adds printer's ornaments to books: headpieces, tailpieces, page frames and corners."
+msgstr "Fügt Büchern Buchschmuck hinzu: Kopfvignetten, Schlussvignetten, Seitenrahmen und Eckverzierungen."
 
 msgid "Classic"
 msgstr "Klassisch"
@@ -69,11 +69,14 @@ msgstr "Alle Bücher"
 msgid "This book"
 msgstr "Dieses Buch"
 
-msgid "Applies to"
-msgstr "Gilt für"
-
 msgid "Delete"
 msgstr "Löschen"
+
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+msgid "Duplicate profile"
+msgstr "Profil duplizieren"
 
 msgid "Rename profile"
 msgstr "Profil umbenennen"
@@ -90,9 +93,6 @@ msgstr "Profilname"
 msgid "Save"
 msgstr "Speichern"
 
-msgid "Presets"
-msgstr "Vorlagen"
-
 msgid "Gallery"
 msgstr "Galerie"
 
@@ -102,9 +102,6 @@ msgstr "Layout"
 msgid "Apply"
 msgstr "Anwenden"
 
-msgid "Select at least one ornament."
-msgstr "Wählen Sie mindestens eine Vignette aus."
-
 msgid "OK"
 msgstr "OK"
 
@@ -113,9 +110,6 @@ msgstr "Als Profil speichern"
 
 msgid "Cancel"
 msgstr "Abbrechen"
-
-msgid "Preview"
-msgstr "Vorschau"
 
 msgid "Chapter III"
 msgstr "Kapitel III"
@@ -128,6 +122,12 @@ msgstr "Kopfvignette"
 
 msgid "Tailpiece"
 msgstr "Schlussvignette"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Show preview in Gallery"
+msgstr "Vorschau in der Galerie zeigen"
 
 msgid "Check for updates"
 msgstr "Nach Aktualisierungen suchen"
@@ -173,3 +173,96 @@ msgstr "Diese Version hat keine Download-Datei."
 
 msgid "You can also download the update from %1"
 msgstr "Sie können die Aktualisierung auch hier herunterladen: %1"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "Emblems"
+msgstr "Embleme"
+
+msgid "Figures"
+msgstr "Figuren"
+
+msgid "Floral"
+msgstr "Floral"
+
+msgid "Geometric"
+msgstr "Geometrisch"
+
+msgid "Patterns"
+msgstr "Muster"
+
+msgid "Rustic"
+msgstr "Rustikal"
+
+msgid "Woodcut"
+msgstr "Holzschnitt"
+
+msgid "Animals"
+msgstr "Tiere"
+
+msgid "Mine"
+msgstr "Eigene"
+
+msgid "Objects"
+msgstr "Gegenstände"
+
+msgid "Scrolls"
+msgstr "Ranken"
+
+msgid "Scenes"
+msgstr "Szenen"
+
+msgid "Sci-fi"
+msgstr "Sci-Fi"
+
+msgid "Frame"
+msgstr "Rahmen"
+
+msgid "Apply to"
+msgstr "Gilt für"
+
+msgid "Space left"
+msgstr "Abstand links"
+
+msgid "Space right"
+msgstr "Abstand rechts"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Kein Rahmen: Wählen Sie einen in der Galerie."
+
+msgid "Corners"
+msgstr "Ecken"
+
+msgid "Top left"
+msgstr "Oben links"
+
+msgid "Top right"
+msgstr "Oben rechts"
+
+msgid "Bottom left"
+msgstr "Unten links"
+
+msgid "Bottom right"
+msgstr "Unten rechts"
+
+msgid "Flip"
+msgstr "Spiegeln"
+
+msgid "Horizontal"
+msgstr "Horizontal"
+
+msgid "Vertical"
+msgstr "Vertikal"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Leere Ecke: Wählen Sie eine Vignette in der Galerie."
+
+msgid "Profiles"
+msgstr "Profile"
+
+msgid "Ornaments"
+msgstr "Buchschmuck"

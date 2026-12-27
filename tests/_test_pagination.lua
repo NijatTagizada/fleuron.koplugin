@@ -25,6 +25,13 @@ runTest("page count rounds up and is at least one", function()
     assertEqual(Pagination.countPages(0, 3), 1)
 end)
 
+runTest("a step stays within the first and the last page", function()
+    assertEqual(Pagination.stepPage(2, 3, 1), 3)
+    assertEqual(Pagination.stepPage(2, 3, -1), 1)
+    assertEqual(Pagination.stepPage(3, 3, 1), 3)
+    assertEqual(Pagination.stepPage(1, 3, -1), 1)
+end)
+
 runTest("an item's page", function()
     assertEqual(Pagination.findPageOfItem(1, 3), 1)
     assertEqual(Pagination.findPageOfItem(3, 3), 1)

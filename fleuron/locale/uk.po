@@ -6,8 +6,8 @@ msgstr ""
 msgid "Fleuron"
 msgstr "Fleuron"
 
-msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
-msgstr "Додає до книг друкарські прикраси: заставки на початку розділів і кінцівки наприкінці."
+msgid "Adds printer's ornaments to books: headpieces, tailpieces, page frames and corners."
+msgstr "Додає до книг друкарські прикраси: заставки, кінцівки, рамки сторінок і кутики."
 
 msgid "Classic"
 msgstr "Класика"
@@ -69,11 +69,14 @@ msgstr "Усі книги"
 msgid "This book"
 msgstr "Ця книга"
 
-msgid "Applies to"
-msgstr "Застосовується до"
-
 msgid "Delete"
 msgstr "Видалити"
+
+msgid "Duplicate"
+msgstr "Дублювати"
+
+msgid "Duplicate profile"
+msgstr "Дублювати профіль"
 
 msgid "Rename profile"
 msgstr "Перейменувати профіль"
@@ -90,9 +93,6 @@ msgstr "Назва профілю"
 msgid "Save"
 msgstr "Зберегти"
 
-msgid "Presets"
-msgstr "Набори"
-
 msgid "Gallery"
 msgstr "Галерея"
 
@@ -102,9 +102,6 @@ msgstr "Макет"
 msgid "Apply"
 msgstr "Застосувати"
 
-msgid "Select at least one ornament."
-msgstr "Виберіть хоча б одну прикрасу."
-
 msgid "OK"
 msgstr "Гаразд"
 
@@ -113,9 +110,6 @@ msgstr "Зберегти як профіль"
 
 msgid "Cancel"
 msgstr "Скасувати"
-
-msgid "Preview"
-msgstr "Попередній перегляд"
 
 msgid "Chapter III"
 msgstr "Розділ III"
@@ -128,6 +122,12 @@ msgstr "Заставка"
 
 msgid "Tailpiece"
 msgstr "Кінцівка"
+
+msgid "Settings"
+msgstr "Налаштування"
+
+msgid "Show preview in Gallery"
+msgstr "Показувати попередній перегляд у Галереї"
 
 msgid "Check for updates"
 msgstr "Перевірити оновлення"
@@ -173,3 +173,96 @@ msgstr "У цьому випуску немає файлу для заванта
 
 msgid "You can also download the update from %1"
 msgstr "Оновлення також можна завантажити тут: %1"
+
+msgid "All"
+msgstr "Усі"
+
+msgid "Category"
+msgstr "Категорія"
+
+msgid "Emblems"
+msgstr "Емблеми"
+
+msgid "Figures"
+msgstr "Фігури"
+
+msgid "Floral"
+msgstr "Квіткові"
+
+msgid "Geometric"
+msgstr "Геометричні"
+
+msgid "Patterns"
+msgstr "Візерунки"
+
+msgid "Rustic"
+msgstr "Сільські"
+
+msgid "Woodcut"
+msgstr "Ксилографія"
+
+msgid "Animals"
+msgstr "Тварини"
+
+msgid "Mine"
+msgstr "Мої"
+
+msgid "Objects"
+msgstr "Предмети"
+
+msgid "Scrolls"
+msgstr "Завитки"
+
+msgid "Scenes"
+msgstr "Сцени"
+
+msgid "Sci-fi"
+msgstr "Фантастика"
+
+msgid "Frame"
+msgstr "Рамка"
+
+msgid "Apply to"
+msgstr "Застосувати до"
+
+msgid "Space left"
+msgstr "Відступ зліва"
+
+msgid "Space right"
+msgstr "Відступ справа"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Немає рамки: виберіть її в Галереї."
+
+msgid "Corners"
+msgstr "Кути"
+
+msgid "Top left"
+msgstr "Угорі ліворуч"
+
+msgid "Top right"
+msgstr "Угорі праворуч"
+
+msgid "Bottom left"
+msgstr "Унизу ліворуч"
+
+msgid "Bottom right"
+msgstr "Унизу праворуч"
+
+msgid "Flip"
+msgstr "Віддзеркалити"
+
+msgid "Horizontal"
+msgstr "По горизонталі"
+
+msgid "Vertical"
+msgstr "По вертикалі"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Кут порожній: виберіть прикрасу в Галереї."
+
+msgid "Profiles"
+msgstr "Профілі"
+
+msgid "Ornaments"
+msgstr "Прикраси"

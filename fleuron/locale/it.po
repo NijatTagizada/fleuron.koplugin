@@ -6,8 +6,8 @@ msgstr ""
 msgid "Fleuron"
 msgstr "Fleuron"
 
-msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
-msgstr "Aggiunge fregi tipografici ai libri: testatine all'inizio dei capitoli e finalini alla fine."
+msgid "Adds printer's ornaments to books: headpieces, tailpieces, page frames and corners."
+msgstr "Aggiunge fregi tipografici ai libri: testatine, finalini, cornici di pagina e angoli."
 
 msgid "Classic"
 msgstr "Classico"
@@ -69,11 +69,14 @@ msgstr "Tutti i libri"
 msgid "This book"
 msgstr "Questo libro"
 
-msgid "Applies to"
-msgstr "Si applica a"
-
 msgid "Delete"
 msgstr "Elimina"
+
+msgid "Duplicate"
+msgstr "Duplica"
+
+msgid "Duplicate profile"
+msgstr "Duplica profilo"
 
 msgid "Rename profile"
 msgstr "Rinomina profilo"
@@ -90,9 +93,6 @@ msgstr "Nome del profilo"
 msgid "Save"
 msgstr "Salva"
 
-msgid "Presets"
-msgstr "Preimpostazioni"
-
 msgid "Gallery"
 msgstr "Galleria"
 
@@ -102,9 +102,6 @@ msgstr "Layout"
 msgid "Apply"
 msgstr "Applica"
 
-msgid "Select at least one ornament."
-msgstr "Seleziona almeno un fregio."
-
 msgid "OK"
 msgstr "OK"
 
@@ -113,9 +110,6 @@ msgstr "Salva come profilo"
 
 msgid "Cancel"
 msgstr "Annulla"
-
-msgid "Preview"
-msgstr "Anteprima"
 
 msgid "Chapter III"
 msgstr "Capitolo III"
@@ -128,6 +122,12 @@ msgstr "Testatina"
 
 msgid "Tailpiece"
 msgstr "Finalino"
+
+msgid "Settings"
+msgstr "Impostazioni"
+
+msgid "Show preview in Gallery"
+msgstr "Mostra anteprima nella Galleria"
 
 msgid "Check for updates"
 msgstr "Controlla aggiornamenti"
@@ -173,3 +173,96 @@ msgstr "Questa versione non ha un file da scaricare."
 
 msgid "You can also download the update from %1"
 msgstr "Puoi anche scaricare l'aggiornamento da %1"
+
+msgid "All"
+msgstr "Tutti"
+
+msgid "Category"
+msgstr "Categoria"
+
+msgid "Emblems"
+msgstr "Emblemi"
+
+msgid "Figures"
+msgstr "Figure"
+
+msgid "Floral"
+msgstr "Floreali"
+
+msgid "Geometric"
+msgstr "Geometrici"
+
+msgid "Patterns"
+msgstr "Motivi"
+
+msgid "Rustic"
+msgstr "Rustici"
+
+msgid "Woodcut"
+msgstr "Xilografia"
+
+msgid "Animals"
+msgstr "Animali"
+
+msgid "Mine"
+msgstr "Miei"
+
+msgid "Objects"
+msgstr "Oggetti"
+
+msgid "Scrolls"
+msgstr "Volute"
+
+msgid "Scenes"
+msgstr "Scene"
+
+msgid "Sci-fi"
+msgstr "Fantascienza"
+
+msgid "Frame"
+msgstr "Cornice"
+
+msgid "Apply to"
+msgstr "Applica a"
+
+msgid "Space left"
+msgstr "Spazio a sinistra"
+
+msgid "Space right"
+msgstr "Spazio a destra"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Nessuna cornice: scegline una nella Galleria."
+
+msgid "Corners"
+msgstr "Angoli"
+
+msgid "Top left"
+msgstr "In alto a sinistra"
+
+msgid "Top right"
+msgstr "In alto a destra"
+
+msgid "Bottom left"
+msgstr "In basso a sinistra"
+
+msgid "Bottom right"
+msgstr "In basso a destra"
+
+msgid "Flip"
+msgstr "Rifletti"
+
+msgid "Horizontal"
+msgstr "Orizzontale"
+
+msgid "Vertical"
+msgstr "Verticale"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Angolo vuoto: scegli un fregio nella Galleria."
+
+msgid "Profiles"
+msgstr "Profili"
+
+msgid "Ornaments"
+msgstr "Fregi"

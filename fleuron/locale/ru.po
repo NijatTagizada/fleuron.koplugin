@@ -6,8 +6,8 @@ msgstr ""
 msgid "Fleuron"
 msgstr "Fleuron"
 
-msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
-msgstr "Добавляет в книги типографские украшения: заставки в начале глав и концовки в конце глав."
+msgid "Adds printer's ornaments to books: headpieces, tailpieces, page frames and corners."
+msgstr "Добавляет в книги типографские украшения: заставки, концовки, рамки страниц и уголки."
 
 msgid "Classic"
 msgstr "Классика"
@@ -69,11 +69,14 @@ msgstr "Все книги"
 msgid "This book"
 msgstr "Эта книга"
 
-msgid "Applies to"
-msgstr "Применяется к"
-
 msgid "Delete"
 msgstr "Удалить"
+
+msgid "Duplicate"
+msgstr "Дублировать"
+
+msgid "Duplicate profile"
+msgstr "Дублировать профиль"
 
 msgid "Rename profile"
 msgstr "Переименовать профиль"
@@ -90,9 +93,6 @@ msgstr "Название профиля"
 msgid "Save"
 msgstr "Сохранить"
 
-msgid "Presets"
-msgstr "Наборы"
-
 msgid "Gallery"
 msgstr "Галерея"
 
@@ -102,9 +102,6 @@ msgstr "Макет"
 msgid "Apply"
 msgstr "Применить"
 
-msgid "Select at least one ornament."
-msgstr "Выберите хотя бы одно украшение."
-
 msgid "OK"
 msgstr "ОК"
 
@@ -113,9 +110,6 @@ msgstr "Сохранить как профиль"
 
 msgid "Cancel"
 msgstr "Отмена"
-
-msgid "Preview"
-msgstr "Предпросмотр"
 
 msgid "Chapter III"
 msgstr "Глава III"
@@ -128,6 +122,12 @@ msgstr "Заставка"
 
 msgid "Tailpiece"
 msgstr "Концовка"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Show preview in Gallery"
+msgstr "Показывать предпросмотр в Галерее"
 
 msgid "Check for updates"
 msgstr "Проверить обновления"
@@ -173,3 +173,96 @@ msgstr "У этого выпуска нет файла для загрузки."
 
 msgid "You can also download the update from %1"
 msgstr "Обновление также можно загрузить здесь: %1"
+
+msgid "All"
+msgstr "Все"
+
+msgid "Category"
+msgstr "Категория"
+
+msgid "Emblems"
+msgstr "Эмблемы"
+
+msgid "Figures"
+msgstr "Фигуры"
+
+msgid "Floral"
+msgstr "Цветочные"
+
+msgid "Geometric"
+msgstr "Геометрические"
+
+msgid "Patterns"
+msgstr "Узоры"
+
+msgid "Rustic"
+msgstr "Деревенские"
+
+msgid "Woodcut"
+msgstr "Ксилография"
+
+msgid "Animals"
+msgstr "Животные"
+
+msgid "Mine"
+msgstr "Мои"
+
+msgid "Objects"
+msgstr "Предметы"
+
+msgid "Scrolls"
+msgstr "Завитки"
+
+msgid "Scenes"
+msgstr "Сцены"
+
+msgid "Sci-fi"
+msgstr "Фантастика"
+
+msgid "Frame"
+msgstr "Рамка"
+
+msgid "Apply to"
+msgstr "Применить к"
+
+msgid "Space left"
+msgstr "Отступ слева"
+
+msgid "Space right"
+msgstr "Отступ справа"
+
+msgid "No frame: choose one in Gallery."
+msgstr "Нет рамки: выберите её в Галерее."
+
+msgid "Corners"
+msgstr "Углы"
+
+msgid "Top left"
+msgstr "Вверху слева"
+
+msgid "Top right"
+msgstr "Вверху справа"
+
+msgid "Bottom left"
+msgstr "Внизу слева"
+
+msgid "Bottom right"
+msgstr "Внизу справа"
+
+msgid "Flip"
+msgstr "Отразить"
+
+msgid "Horizontal"
+msgstr "По горизонтали"
+
+msgid "Vertical"
+msgstr "По вертикали"
+
+msgid "Empty corner: choose an ornament in Gallery."
+msgstr "Угол пуст: выберите украшение в Галерее."
+
+msgid "Profiles"
+msgstr "Профили"
+
+msgid "Ornaments"
+msgstr "Украшения"

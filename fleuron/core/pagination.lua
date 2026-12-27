@@ -6,6 +6,11 @@ function Pagination.countPages(item_count, page_size)
     return math.max(1, math.ceil(item_count / page_size))
 end
 
+-- The page page_step pages away, kept within 1 and page_count.
+function Pagination.stepPage(page_number, page_count, page_step)
+    return math.max(1, math.min(page_count, page_number + page_step))
+end
+
 -- The page that shows the item at item_index.
 function Pagination.findPageOfItem(item_index, page_size)
     return math.floor((item_index - 1) / page_size) + 1

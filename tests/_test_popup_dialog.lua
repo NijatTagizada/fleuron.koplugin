@@ -1,6 +1,7 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_popup_dialog.lua`.
 local events = {}
 local created_button_rows = {}
+local screen_size = { w = 600, h = 800 }
 
 local function stubWidgetClass()
     local widget_class = {}
@@ -24,13 +25,14 @@ local function stubWidgetClass()
 end
 for _index, module_name in ipairs({
     "ui/widget/container/centercontainer", "ui/widget/container/framecontainer", "ui/widget/container/inputcontainer",
-    "ui/widget/textboxwidget", "ui/widget/verticalgroup", "ui/widget/verticalspan", "fleuron/widgets/separator_line",
+    "ui/widget/horizontalgroup", "ui/widget/horizontalspan", "ui/widget/textboxwidget", "ui/widget/verticalgroup",
+    "fleuron/widgets/control_button", "fleuron/widgets/separator_line",
 }) do
     package.loaded[module_name] = stubWidgetClass()
 end
 package.loaded["ffi/blitbuffer"] = {}
 package.loaded["device"] = {
-    screen = { getSize = function() return { w = 600, h = 800 } end },
+    screen = { getSize = function() return screen_size end },
     hasKeys = function() return false end,
 }
 package.loaded["ui/geometry"] = { new = function(_geometry_class, rectangle) return rectangle end }
@@ -39,7 +41,9 @@ package.loaded["ui/uimanager"] = {
     close = function(_uimanager, widget) table.insert(events, { "close", widget }) end,
     setDirty = function() end,
 }
-package.loaded["fleuron/screens/ui_metrics"] = { POPUP_WIDTH = 480, CONTENT_PADDING = 10, getFace = function() end }
+package.loaded["fleuron/screens/ui_metrics"] = {
+    POPUP_WIDTH = 480, CONTENT_PADDING = 10, TOUCH_TARGET_HEIGHT = 50, getFace = function() return { size = 20 } end,
+}
 package.loaded["fleuron/widgets/button_row"] = {
     new = function(_row_class, options)
         table.insert(created_button_rows, options)
@@ -77,11 +81,13 @@ local function buildTap(is_inside_box)
 end
 
 runTest("each button row gets the popup's width and the buttons' texts and states", function()
-    buildDialog({ { { text = "Rename", is_enabled = false } }, { { text = "Cancel" }, { text = "Delete" } } })
+    buildDialog({ { { text = "Rename", icon_name = "rename", is_enabled = false } }, { { text = "Cancel" }, { text = "Delete" } } })
     assertEqual(#created_button_rows, 2)
     assertEqual(created_button_rows[1].width, 480)
     assertEqual(created_button_rows[1].buttons[1].text, "Rename")
+    assertEqual(created_button_rows[1].buttons[1].icon_name, "rename")
     assertEqual(created_button_rows[1].buttons[1].is_enabled, false)
+    assertEqual(created_button_rows[1].is_in_popup, true)
     assertEqual(#created_button_rows[2].buttons, 2)
     assertEqual(created_button_rows[2].buttons[2].text, "Delete")
 end)
@@ -112,19 +118,42 @@ runTest("a tap outside the box closes the dialog, a tap inside does not", functi
     assertEqual(events[1][1], "close")
 end)
 
--- The title and message widgets inside the box, in order.
-local function readTextGroup(dialog)
-    return dialog.popup_frame[1][1][1]
+runTest("an open dialog moves to the middle of the screen when its size changes", function()
+    local dialog = buildDialog({ { { text = "OK" } } })
+    screen_size = { w = 800, h = 600 }
+    local is_handled = dialog:onScreenResize()
+    screen_size = { w = 600, h = 800 }
+    assertEqual(is_handled, false)
+    assertEqual(dialog[1].dimen.w, 800)
+    assertEqual(dialog[1].dimen.h, 600)
+    assertEqual(dialog[1][1], dialog.popup_frame)
+end)
+
+-- The title row: the room left of the title, the title's frame, the close button.
+local function readTitleRow(dialog)
+    return dialog.popup_frame[1][1]
 end
 
-runTest("the message sits below the bold title, a dialog without one shows only the title", function()
-    local text_group = readTextGroup(PopupDialog:new{ title = "Title", message = "Message", button_rows = {} })
-    assertEqual(#text_group, 3)
-    assertEqual(text_group[1].text, "Title")
-    assertEqual(text_group[1].bold, true)
-    assertEqual(text_group[3].text, "Message")
-    assertEqual(text_group[3].bold, false)
-    assertEqual(#readTextGroup(buildDialog({})), 1)
+runTest("the title stands in the middle, between the close button and as much room", function()
+    local title_row = readTitleRow(buildDialog({}))
+    local title_text = title_row[2][1]
+    assertEqual(title_text.text, "Title")
+    assertEqual(title_text.bold, true)
+    assertEqual(title_text.width, 380)
+    assertEqual(title_row[1].width, title_row[3].width)
+end)
+
+runTest("the close button closes the dialog", function()
+    readTitleRow(buildDialog({}))[3].callback()
+    assertEqual(#events, 1)
+    assertEqual(events[1][1], "close")
+end)
+
+runTest("the message stands under the title's line, a dialog without one has only the title", function()
+    local parts = PopupDialog:new{ title = "Title", message = "Message", button_rows = {} }.popup_frame[1]
+    assertEqual(#parts, 3)
+    assertEqual(parts[3][1].text, "Message")
+    assertEqual(#buildDialog({}).popup_frame[1], 2)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")

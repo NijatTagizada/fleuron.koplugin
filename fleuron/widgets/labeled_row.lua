@@ -1,33 +1,30 @@
--- A settings row: a label on the left half, a control on the right half; as tall as a touch target unless
--- given a height.
--- buildControl(control_width) returns the control widget.
+-- A row of the Layout tab: a label on the left and a control at the right edge. The row grows with a higher control.
+-- buildControl(max_width) returns the control, at most as wide as the room the label leaves.
 local Geom = require("ui/geometry")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local LeftContainer = require("ui/widget/container/leftcontainer")
 local TextWidget = require("ui/widget/textwidget")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
-local LayoutMath = require("fleuron/core/layout_math")
 local UiMetrics = require("fleuron/screens/ui_metrics")
 
 local LabeledRow = WidgetContainer:extend{
     width = nil,
-    height = UiMetrics.TOUCH_TARGET_HEIGHT,
     label = nil,
     buildControl = nil,
 }
 
 function LabeledRow:init()
-    local label_width, control_width = unpack(LayoutMath.splitWidth(self.width, 2, UiMetrics.GAP))
+    local label_widget = TextWidget:new{
+        text = self.label,
+        face = UiMetrics.getFace(UiMetrics.CONTROL_FONT_SIZE),
+    }
+    local control = self.buildControl(self.width - label_widget:getSize().w - UiMetrics.GAP)
     self[1] = HorizontalGroup:new{
         LeftContainer:new{
-            dimen = Geom:new{ w = label_width + UiMetrics.GAP, h = self.height },
-            TextWidget:new{
-                text = self.label,
-                face = UiMetrics.getFace(UiMetrics.CONTROL_FONT_SIZE),
-                max_width = label_width,
-            },
+            dimen = Geom:new{ w = self.width - control:getSize().w, h = UiMetrics.LAYOUT_ROW_HEIGHT },
+            label_widget,
         },
-        self.buildControl(control_width),
+        control,
     }
 end
 
