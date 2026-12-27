@@ -6,6 +6,6 @@ return {
     -- _meta.lua; without it the plugin cannot be re-enabled there.
     name = "fleuron",
     fullname = _("Fleuron"),
-    description = _("Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."),
-    version = "1.1.0",
+    description = _("Adds printer's ornaments to books: headpieces, tailpieces, page frames and corners."),
+    version = "1.2.0",
 }

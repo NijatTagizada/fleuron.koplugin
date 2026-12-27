@@ -6,8 +6,8 @@ msgstr ""
 msgid "Fleuron"
 msgstr "Fleuron"
 
-msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
-msgstr "Aggiunge fregi tipografici ai libri: testatine all'inizio dei capitoli e finalini alla fine."
+msgid "Adds printer's ornaments to books: headpieces, tailpieces, page frames and corners."
+msgstr "Aggiunge fregi tipografici ai libri: testatine, finalini, cornici di pagina e angoli."
 
 msgid "Classic"
 msgstr "Classico"

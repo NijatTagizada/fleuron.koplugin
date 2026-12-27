@@ -7,7 +7,7 @@ msgid "Fleuron"
 msgstr ""
 
 #: _meta.lua:9
-msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
+msgid "Adds printer's ornaments to books: headpieces, tailpieces, page frames and corners."
 msgstr ""
 
 #: fleuron/core/builtin_profiles.lua:44
@@ -154,27 +154,27 @@ msgstr ""
 msgid "Position"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:22
+#: fleuron/screens/main_menu.lua:34
 msgid "%1 · all books"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:24
+#: fleuron/screens/main_menu.lua:36
 msgid "%1 · this book"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:44
+#: fleuron/screens/main_menu.lua:56
 msgid "Show preview in Gallery"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:55
+#: fleuron/screens/main_menu.lua:67
 msgid "Settings"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:66
+#: fleuron/screens/main_menu.lua:78
 msgid "Check for updates"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:67
+#: fleuron/screens/main_menu.lua:79
 msgid "About"
 msgstr ""
 

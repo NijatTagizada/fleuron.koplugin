@@ -6,8 +6,8 @@ msgstr ""
 msgid "Fleuron"
 msgstr "Fleuron"
 
-msgid "Adds printer's ornaments to books: headpieces at chapter starts and tailpieces at chapter ends."
-msgstr "Додає до книг друкарські прикраси: заставки на початку розділів і кінцівки наприкінці."
+msgid "Adds printer's ornaments to books: headpieces, tailpieces, page frames and corners."
+msgstr "Додає до книг друкарські прикраси: заставки, кінцівки, рамки сторінок і кутики."
 
 msgid "Classic"
 msgstr "Класика"
