@@ -1,8 +1,8 @@
 -- The categories of the Gallery's ornaments. Every built-in ornament is in exactly one built-in category. ALL lists
 -- every ornament and MINE the user's own, which are in no other category; MINE is offered only when there are any.
-local CustomOrnamentFolder = require("fleuron/core/custom_ornament_folder")
 local GalleryCategory = require("fleuron/core/gallery_category")
 local OrnamentCatalog = require("fleuron/core/ornament_catalog")
+local custom_ornaments = require("fleuron/core/custom_ornament_folder").ORNAMENTS
 
 local OrnamentCategories = {}
 
@@ -59,16 +59,8 @@ local ORNAMENT_IDS_BY_CATEGORY_ID = {
     },
 }
 
--- In the order they are offered.
 function OrnamentCategories.listCategories()
-    local categories = { GalleryCategory.ALL }
-    if #CustomOrnamentFolder.listOrnamentIds() > 0 then
-        table.insert(categories, GalleryCategory.MINE)
-    end
-    for _index, category in ipairs(BUILTIN_CATEGORIES) do
-        table.insert(categories, category)
-    end
-    return categories
+    return GalleryCategory.listWithMine(custom_ornaments, BUILTIN_CATEGORIES)
 end
 
 function OrnamentCategories.listOrnamentIds(category_id)
@@ -76,7 +68,7 @@ function OrnamentCategories.listOrnamentIds(category_id)
         return OrnamentCatalog.listOrnamentIds()
     end
     if category_id == GalleryCategory.MINE.id then
-        return CustomOrnamentFolder.listOrnamentIds()
+        return custom_ornaments:listOrnamentIds()
     end
     return ORNAMENT_IDS_BY_CATEGORY_ID[category_id]
 end

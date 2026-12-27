@@ -31,6 +31,9 @@ package.loaded["device"] = {
     },
 }
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+package.loaded["fleuron/core/custom_ornament_folder"] = {
+    CORNERS = { findImagePath = function() return nil end },
+}
 local function stubImageClass()
     return {
         new = function(_image_class, options)

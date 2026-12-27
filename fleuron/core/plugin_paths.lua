@@ -2,15 +2,20 @@
 -- location (fleuron/core/), so they work wherever the plugin is installed.
 local FLEURON_FOLDER = debug.getinfo(1, "S").source:match("^@(.*[/\\])[^/\\]+[/\\]") or "./fleuron/"
 
+local ICON_FOLDER = FLEURON_FOLDER .. "icons/"
+
 local PluginPaths = {
     PNG_EXTENSION = ".png",
-    FLEURON_FOLDER = FLEURON_FOLDER,
     ORNAMENT_FOLDER = FLEURON_FOLDER .. "ornaments/",
     FRAME_FOLDER = FLEURON_FOLDER .. "frames/",
     SMALL_FRAME_FOLDER = FLEURON_FOLDER .. "small_frames/",
     CORNER_FOLDER = FLEURON_FOLDER .. "corners/",
     LOCALE_FOLDER = FLEURON_FOLDER .. "locale/",
-    ICON_FOLDER = FLEURON_FOLDER .. "icons/",
 }
+
+-- icon_name: an icon's file name without ".svg".
+function PluginPaths.buildIconPath(icon_name)
+    return ICON_FOLDER .. icon_name .. ".svg"
+end
 
 return PluginPaths

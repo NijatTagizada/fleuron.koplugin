@@ -23,6 +23,9 @@ local function stubWidgetClass()
 end
 package.loaded["ui/widget/widget"] = stubWidgetClass()
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+package.loaded["fleuron/core/custom_ornament_folder"] = {
+    CORNERS = { findImagePath = function() return nil end },
+}
 local warning_count = 0
 package.loaded["fleuron/core/plugin_logger"] = { warn = function() warning_count = warning_count + 1 end }
 
@@ -116,6 +119,16 @@ end)
 runTest("a corner without settings or without a readable image stays empty", function()
     assertEqual(describeDrawings({
         top_right = { corner_id = "rc_02", size_percent = 20, horizontal_margin_percent = 0,
+            vertical_margin_percent = 0 },
+        bottom_right = { corner_id = "rc_01", size_percent = 20, horizontal_margin_percent = 0,
+            vertical_margin_percent = 0 },
+    }), "8,18 ab/cd")
+    assertEqual(warning_count, 0)
+end)
+
+runTest("a corner whose image file is gone stays empty, the others are drawn", function()
+    assertEqual(describeDrawings({
+        top_left = { corner_id = "custom_676f6e652e706e67", size_percent = 20, horizontal_margin_percent = 0,
             vertical_margin_percent = 0 },
         bottom_right = { corner_id = "rc_01", size_percent = 20, horizontal_margin_percent = 0,
             vertical_margin_percent = 0 },

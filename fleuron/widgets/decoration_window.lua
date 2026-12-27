@@ -1,5 +1,8 @@
--- Base of the Frame and Corners windows: ProfileWindow with the Gallery · Layout tabs for one page decoration, kept in
--- the same profile as the ornaments. A window sets gallery_tab_class and layout_tab_class.
+-- Base of the Ornaments, Frame and Corners windows: ProfileWindow with the Gallery · Layout tabs for one part of the
+-- profile, whose name the title shows. A window sets gallery_tab_class and layout_tab_class.
+local T = require("ffi/util").template
+local ActiveChoice = require("fleuron/core/active_choice")
+local ProfileCatalog = require("fleuron/core/profile_catalog")
 local UiTexts = require("fleuron/screens/ui_texts")
 local ProfileWindow = require("fleuron/widgets/profile_window")
 
@@ -10,6 +13,12 @@ local DecorationWindow = ProfileWindow:extend{
     gallery_tab_class = nil,
     layout_tab_class = nil,
 }
+
+function DecorationWindow:init()
+    local active_profile = ActiveChoice.resolve(self.settings_store)
+    self.title = T(UiTexts.NAME_WITH_DETAIL, self.title, ProfileCatalog.findDisplayName(active_profile))
+    ProfileWindow.init(self)
+end
 
 function DecorationWindow:buildTabContent()
     if self.selected_tab_index == GALLERY_TAB_INDEX then

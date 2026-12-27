@@ -45,14 +45,10 @@ package.loaded["ui/uimanager"] = { setDirty = function() end }
 package.loaded["fleuron/core/ornament_catalog"] = {
     findDisplayName = function(ornament_id) return ornament_id:upper() end,
 }
-package.loaded["fleuron/screens/preset_cards"] = { buildCards = function() return {} end }
 package.loaded["fleuron/screens/ui_metrics"] = {
     CONTENT_PADDING = 10, GAP = 10, SEPARATOR_LINE_HEIGHT = 2, MINIMUM_PREVIEW_HEIGHT = 200,
-    MINIMUM_PRESET_CARD_WIDTH = 180,
 }
 local PreviewGridTab = dofile("fleuron/widgets/preview_grid_tab.lua")
-package.loaded["fleuron/widgets/preview_grid_tab"] = PreviewGridTab
-local PresetsTab = dofile("fleuron/screens/presets_tab.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -126,9 +122,12 @@ runTest("choosing the other role edits it and opens once on its selected item", 
     assertEqual(created_lists[2].choices[2].is_selected, true)
 end)
 
-runTest("Presets chooses between all books and this book", function()
+runTest("a tab with the scope choices chooses between all books and this book", function()
     local chosen_scopes = {}
-    buildTab(PresetsTab, { on_scope_change = function(is_for_all_books) table.insert(chosen_scopes, is_for_all_books) end })
+    buildTab(PreviewGridTab, {
+        buildChoices = PreviewGridTab.buildScopeChoices,
+        on_scope_change = function(is_for_all_books) table.insert(chosen_scopes, is_for_all_books) end,
+    })
     assertEqual(created_lists[1].choices[1].title, "All books")
     assertEqual(created_lists[1].choices[1].is_selected, true)
     created_lists[1].choices[2].callback()

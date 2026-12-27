@@ -10,6 +10,9 @@ local UNKNOWN_POSITION = "middle"
 local PROFILE_ID = "mine"
 local KNOWN_ORNAMENT_IDS = { [HEADPIECE_ID] = true, [TAILPIECE_ID] = true, [OTHER_ORNAMENT_ID] = true }
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+package.loaded["fleuron/core/custom_ornament_folder"] = {
+    CORNERS = { findImagePath = function() return nil end },
+}
 package.loaded["fleuron/core/ornament_catalog"] = {
     findImagePath = function(ornament_id)
         if KNOWN_ORNAMENT_IDS[ornament_id] then

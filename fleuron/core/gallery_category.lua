@@ -28,4 +28,16 @@ function GalleryCategory.findText(category_id)
     return TEXTS_BY_ID[category_id]
 end
 
+-- What a gallery with the user's own images offers, in order; MINE only when there are any.
+function GalleryCategory.listWithMine(custom_folder, builtin_categories)
+    local categories = { GalleryCategory.ALL }
+    if #custom_folder:listOrnamentIds() > 0 then
+        table.insert(categories, GalleryCategory.MINE)
+    end
+    for _index, category in ipairs(builtin_categories) do
+        table.insert(categories, category)
+    end
+    return categories
+end
+
 return GalleryCategory

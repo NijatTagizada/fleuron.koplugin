@@ -22,6 +22,9 @@ local function stubWidgetClass()
     return widget_class
 end
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+package.loaded["fleuron/core/custom_ornament_folder"] = {
+    CORNERS = { findImagePath = function() return nil end },
+}
 -- Rows are the options they are built with.
 local SettingsRowsTab = stubWidgetClass()
 function SettingsRowsTab:buildScopeRow() return "scope row" end

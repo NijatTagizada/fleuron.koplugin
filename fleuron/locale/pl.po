@@ -72,6 +72,12 @@ msgstr "Ta książka"
 msgid "Delete"
 msgstr "Usuń"
 
+msgid "Duplicate"
+msgstr "Duplikuj"
+
+msgid "Duplicate profile"
+msgstr "Duplikuj profil"
+
 msgid "Rename profile"
 msgstr "Zmień nazwę profilu"
 
@@ -87,9 +93,6 @@ msgstr "Nazwa profilu"
 msgid "Save"
 msgstr "Zapisz"
 
-msgid "Presets"
-msgstr "Szablony"
-
 msgid "Gallery"
 msgstr "Galeria"
 
@@ -98,9 +101,6 @@ msgstr "Układ"
 
 msgid "Apply"
 msgstr "Zastosuj"
-
-msgid "Select at least one ornament."
-msgstr "Wybierz co najmniej jeden ozdobnik."
 
 msgid "OK"
 msgstr "OK"
@@ -260,6 +260,9 @@ msgstr "Pionowo"
 
 msgid "Empty corner: choose an ornament in Gallery."
 msgstr "Pusty narożnik: wybierz ozdobnik w Galerii."
+
+msgid "Profiles"
+msgstr "Profile"
 
 msgid "Ornaments"
 msgstr "Ozdobniki"

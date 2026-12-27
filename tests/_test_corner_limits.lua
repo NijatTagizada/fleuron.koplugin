@@ -1,5 +1,8 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_corner_limits.lua`.
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+package.loaded["fleuron/core/custom_ornament_folder"] = {
+    CORNERS = { findImagePath = function() return nil end },
+}
 local CornerLimits = dofile("fleuron/core/corner_limits.lua")
 
 local passed_count, failed_count = 0, 0

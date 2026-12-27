@@ -16,9 +16,9 @@ A KOReader plugin that adds printer's ornaments to books: a headpiece at the sta
   <img src="assets/book_4.png" width="24%" alt="Ornaments in a book">
 </p>
 
-| Presets | Gallery | Layout |
+| Profiles | Ornaments | Ornaments: Layout |
 |---|---|---|
-| ![Presets tab](assets/presets.png) | ![Gallery tab](assets/gallery.png) | ![Layout tab](assets/layout.png) |
+| ![Profiles window](assets/profiles.png) | ![Ornaments window](assets/gallery.png) | ![Layout tab of the Ornaments window](assets/layout.png) |
 
 | Frame | Corners | Corners: Layout |
 |---|---|---|
@@ -39,11 +39,15 @@ Restart KOReader after installing.
 ## Quick start
 
 1. Open a book.
-2. Tap the top of the screen, then the **typeset/document menu** (the page icon, second tab) → **Fleuron** → **Ornaments**.
-3. Pick a preset (Classic, Antique, Modern, Poetry, Fantasy). *All books* or *This book* next to the page preview sets where it applies.
-4. Tap **Apply**. Nothing reaches the book before that; the preview shows every change.
+2. Tap the top of the screen, then the **typeset/document menu** (the page icon, second tab) → **Fleuron** → **Profiles**.
+3. Pick a preset (Classic, Antique, Modern, Poetry, Fantasy). *All books* or *This book* at the top sets where it applies.
+4. Tap **Apply**. Nothing reaches the book before that.
 
-The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** sets their size, the space above and below, and where the headpiece sits.
+### Headpieces and tailpieces
+
+- **Choose:** open **Fleuron** → **Ornaments**, pick *Headpiece* or *Tailpiece* next to the page preview, tap an ornament in Gallery, then Apply.
+- **Layout:** sets whether they are for all books or this book, their size, the space above and below, and where the headpiece sits.
+- **Take one off:** tap the chosen ornament again, then Apply.
 
 ### A frame around the page
 
@@ -58,14 +62,15 @@ The other tabs: **Gallery** picks the headpiece and the tailpiece, **Layout** se
 - **Empty a corner:** tap its ornament again.
 - **Frame or corners:** a page has one of them; choosing one takes the other off.
 
-The frame and corners are saved in the same profile as the headpiece and tailpiece.
+A profile holds the headpiece, the tailpiece and the frame or corners. The Profiles window shows each profile as a small page.
 
 ### Your own profile
 
-- **From scratch:** start on Off, pick ornaments in Gallery, then Apply. Fleuron asks for a name and saves a new profile.
-- **From a preset:** start on a preset (e.g. Classic), change it in Gallery or Layout, then Apply. The preset stays as it is; your version is saved as a new profile under the name you give.
-- **Changing your profile:** changes are saved into it on Apply.
-- **Rename or delete:** tap ☰ in the window's title bar, or hold a profile's card.
+- **From scratch:** start on Off, pick ornaments, a frame or corners in their windows, then Apply. Fleuron asks for a name and saves a new profile.
+- **From a preset:** apply a preset (e.g. Classic), change it in the Ornaments, Frame or Corners window, then Apply. The preset stays as it is; your version is saved as a new profile under the name you give.
+- **Changing your profile:** the title of the Ornaments, Frame and Corners windows names the profile you are changing; changes are saved into it on Apply.
+- **For one book only:** when all books use your profile and you apply a change to *This book*, Fleuron asks for a name and saves a new profile, so the other books stay as they are.
+- **Rename, duplicate or delete:** in the Profiles window, tap ☰ for the chosen profile, or hold a profile's card. A preset can only be duplicated.
 
 ### Your own ornaments
 
@@ -74,9 +79,17 @@ The frame and corners are saved in the same profile as the headpiece and tailpie
 - **Size:** a few hundred pixels wide is enough. A large image slows down opening a book, even more in night mode.
 - **Transparency:** a PNG with a transparent background fits any page; a JPG always has a background. For night mode, draw the lines in pure black: they turn white with the text, while other colors stay as they are.
 
+### Your own corners
+
+- **Where:** put PNG or JPG images in `settings/fleuron/corners/`, next to the `ornaments` folder above (on Kobo: `/mnt/onboard/.adds/koreader/settings/fleuron/corners/`). Fleuron creates this folder too.
+- **In Gallery:** in the Corners window your images come first, named after their file; the category **Mine** shows only them. New files show up without restarting KOReader.
+- **Direction:** draw the image for the top left corner. For the other corners, turn it with the horizontal and vertical flip in Layout.
+- **Size:** a few hundred pixels wide is enough.
+- **Transparency:** use a PNG with a transparent background; any other background, as in a JPG, covers the text under it. For night mode, draw the lines in pure black: they turn white with the text. Other colors are inverted too.
+
 ### Open it with a gesture
 
-Open a book, then go to **Settings** (the gear icon) → **Taps and gestures** → **Gesture manager**, pick a gesture → **General** → **Fleuron: Ornaments**, **Fleuron: Frame** or **Fleuron: Corners**. The gesture then opens that window while you read; each window can have its own gesture.
+Open a book, then go to **Settings** (the gear icon) → **Taps and gestures** → **Gesture manager**, pick a gesture → **General** → **Fleuron: Ornaments**, **Fleuron: Frame**, **Fleuron: Corners** or **Fleuron: Profiles**. The gesture then opens that window while you read; each window can have its own gesture.
 
 ## Night mode
 
@@ -84,7 +97,7 @@ In night mode the ornaments look like the text, light on the dark page.
 
 ## Known limits
 
-Fleuron finds chapters through the book's table of contents. Some books do not mark their chapters there, so they get no ornaments.
+Ornaments (headpieces and tailpieces) are placed by the book's table of contents. Some books do not mark their chapters there, so they get no ornaments. The frame and corners do not depend on it.
 
 ## Credits
 

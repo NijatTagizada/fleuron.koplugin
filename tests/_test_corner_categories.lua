@@ -1,5 +1,14 @@
 -- Usage: cd into the plugin dir, then `lua tests/_test_corner_categories.lua`.
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+local custom_corner_ids = {}
+package.loaded["fleuron/core/custom_ornament_folder"] = {
+    CORNERS = {
+        findImagePath = function() return nil end,
+        findDisplayName = function() return nil end,
+        listOrnamentIds = function() return custom_corner_ids end,
+        listWithBuiltinIds = function(_folder, builtin_ids) return builtin_ids end,
+    },
+}
 local CornerCatalog = require("fleuron/core/corner_catalog")
 local CornerCategories = dofile("fleuron/core/corner_categories.lua")
 
@@ -21,12 +30,25 @@ local function assertEqual(actual_value, expected_value, context)
     end
 end
 
-runTest("the categories are offered in order, All first", function()
+local function listCategoryIds()
     local category_ids = {}
     for _index, category in ipairs(CornerCategories.listCategories()) do
         table.insert(category_ids, category.id)
     end
-    assertEqual(table.concat(category_ids, " "), "all floral scrolls geometric woodcut animals")
+    return table.concat(category_ids, " ")
+end
+
+runTest("the categories are offered in order, All first", function()
+    assertEqual(listCategoryIds(), "all floral scrolls geometric woodcut animals")
+end)
+
+runTest("with the user's own corners, Mine comes after All and lists them", function()
+    custom_corner_ids = { "custom_6c656166" }
+    local category_ids = listCategoryIds()
+    local mine_corner_ids = CornerCategories.listCornerIds("mine")
+    custom_corner_ids = {}
+    assertEqual(category_ids, "all mine floral scrolls geometric woodcut animals")
+    assertEqual(table.concat(mine_corner_ids, " "), "custom_6c656166")
 end)
 
 runTest("every corner is in a category the Gallery offers, All lists them all", function()

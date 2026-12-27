@@ -7,6 +7,9 @@ local OTHER_HEADPIECE = { ornament_id = "other", height_in_em = 4 }
 local NOW = 1000
 os.time = function() return NOW end
 package.loaded["fleuron_i18n"] = { gettext = function(message) return message end }
+package.loaded["fleuron/core/custom_ornament_folder"] = {
+    CORNERS = { findImagePath = function() return nil end },
+}
 package.loaded["fleuron/core/builtin_profiles"] = { PROFILES = { CLASSIC } }
 local CustomProfiles = dofile("fleuron/core/custom_profiles.lua")
 

@@ -32,7 +32,7 @@ local function buildIcon(icon_name, face, slot_width)
     local icon_size = math.min(math.floor(text_height * ICON_TO_TEXT_HEIGHT_RATIO), slot_width - UiMetrics.MENU_ICON_GAP)
     local icon_top = math.floor(baseline - face.size * CAP_HEIGHT_TO_FONT_SIZE_RATIO / 2 - icon_size / 2 + 0.5)
     local icon = IconWidget:new{
-        file = PluginPaths.ICON_FOLDER .. icon_name .. ".svg",
+        file = PluginPaths.buildIconPath(icon_name),
         width = icon_size,
         height = icon_size,
         alpha = true,

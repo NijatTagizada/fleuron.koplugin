@@ -72,6 +72,12 @@ msgstr "Эта книга"
 msgid "Delete"
 msgstr "Удалить"
 
+msgid "Duplicate"
+msgstr "Дублировать"
+
+msgid "Duplicate profile"
+msgstr "Дублировать профиль"
+
 msgid "Rename profile"
 msgstr "Переименовать профиль"
 
@@ -87,9 +93,6 @@ msgstr "Название профиля"
 msgid "Save"
 msgstr "Сохранить"
 
-msgid "Presets"
-msgstr "Наборы"
-
 msgid "Gallery"
 msgstr "Галерея"
 
@@ -98,9 +101,6 @@ msgstr "Макет"
 
 msgid "Apply"
 msgstr "Применить"
-
-msgid "Select at least one ornament."
-msgstr "Выберите хотя бы одно украшение."
 
 msgid "OK"
 msgstr "ОК"
@@ -260,6 +260,9 @@ msgstr "По вертикали"
 
 msgid "Empty corner: choose an ornament in Gallery."
 msgstr "Угол пуст: выберите украшение в Галерее."
+
+msgid "Profiles"
+msgstr "Профили"
 
 msgid "Ornaments"
 msgstr "Украшения"

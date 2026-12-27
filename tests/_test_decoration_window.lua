@@ -27,7 +27,19 @@ function ProfileWindow:applyDraft()
     table.insert(applied_profile_ids, self.draft.is_modified and "saved" or self.draft.profile_id)
 end
 package.loaded["fleuron/widgets/profile_window"] = ProfileWindow
-package.loaded["fleuron/screens/ui_texts"] = { GALLERY = "Gallery", LAYOUT = "Layout" }
+function ProfileWindow:init() self.built_title = self.title end
+package.loaded["fleuron/screens/ui_texts"] = { GALLERY = "Gallery", LAYOUT = "Layout", NAME_WITH_DETAIL = "%1: %2" }
+package.loaded["ffi/util"] = {
+    template = function(template_text, ...)
+        local values = { ... }
+        return (template_text:gsub("%%(%d)", function(position) return values[tonumber(position)] end))
+    end,
+}
+local active_profile
+package.loaded["fleuron/core/active_choice"] = { resolve = function() return active_profile, true end }
+package.loaded["fleuron/core/profile_catalog"] = {
+    findDisplayName = function(profile) return profile and profile.name or "Off" end,
+}
 local DecorationWindow = dofile("fleuron/widgets/decoration_window.lua")
 
 local passed_count, failed_count = 0, 0
@@ -66,6 +78,13 @@ end)
 runTest("applying with nothing left turns the profile off instead of changing it", function()
     DecorationWindow:new{ draft = buildDraft(false) }:applyDraft()
     assertEqual(applied_profile_ids[2], "off")
+end)
+
+runTest("the title names the profile the window changes, or Off", function()
+    active_profile = { name = "Mine" }
+    assertEqual(DecorationWindow:new{ title = "Frame" }.built_title, "Frame: Mine")
+    active_profile = nil
+    assertEqual(DecorationWindow:new{ title = "Frame" }.built_title, "Frame: Off")
 end)
 
 runTest("the first tab is the gallery, the second the layout", function()

@@ -10,6 +10,7 @@ return {
     NAME_WITH_DETAIL = _("%1: %2"),
     OK = _("OK"),
     ORNAMENTS = _("Ornaments"),
+    PROFILES = _("Profiles"),
     SIZE = _("Size"),
     SPACE_ABOVE = _("Space above"),
     SPACE_BELOW = _("Space below"),
