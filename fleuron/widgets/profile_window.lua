@@ -1,11 +1,12 @@
--- Base of the windows that edit a profile: full screen, a title bar with a close button, tabs, and
+-- Base of the windows that choose or edit a profile: full screen, a title bar with a close button, tabs, and
 -- Cancel / Apply under every tab.
 -- All tabs work on one draft, made from the profile the book shows when the window opens; the book is not touched
 -- until Apply, which saves the draft, closes the window and calls on_apply(profile_id, is_for_all_books). Cancel and
 -- the close button drop the draft.
--- A window sets tab_titles and defines buildTabContent(), from buildTabOptions(); showTitleMenu(), when defined, gives
--- the title bar a menu button. selected_category_id is the category its gallery shows, selected_role what its tabs edit
--- when a profile has more than one (see PreviewGridTab's focus_role).
+-- A window sets tab_titles, or none for a single screen without tabs, and defines buildTabContent(), from
+-- buildTabOptions(); showTitleMenu(), when defined, gives the title bar a menu button. selected_category_id is the
+-- category its gallery shows, selected_role what its tabs edit when a profile has more than one (see PreviewGridTab's
+-- focus_role).
 -- Everything is sized from the current screen and rebuilt when it changes size (window resize, Android rotation).
 local Blitbuffer = require("ffi/blitbuffer")
 local Device = require("device")
@@ -41,10 +42,15 @@ function ProfileWindow:init()
     if Device:hasKeys() then
         self.key_events.Close = { { Device.input.group.Back } }
     end
+    self:startFromActiveChoice()
+    self:buildLayout()
+end
+
+-- A new draft of the profile the book shows now, for all books or this book as it was chosen.
+function ProfileWindow:startFromActiveChoice()
     local active_profile, is_following_all_books = ActiveChoice.resolve(self.settings_store)
     self.draft = ProfileDraft.new(active_profile)
     self.is_for_all_books = is_following_all_books
-    self:buildLayout()
 end
 
 function ProfileWindow:buildLayout()
@@ -59,8 +65,19 @@ function ProfileWindow:buildLayout()
         close_callback = function() self:onClose() end,
         show_parent = self,
     }
-    self.tab_row = TabRow:new{
-        width = screen_size.w,
+    self.action_bar = self:buildActionBar()
+    self.tab_height = screen_size.h - self.title_bar:getSize().h - self.action_bar:getSize().h
+        - 2 * UiMetrics.SEPARATOR_LINE_HEIGHT
+    if self.tab_titles then
+        self.tab_row = self:buildTabRow()
+        self.tab_height = self.tab_height - self.tab_row:getSize().h
+    end
+    self:buildFrame()
+end
+
+function ProfileWindow:buildTabRow()
+    return TabRow:new{
+        width = self.dimen.w,
         titles = self.tab_titles,
         selected_index = self.selected_tab_index,
         on_choose = function(tab_index)
@@ -69,10 +86,6 @@ function ProfileWindow:buildLayout()
         end,
         show_parent = self,
     }
-    self.action_bar = self:buildActionBar()
-    self.tab_height = screen_size.h - self.title_bar:getSize().h - self.tab_row:getSize().h
-        - self.action_bar:getSize().h - 2 * UiMetrics.SEPARATOR_LINE_HEIGHT
-    self:buildFrame()
 end
 
 function ProfileWindow:buildActionBar()
@@ -109,20 +122,21 @@ function ProfileWindow:buildGalleryOptions()
 end
 
 function ProfileWindow:buildFrame()
+    local parts = VerticalGroup:new{ self.title_bar }
+    if self.tab_row then
+        table.insert(parts, self.tab_row)
+    end
+    table.insert(parts, SeparatorLine:new{ width = self.dimen.w })
+    table.insert(parts, self:buildTabContent())
+    table.insert(parts, SeparatorLine:new{ width = self.dimen.w })
+    table.insert(parts, self.action_bar)
     self[1] = FrameContainer:new{
         width = self.dimen.w,
         height = self.dimen.h,
         background = Blitbuffer.COLOR_WHITE,
         bordersize = 0,
         padding = 0,
-        VerticalGroup:new{
-            self.title_bar,
-            self.tab_row,
-            SeparatorLine:new{ width = self.dimen.w },
-            self:buildTabContent(),
-            SeparatorLine:new{ width = self.dimen.w },
-            self.action_bar,
-        },
+        parts,
     }
 end
 
@@ -140,7 +154,7 @@ end
 
 -- Closes before on_apply: applying may re-render the book.
 function ProfileWindow:applyDraft()
-    DraftSaver.saveDraft(self.settings_store, self.draft, function(profile_id)
+    DraftSaver.saveDraft(self.settings_store, self.draft, self.is_for_all_books, function(profile_id)
         self:onClose()
         self.on_apply(profile_id, self.is_for_all_books)
     end)

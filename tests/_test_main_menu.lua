@@ -43,6 +43,7 @@ local function buildMenuActions(profile, is_following_all_books)
     local menu_state = { opened_screens = {}, is_gallery_preview_shown = true }
     menu_state.actions = {
         resolveActiveChoice = function() return profile, is_following_all_books end,
+        openProfilesWindow = function() table.insert(menu_state.opened_screens, "profiles") end,
         openOrnamentsWindow = function() table.insert(menu_state.opened_screens, "ornaments") end,
         openFrameWindow = function() table.insert(menu_state.opened_screens, "frame") end,
         openCornersWindow = function() table.insert(menu_state.opened_screens, "corners") end,
@@ -62,13 +63,14 @@ runTest("row sits in the typeset menu and opens its entries in order", function(
     local menu_item = MainMenu.buildMenuItem(MENU_TEXT, buildMenuActions(nil, true).actions)
     assertEqual(menu_item.sorting_hint, "typeset")
     assertEqual(menu_item.callback, nil)
-    assertEqual(#menu_item.sub_item_table, 6)
+    assertEqual(#menu_item.sub_item_table, 7)
     assertEqual(menu_item.sub_item_table[1].text, "Ornaments ▸")
     assertEqual(menu_item.sub_item_table[2].text, "Frame ▸")
     assertEqual(menu_item.sub_item_table[3].text, "Corners ▸")
-    assertEqual(menu_item.sub_item_table[4].text, "Settings")
-    assertEqual(menu_item.sub_item_table[5].text, "Check for updates")
-    assertEqual(menu_item.sub_item_table[6].text, "About")
+    assertEqual(menu_item.sub_item_table[4].text, "Profiles ▸")
+    assertEqual(menu_item.sub_item_table[5].text, "Settings")
+    assertEqual(menu_item.sub_item_table[6].text, "Check for updates")
+    assertEqual(menu_item.sub_item_table[7].text, "About")
 end)
 
 runTest("each submenu entry carries its icon", function()
@@ -76,9 +78,10 @@ runTest("each submenu entry carries its icon", function()
     assertEqual(submenu_items[1].fleuron_icon, "ornaments")
     assertEqual(submenu_items[2].fleuron_icon, "frame")
     assertEqual(submenu_items[3].fleuron_icon, "corners")
-    assertEqual(submenu_items[4].fleuron_icon, "settings")
-    assertEqual(submenu_items[5].fleuron_icon, "check_for_updates")
-    assertEqual(submenu_items[6].fleuron_icon, "about")
+    assertEqual(submenu_items[4].fleuron_icon, "profiles")
+    assertEqual(submenu_items[5].fleuron_icon, "settings")
+    assertEqual(submenu_items[6].fleuron_icon, "check_for_updates")
+    assertEqual(submenu_items[7].fleuron_icon, "about")
     for _index, submenu_item in ipairs(submenu_items) do
         local icon_file = io.open("fleuron/icons/" .. tostring(submenu_item.fleuron_icon) .. ".svg", "r")
         assertEqual(icon_file ~= nil, true, submenu_item.text)
@@ -94,12 +97,12 @@ runTest("each entry opens its screen", function()
             submenu_item.callback()
         end
     end
-    assertEqual(table.concat(menu_state.opened_screens, " "), "ornaments frame corners updates about")
+    assertEqual(table.concat(menu_state.opened_screens, " "), "ornaments frame corners profiles updates about")
 end)
 
 runTest("Settings holds a gallery preview checkbox that turns the preview off and on", function()
     local menu_state = buildMenuActions(nil, true)
-    local settings_items = MainMenu.buildMenuItem(MENU_TEXT, menu_state.actions).sub_item_table[4].sub_item_table
+    local settings_items = MainMenu.buildMenuItem(MENU_TEXT, menu_state.actions).sub_item_table[5].sub_item_table
     assertEqual(#settings_items, 1)
     local preview_item = settings_items[1]
     assertEqual(preview_item.text, "Show preview in Gallery")

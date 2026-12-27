@@ -194,5 +194,12 @@ runTest("rows filling the height are equally high in a full and in a short list"
     assertEqual(page.row_height, 105)
 end)
 
+runTest("rows filling the height use the page buttons' line too when there are none", function()
+    local _top_line, page = readParts(buildGrid(4, 1, { is_filling_height = true }))
+    assertEqual(page.row_height, 135)
+    _top_line, page = readParts(buildGrid(10, 1, { is_filling_height = true }))
+    assertEqual(page.row_height, 105)
+end)
+
 print(passed_count .. " passed, " .. failed_count .. " failed")
 os.exit(failed_count == 0 and 0 or 1)

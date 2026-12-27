@@ -1,10 +1,10 @@
 -- Builds Fleuron's row in the reader's Typeset menu: the plugin name and the current choice,
--- e.g. "Fleuron: Classic · all books". Tapping it opens a submenu: Ornaments, Frame, Corners, Settings, Check for
--- updates, About.
+-- e.g. "Fleuron: Classic · all books". Tapping it opens a submenu: Ornaments, Frame, Corners, Profiles, Settings,
+-- Check for updates, About.
 --
 -- menu_actions: resolveActiveChoice() -> profile or nil, is_following_all_books (see ActiveChoice);
---               openOrnamentsWindow(); openFrameWindow(); openCornersWindow(); isGalleryPreviewShown();
---               saveIsGalleryPreviewShown(is_shown); checkForUpdates(); openAboutDialog()
+--               openOrnamentsWindow(); openFrameWindow(); openCornersWindow(); openProfilesWindow();
+--               isGalleryPreviewShown(); saveIsGalleryPreviewShown(is_shown); checkForUpdates(); openAboutDialog()
 local ProfileCatalog = require("fleuron/core/profile_catalog")
 local MenuIcons = require("fleuron/screens/menu_icons")
 local UiTexts = require("fleuron/screens/ui_texts")
@@ -61,6 +61,7 @@ function MainMenu.buildMenuItem(menu_text, menu_actions)
             buildSubmenuItem(addSubmenuArrow(UiTexts.ORNAMENTS), "ornaments", menu_actions.openOrnamentsWindow),
             buildSubmenuItem(addSubmenuArrow(UiTexts.FRAME), "frame", menu_actions.openFrameWindow),
             buildSubmenuItem(addSubmenuArrow(UiTexts.CORNERS), "corners", menu_actions.openCornersWindow),
+            buildSubmenuItem(addSubmenuArrow(UiTexts.PROFILES), "profiles", menu_actions.openProfilesWindow),
             settings_item,
             buildSubmenuItem(_("Check for updates"), "check_for_updates", menu_actions.checkForUpdates),
             buildSubmenuItem(_("About"), "about", menu_actions.openAboutDialog),

@@ -47,7 +47,10 @@ package.loaded["fleuron/screens/ui_metrics"] = { SEPARATOR_LINE_HEIGHT = 2 }
 package.loaded["fleuron/core/active_choice"] = { resolve = function() return PROFILE, true end }
 package.loaded["fleuron/core/profile_draft"] = { new = function(profile) return { source_profile = profile } end }
 package.loaded["fleuron/screens/draft_saver"] = {
-    saveDraft = function(_settings_store, _draft, on_saved) on_saved(SAVED_PROFILE_ID) end,
+    saveDraft = function(_settings_store, _draft, is_for_all_books, on_saved)
+        table.insert(events, "save " .. tostring(is_for_all_books))
+        on_saved(SAVED_PROFILE_ID)
+    end,
 }
 local ProfileWindow = dofile("fleuron/widgets/profile_window.lua")
 
@@ -69,11 +72,11 @@ local function assertEqual(actual_value, expected_value, context)
     end
 end
 
--- A window with two tabs; built_tabs lists the options of every tab built.
-local function openWindow()
+-- A window with these tabs, by default two; built_tabs lists the options of every tab built.
+local function openWindow(window_fields)
     events = {}
     local built_tabs = {}
-    local window = ProfileWindow:extend{ tab_titles = { "Gallery", "Layout" } }
+    local window = ProfileWindow:extend(window_fields or { tab_titles = { "Gallery", "Layout" } })
     function window:buildTabContent()
         local tab_options = self:buildTabOptions{ tab_index = self.selected_tab_index }
         table.insert(built_tabs, tab_options)
@@ -96,6 +99,12 @@ runTest("the first tab gets the book's profile as a draft, the scope and the hei
     assertEqual(built_tabs[1].show_parent, window)
 end)
 
+runTest("without tab titles there is no tab row and the content gets its height", function()
+    local window, built_tabs = openWindow({})
+    assertEqual(window.tab_row, nil)
+    assertEqual(built_tabs[1].height, 696)
+end)
+
 runTest("another tab gets the same draft", function()
     local window, built_tabs = openWindow()
     window.tab_row.on_choose(2)
@@ -103,11 +112,25 @@ runTest("another tab gets the same draft", function()
     assertEqual(built_tabs[2].draft, built_tabs[1].draft)
 end)
 
+runTest("a gallery follows the preview setting and keeps the category chosen while the window is open", function()
+    local is_shown = false
+    local window = openWindow()
+    window.settings_store = { readIsGalleryPreviewShown = function() return is_shown end }
+    local gallery_options = window:buildGalleryOptions()
+    assertEqual(gallery_options.is_preview_shown, false)
+    assertEqual(gallery_options.category_id, "all")
+    is_shown = true
+    gallery_options.on_category_change("floral")
+    gallery_options = window:buildGalleryOptions()
+    assertEqual(gallery_options.is_preview_shown, true)
+    assertEqual(gallery_options.category_id, "floral")
+end)
+
 runTest("Apply closes the window, then applies the saved profile to the chosen scope", function()
     local window, built_tabs = openWindow()
     built_tabs[1].on_scope_change(false)
     window.action_bar.buttons[2].callback()
-    assertEqual(table.concat(events, ", "), "close, apply custom_2 false")
+    assertEqual(table.concat(events, ", "), "save false, close, apply custom_2 false")
 end)
 
 runTest("Cancel only closes the window", function()

@@ -72,6 +72,12 @@ msgstr "Dit boek"
 msgid "Delete"
 msgstr "Verwijderen"
 
+msgid "Duplicate"
+msgstr "Dupliceren"
+
+msgid "Duplicate profile"
+msgstr "Profiel dupliceren"
+
 msgid "Rename profile"
 msgstr "Profiel hernoemen"
 
@@ -87,9 +93,6 @@ msgstr "Profielnaam"
 msgid "Save"
 msgstr "Opslaan"
 
-msgid "Presets"
-msgstr "Voorinstellingen"
-
 msgid "Gallery"
 msgstr "Galerij"
 
@@ -98,9 +101,6 @@ msgstr "Opmaak"
 
 msgid "Apply"
 msgstr "Toepassen"
-
-msgid "Select at least one ornament."
-msgstr "Selecteer ten minste één ornament."
 
 msgid "OK"
 msgstr "OK"
@@ -260,6 +260,9 @@ msgstr "Verticaal"
 
 msgid "Empty corner: choose an ornament in Gallery."
 msgstr "Lege hoek: kies een ornament in de Galerij."
+
+msgid "Profiles"
+msgstr "Profielen"
 
 msgid "Ornaments"
 msgstr "Ornamenten"

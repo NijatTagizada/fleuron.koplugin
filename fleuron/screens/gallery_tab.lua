@@ -1,4 +1,4 @@
--- The Gallery tab: pick the ornament for the headpiece or the tailpiece, with a preview of the page.
+-- The Ornaments window's Gallery tab: pick the ornament for the headpiece or the tailpiece, with a preview of the page.
 -- A tap on the chosen ornament takes it out of the role. A tap changes only the draft and this tab; browsing never
 -- re-renders the book.
 local GalleryCards = require("fleuron/screens/gallery_cards")

@@ -1,7 +1,7 @@
 -- Items in rows of row_height that fit in max_height: when not all items fit, whole rows (at least one) are shown
 -- with page buttons above them. A heading widget, when given, stands at the start of that line and is always shown.
 -- The grid keeps its height on a last page with fewer rows, and with a heading also when all items fit, so that line
--- never moves. With is_filling_height, which needs a heading, rows grow from row_height so the grid fills max_height.
+-- never moves. With is_filling_height rows grow from row_height so the grid fills max_height.
 -- buildPage(page_items, row_height) returns the widget showing one page. Without a page_number, or with
 -- is_opening_on_selected, it opens on the page with the item marked is_selected, if there is one; after init
 -- page_number holds the page shown. A swipe over the grid turns the page as in KOReader's menus: west to the next page,
@@ -94,17 +94,19 @@ end
 function PagedGrid:init()
     local items_per_page = self:countItemsPerPage()
     local row_count = math.ceil(items_per_page / self.column_count)
+    self.page_count = Pagination.countPages(#self.items, items_per_page)
+    local is_paged = self.page_count > 1
+    local has_top_line = self.heading or is_paged
     local row_height = self.row_height
     if self.is_filling_height then
-        row_height = LayoutMath.stretchRowHeight(self.max_height - TOP_LINE_HEIGHT, row_count, UiMetrics.GAP, row_height)
+        local rows_height = self.max_height - (has_top_line and TOP_LINE_HEIGHT or 0)
+        row_height = LayoutMath.stretchRowHeight(rows_height, row_count, UiMetrics.GAP, row_height)
     end
-    self.page_count = Pagination.countPages(#self.items, items_per_page)
     self.page_number = self:findOpeningPage(items_per_page)
     local page_items = Pagination.sliceItems(self.items, self.page_number, items_per_page)
     local empty_row_count = row_count - math.ceil(#page_items / self.column_count)
-    local is_paged = self.page_count > 1
     local grid_group = VerticalGroup:new{}
-    if self.heading or is_paged then
+    if has_top_line then
         table.insert(grid_group, self:buildTopLine())
         table.insert(grid_group, VerticalSpan:new{ width = UiMetrics.GAP })
     end

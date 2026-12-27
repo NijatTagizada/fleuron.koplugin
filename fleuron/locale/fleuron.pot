@@ -123,10 +123,6 @@ msgid "Empty corner: choose an ornament in Gallery."
 msgstr ""
 
 #: fleuron/screens/draft_saver.lua:20
-msgid "Select at least one ornament."
-msgstr ""
-
-#: fleuron/screens/draft_saver.lua:26
 msgid "Save as profile"
 msgstr ""
 
@@ -174,32 +170,36 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:65
+#: fleuron/screens/main_menu.lua:66
 msgid "Check for updates"
 msgstr ""
 
-#: fleuron/screens/main_menu.lua:66
+#: fleuron/screens/main_menu.lua:67
 msgid "About"
 msgstr ""
 
-#: fleuron/screens/ornaments_window.lua:17
-msgid "Presets"
-msgstr ""
-
-#: fleuron/screens/profile_menu.lua:14
+#: fleuron/screens/profile_menu.lua:15
 msgid "Delete"
 msgstr ""
 
-#: fleuron/screens/profile_menu.lua:17
+#: fleuron/screens/profile_menu.lua:18
 msgid "Rename profile"
 msgstr ""
 
 #: fleuron/screens/profile_menu.lua:25
+msgid "Duplicate profile"
+msgstr ""
+
+#: fleuron/screens/profile_menu.lua:32
 msgid "Delete profile \"%1\"?"
 msgstr ""
 
-#: fleuron/screens/profile_menu.lua:49
+#: fleuron/screens/profile_menu.lua:57
 msgid "Rename"
+msgstr ""
+
+#: fleuron/screens/profile_menu.lua:64
+msgid "Duplicate"
 msgstr ""
 
 #: fleuron/screens/profile_name_dialog.lua:17
@@ -243,22 +243,26 @@ msgid "Ornaments"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:13
-msgid "Size"
+msgid "Profiles"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:14
-msgid "Space above"
+msgid "Size"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:15
-msgid "Space below"
+msgid "Space above"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:16
-msgid "Space left"
+msgid "Space below"
 msgstr ""
 
 #: fleuron/screens/ui_texts.lua:17
+msgid "Space left"
+msgstr ""
+
+#: fleuron/screens/ui_texts.lua:18
 msgid "Space right"
 msgstr ""
 
@@ -342,7 +346,7 @@ msgstr ""
 msgid "This book"
 msgstr ""
 
-#: fleuron/widgets/profile_window.lua:83
+#: fleuron/widgets/profile_window.lua:96
 msgid "Apply"
 msgstr ""
 

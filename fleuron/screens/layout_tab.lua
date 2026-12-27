@@ -1,6 +1,6 @@
--- The Layout tab: the headpiece's position and the chosen role's ornament size and spacing, with a preview of the
--- page. Changes go to the draft only; the book changes on Apply. A role without an ornament shows a hint instead of
--- the controls.
+-- The Ornaments window's Layout tab: whether Apply is for all books or this book, the headpiece's position and the
+-- chosen role's ornament size and spacing, with a preview of the page. A role without an ornament shows a hint instead
+-- of its rows.
 local HeadpiecePosition = require("fleuron/core/headpiece_position")
 local OrnamentLimits = require("fleuron/core/ornament_limits")
 local OrnamentRole = require("fleuron/core/ornament_role")
@@ -54,11 +54,12 @@ function LayoutTab:buildSizeRow(size_control, ornament)
 end
 
 function LayoutTab:buildRows()
+    local rows = { self:buildScopeRow() }
     local ornament = self.draft:getOrnamentSettings()[self.focus_role]
     if not ornament then
-        return { self:buildHintRow(MISSING_ORNAMENT_TEXTS[self.focus_role]) }
+        table.insert(rows, self:buildHintRow(MISSING_ORNAMENT_TEXTS[self.focus_role]))
+        return rows
     end
-    local rows = {}
     if self.focus_role == OrnamentRole.HEADPIECE then
         table.insert(rows, self:buildPositionRow(ornament.position))
     end

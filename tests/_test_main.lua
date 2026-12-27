@@ -34,6 +34,7 @@ package.loaded["ui/uimanager"] = {
 package.loaded["fleuron/screens/corners_window"] = { new = function(_window_class, options) return options end }
 package.loaded["fleuron/screens/frame_window"] = { new = function(_window_class, options) return options end }
 package.loaded["fleuron/screens/ornaments_window"] = { new = function(_window_class, options) return options end }
+package.loaded["fleuron/screens/profiles_window"] = { new = function(_window_class, options) return options end }
 local about_dialog_plugins = {}
 package.loaded["fleuron/screens/about_dialog"] = {
     show = function(plugin_info) table.insert(about_dialog_plugins, plugin_info) end,
@@ -108,8 +109,8 @@ local CLASSIC_PROFILE_ID = "classic"
 local USER_TWEAK_CSS = "p {}"
 local OFF_PROFILE_ID = require("fleuron/core/profile_resolver").OFF_PROFILE_ID
 local PLUGIN_FULLNAME = "Fleuron"
-local ORNAMENTS_ITEM_INDEX, FRAME_ITEM_INDEX, CORNERS_ITEM_INDEX = 1, 2, 3
-local SETTINGS_ITEM_INDEX, UPDATES_ITEM_INDEX, ABOUT_ITEM_INDEX = 4, 5, 6
+local ORNAMENTS_ITEM_INDEX, FRAME_ITEM_INDEX, CORNERS_ITEM_INDEX, PROFILES_ITEM_INDEX = 1, 2, 3, 4
+local SETTINGS_ITEM_INDEX, UPDATES_ITEM_INDEX, ABOUT_ITEM_INDEX = 5, 6, 7
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -429,6 +430,7 @@ runTest("each window has a gesture action that opens it", function()
     Fleuron.fullname = PLUGIN_FULLNAME
     local plugin = openBook(buildFakeSettings())
     for action_id, texts in pairs({
+        fleuron_profiles = { action_title = PLUGIN_FULLNAME .. ": Profiles", window_title = "Profiles" },
         fleuron_settings = { action_title = PLUGIN_FULLNAME .. ": Ornaments", window_title = "Ornaments" },
         fleuron_frame = { action_title = PLUGIN_FULLNAME .. ": Frame", window_title = "Frame" },
         fleuron_corners = { action_title = PLUGIN_FULLNAME .. ": Corners", window_title = "Corners" },
@@ -451,7 +453,7 @@ runTest("applying a choice from the window saves it and re-renders once", functi
     local doc_settings = buildFakeSettings()
     local plugin, fake_ui = openBook(doc_settings)
     plugin:onReaderReady()
-    tapSubmenuItem(plugin, ORNAMENTS_ITEM_INDEX)
+    tapSubmenuItem(plugin, PROFILES_ITEM_INDEX)
     shown_widgets[#shown_widgets].on_apply(OFF_PROFILE_ID, false)
     assertEqual(doc_settings.stored_values.fleuron_profile_id, OFF_PROFILE_ID)
     assertEqual(hasOrnaments(fake_ui), false)
@@ -468,7 +470,7 @@ runTest("deleting the book's profile from the window re-renders without it", fun
     plugin:onReaderReady()
     assertEqual(hasOrnaments(fake_ui), true)
     local event_count = #fake_ui.handled_events
-    tapSubmenuItem(plugin, ORNAMENTS_ITEM_INDEX)
+    tapSubmenuItem(plugin, PROFILES_ITEM_INDEX)
     plugin.settings_store:saveCustomProfiles({})
     shown_widgets[#shown_widgets].on_profile_delete()
     assertEqual(hasOrnaments(fake_ui), false)

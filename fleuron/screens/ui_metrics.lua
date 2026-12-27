@@ -28,7 +28,7 @@ local UiMetrics = {
     BUTTON_RADIUS = Size.radius.button + 1,
     TILE_HEIGHT = Screen:scaleBySize(100),
     MINIMUM_TILE_WIDTH = Screen:scaleBySize(130),
-    MINIMUM_PRESET_CARD_WIDTH = Screen:scaleBySize(180),
+    MINIMUM_PROFILE_CARD_WIDTH = Screen:scaleBySize(180),
     LARGE_TILE_HEIGHT = Screen:scaleBySize(130),
     MINIMUM_PREVIEW_HEIGHT = Screen:scaleBySize(200),
     -- From the shorter screen side, so a popup keeps its width when the screen turns.

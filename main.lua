@@ -6,9 +6,10 @@
 -- - ReaderReady (book rendered, TOC readable) and TocReset (custom TOC edited, book re-rendered): if a profile with
 --   a headpiece or tailpiece is active and the book was never scanned or its TOC changed since, find its chapters,
 --   save them in the book's settings and re-render with the ornaments.
--- - Menu row: opens a submenu; its Ornaments, Frame and Corners windows save an applied choice; the book is re-rendered
---   when the CSS changes and gets the profile's page frame or corners.
--- - Gesture actions: open the Ornaments, Frame or Corners window from a gesture, a hotkey or a KOReader profile.
+-- - Menu row: opens a submenu; its Ornaments, Frame, Corners and Profiles windows save an applied choice; the book is
+--   re-rendered when the CSS changes and gets the profile's page frame or corners.
+-- - Gesture actions: open the Ornaments, Frame, Corners or Profiles window from a gesture, a hotkey or a KOReader
+--   profile.
 -- - Night mode with "Invert Images" on uses night versions of the ornament images; when either changes, the CSS is
 --   rebuilt. "Invert Images" sends no event to plugins (ReaderTypeset handles it), only the UpdatePos after it.
 -- Only reflowable books (EPUB, FB2, ...) are handled; the plugin stays silent for PDFs and other page-based files.
@@ -26,6 +27,7 @@ local MainMenu = require("fleuron/screens/main_menu")
 local MenuIcons = require("fleuron/screens/menu_icons")
 local PageDecoration = require("fleuron/widgets/page_decoration")
 local ProfileCss = require("fleuron/core/profile_css")
+local ProfilesWindow = require("fleuron/screens/profiles_window")
 local SettingsStore = require("fleuron/core/settings_store")
 local OrnamentsWindow = require("fleuron/screens/ornaments_window")
 local StyleInjector = require("fleuron/core/style_injector")
@@ -55,6 +57,7 @@ function Fleuron:init()
     self:registerWindowAction("fleuron_settings", "ShowFleuronOrnaments", UiTexts.ORNAMENTS)
     self:registerWindowAction("fleuron_frame", "ShowFleuronFrame", UiTexts.FRAME)
     self:registerWindowAction("fleuron_corners", "ShowFleuronCorners", UiTexts.CORNERS)
+    self:registerWindowAction("fleuron_profiles", "ShowFleuronProfiles", UiTexts.PROFILES)
     if not self.ui.rolling then
         return
     end
@@ -188,11 +191,15 @@ function Fleuron:showProfileWindow(window_class, window_options)
     return true
 end
 
-function Fleuron:openOrnamentsWindow()
-    return self:showProfileWindow(OrnamentsWindow, {
-        title = UiTexts.ORNAMENTS,
+function Fleuron:openProfilesWindow()
+    return self:showProfileWindow(ProfilesWindow, {
+        title = UiTexts.PROFILES,
         on_profile_delete = function() self:showActiveProfile() end,
     })
+end
+
+function Fleuron:openOrnamentsWindow()
+    return self:showProfileWindow(OrnamentsWindow, { title = UiTexts.ORNAMENTS })
 end
 
 function Fleuron:openFrameWindow()
@@ -206,10 +213,12 @@ end
 Fleuron.onShowFleuronOrnaments = Fleuron.openOrnamentsWindow
 Fleuron.onShowFleuronFrame = Fleuron.openFrameWindow
 Fleuron.onShowFleuronCorners = Fleuron.openCornersWindow
+Fleuron.onShowFleuronProfiles = Fleuron.openProfilesWindow
 
 function Fleuron:addToMainMenu(menu_items)
     menu_items[self.name] = MainMenu.buildMenuItem(self.fullname, {
         resolveActiveChoice = function() return ActiveChoice.resolve(self.settings_store) end,
+        openProfilesWindow = function() self:openProfilesWindow() end,
         openOrnamentsWindow = function() self:openOrnamentsWindow() end,
         openFrameWindow = function() self:openFrameWindow() end,
         openCornersWindow = function() self:openCornersWindow() end,

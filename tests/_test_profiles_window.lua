@@ -1,8 +1,8 @@
--- Usage: cd into the plugin dir, then `lua tests/_test_ornaments_window.lua`.
--- Checks the window's tabs and profile menu with KOReader widgets, the tabs and Apply's saving stubbed.
+-- Usage: cd into the plugin dir, then `lua tests/_test_profiles_window.lua`.
+-- Checks the profile menu's effect on the window, with KOReader widgets, the tab and Apply's saving stubbed.
 local OFF_PROFILE_ID = "off"
 local CLASSIC = { id = "classic", name = "Classic" }
-local menu_calls, created_presets_tabs = {}, {}
+local menu_calls, created_tabs = {}, {}
 
 local function stubWidgetClass()
     local widget_class = {}
@@ -29,14 +29,14 @@ end
 for _index, module_name in ipairs({
     "ui/widget/container/framecontainer", "ui/widget/container/inputcontainer", "ui/widget/titlebar",
     "ui/widget/verticalgroup",
-    "fleuron/screens/gallery_tab", "fleuron/screens/layout_tab", "fleuron/widgets/tab_row",
+    "fleuron/widgets/tab_row",
     "fleuron/widgets/button_row", "fleuron/widgets/separator_line",
 }) do
     package.loaded[module_name] = stubWidgetClass()
 end
-package.loaded["fleuron/screens/presets_tab"] = {
+package.loaded["fleuron/screens/profiles_tab"] = {
     new = function(_tab_class, options)
-        table.insert(created_presets_tabs, options)
+        table.insert(created_tabs, options)
         return options
     end,
 }
@@ -51,13 +51,12 @@ package.loaded["ui/uimanager"] = {
     setDirty = function() end,
 }
 package.loaded["fleuron/core/builtin_profiles"] = { PROFILES = { CLASSIC } }
-package.loaded["fleuron/core/ornament_role"] = { HEADPIECE = "headpiece" }
-package.loaded["fleuron/core/ornament_categories"] = { ALL = "all" }
 package.loaded["fleuron/screens/draft_saver"] = {}
 package.loaded["fleuron/screens/profile_menu"] = {
-    show = function(settings_store, profile, on_rename, on_delete)
-        table.insert(menu_calls, { settings_store = settings_store, profile = profile, on_rename = on_rename,
-            on_delete = on_delete })
+    show = function(settings_store, profile, menu_callbacks)
+        table.insert(menu_calls, { settings_store = settings_store, profile = profile,
+            on_rename = menu_callbacks.on_rename,
+            on_duplicate = menu_callbacks.on_duplicate, on_delete = menu_callbacks.on_delete })
     end,
 }
 package.loaded["fleuron/screens/ui_metrics"] = { CONTENT_PADDING = 10, SEPARATOR_LINE_HEIGHT = 2 }
@@ -81,7 +80,7 @@ package.loaded["fleuron/core/active_choice"] = {
     resolve = function() return active_profile, is_following_all_books end,
 }
 package.loaded["fleuron/core/profile_catalog"] = dofile("fleuron/core/profile_catalog.lua")
-local OrnamentsWindow = dofile("fleuron/screens/ornaments_window.lua")
+local ProfilesWindow = dofile("fleuron/screens/profiles_window.lua")
 
 local passed_count, failed_count = 0, 0
 local function runTest(test_name, test_body)
@@ -104,39 +103,18 @@ end
 -- Opens the window on a book showing the profile (nil for off) with these saved custom profiles.
 -- Returns the window and a counter of on_profile_delete calls.
 local function openWindow(profile, custom_profiles)
-    menu_calls, created_presets_tabs = {}, {}
+    menu_calls, created_tabs = {}, {}
     active_profile, is_following_all_books = profile, true
-    local settings_store = { custom_profiles = custom_profiles or {}, is_gallery_preview_shown = true }
+    local settings_store = { custom_profiles = custom_profiles or {} }
     function settings_store:readCustomProfiles() return self.custom_profiles end
-    function settings_store:readIsGalleryPreviewShown() return self.is_gallery_preview_shown end
     local delete_counter = { count = 0 }
-    local window = OrnamentsWindow:new{
-        title = "Fleuron",
+    local window = ProfilesWindow:new{
+        title = "Profiles",
         settings_store = settings_store,
         on_profile_delete = function() delete_counter.count = delete_counter.count + 1 end,
     }
     return window, delete_counter
 end
-
-runTest("only the Gallery tab follows the gallery preview setting", function()
-    local window = openWindow(CLASSIC)
-    window.settings_store.is_gallery_preview_shown = false
-    window.selected_tab_index = 2
-    assertEqual(window:buildTabContent().is_preview_shown, false)
-    window.settings_store.is_gallery_preview_shown = true
-    assertEqual(window:buildTabContent().is_preview_shown, true)
-    window.selected_tab_index = 3
-    assertEqual(window:buildTabContent().is_preview_shown, nil)
-end)
-
-runTest("the Gallery tab opens on All and keeps the category chosen while the window is open", function()
-    local window = openWindow(CLASSIC)
-    window.selected_tab_index = 2
-    local gallery_tab = window:buildTabContent()
-    assertEqual(gallery_tab.category_id, "all")
-    gallery_tab.on_category_change("floral")
-    assertEqual(window:buildTabContent().category_id, "floral")
-end)
 
 runTest("the title bar menu opens for the draft's profile, nil for off", function()
     local my_profile = { id = "custom_1", name = "Mine" }
@@ -149,10 +127,10 @@ runTest("the title bar menu opens for the draft's profile, nil for off", functio
     assertEqual(menu_calls[1].profile, nil)
 end)
 
-runTest("holding a preset card opens the menu for that card", function()
+runTest("holding a card opens the menu for that card", function()
     openWindow(CLASSIC)
     local my_profile = { id = "custom_1", name = "Mine" }
-    created_presets_tabs[#created_presets_tabs].on_profile_hold(my_profile)
+    created_tabs[#created_tabs].on_profile_hold(my_profile)
     assertEqual(menu_calls[1].profile, my_profile)
 end)
 
@@ -176,13 +154,38 @@ runTest("deleting another profile while a preset is chosen keeps that preset", f
     assertEqual(fake_draft:getSourceProfileId(), CLASSIC.id)
 end)
 
-runTest("deleting the chosen profile turns the window's choice off", function()
+-- Deletes the chosen profile while the book then shows remaining_profile (nil for off) from the all-books choice.
+local function deleteChosenProfile(remaining_profile)
     local my_profile = { id = "custom_1", name = "Mine" }
     local window = openWindow(my_profile, { my_profile })
+    window.is_for_all_books = false
+    created_tabs[#created_tabs].page_number = 2
     window:showProfileMenu(my_profile)
     window.settings_store.custom_profiles = {}
+    active_profile, is_following_all_books = remaining_profile, true
     menu_calls[1].on_delete()
-    assertEqual(fake_draft:getSourceProfileId(), OFF_PROFILE_ID)
+    return created_tabs[#created_tabs]
+end
+
+runTest("deleting the chosen profile chooses what the book shows then, on that profile's page", function()
+    local shown_tab = deleteChosenProfile(CLASSIC)
+    assertEqual(shown_tab.draft:getSourceProfileId(), CLASSIC.id)
+    assertEqual(shown_tab.is_for_all_books, true)
+    assertEqual(shown_tab.page_number, nil)
+    assertEqual(deleteChosenProfile(nil).draft:getSourceProfileId(), OFF_PROFILE_ID)
+end)
+
+runTest("a rename or deleting another profile stays on the page shown, until the window is laid out again", function()
+    local my_profile = { id = "custom_1", name = "Mine" }
+    for _index, callback_name in ipairs({ "on_rename", "on_delete" }) do
+        local window = openWindow(CLASSIC, { my_profile })
+        created_tabs[#created_tabs].page_number = 2
+        window:showProfileMenu(my_profile)
+        menu_calls[1][callback_name]()
+        assertEqual(created_tabs[#created_tabs].page_number, 2, callback_name)
+        window:buildLayout()
+        assertEqual(created_tabs[#created_tabs].page_number, nil, callback_name)
+    end
 end)
 
 runTest("a rename reloads the profiles shown on the cards", function()
@@ -192,7 +195,22 @@ runTest("a rename reloads the profiles shown on the cards", function()
     window.settings_store.custom_profiles = { { id = "custom_1", name = "Ours" } }
     menu_calls[1].on_rename()
     assertEqual(window.profiles_by_id["custom_1"].name, "Ours")
-    assertEqual(created_presets_tabs[#created_presets_tabs].ordered_profiles[1].name, "Ours")
+    assertEqual(created_tabs[#created_tabs].ordered_profiles[1].name, "Ours")
+end)
+
+runTest("a duplicate is on the cards and becomes the window's choice", function()
+    local my_profile = { id = "custom_1", name = "Mine" }
+    local window = openWindow(CLASSIC, { my_profile })
+    window:showProfileMenu(my_profile)
+    window.settings_store.custom_profiles = { my_profile, { id = "custom_2", name = "Second" } }
+    menu_calls[1].on_duplicate("custom_2")
+    assertEqual(fake_draft:getSourceProfileId(), "custom_2")
+    assertEqual(created_tabs[#created_tabs].ordered_profiles[1].name, "Second")
+    assertEqual(created_tabs[#created_tabs].page_number, nil)
+end)
+
+runTest("the window has no tabs", function()
+    assertEqual(openWindow(CLASSIC).tab_row, nil)
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")
