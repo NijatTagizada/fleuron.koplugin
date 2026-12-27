@@ -60,6 +60,7 @@ package.loaded["fleuron/core/night_ornament_image"] = {
     findPngBase64 = function(ornament_id) return "NIGHT_" .. ornament_id end,
 }
 local menu_icon_install_count = 0
+package.loaded["util"] = { splitToChars = function(text) return { text } end }
 package.loaded["ui/widget/menu"] = { getMenuText = function(item) return item.text end }
 package.loaded["fleuron/screens/menu_icons"] = {
     ICON_FIELD = "fleuron_icon",

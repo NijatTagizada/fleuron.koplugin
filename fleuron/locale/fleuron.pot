@@ -198,7 +198,7 @@ msgstr ""
 msgid "Rename"
 msgstr ""
 
-#: fleuron/screens/profile_menu.lua:64
+#: fleuron/screens/profile_menu.lua:65
 msgid "Duplicate"
 msgstr ""
 

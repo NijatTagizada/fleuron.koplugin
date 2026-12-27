@@ -55,6 +55,7 @@ function ProfileMenu.show(settings_store, profile, menu_callbacks)
             {
                 {
                     text = _("Rename"),
+                    icon_name = "rename",
                     is_enabled = is_custom_profile,
                     callback = function() renameProfile(settings_store, profile, menu_callbacks.on_rename) end,
                 },
@@ -62,6 +63,7 @@ function ProfileMenu.show(settings_store, profile, menu_callbacks)
             {
                 {
                     text = _("Duplicate"),
+                    icon_name = "duplicate",
                     is_enabled = profile ~= nil,
                     callback = function()
                         duplicateProfile(settings_store, profile, menu_callbacks.on_duplicate)
@@ -71,6 +73,7 @@ function ProfileMenu.show(settings_store, profile, menu_callbacks)
             {
                 {
                     text = DELETE_TEXT,
+                    icon_name = "delete",
                     is_enabled = is_custom_profile,
                     callback = function() confirmDelete(settings_store, profile, menu_callbacks.on_delete) end,
                 },

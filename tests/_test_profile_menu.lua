@@ -96,6 +96,15 @@ runTest("a built-in preset can only be duplicated, off has no action", function(
     end
 end)
 
+runTest("every action has an icon", function()
+    local menu_dialog = showMenu(MY_PROFILE)
+    for _index, button_row in ipairs(menu_dialog.button_rows) do
+        local icon_file = io.open("fleuron/icons/" .. tostring(button_row[1].icon_name) .. ".svg", "r")
+        assertEqual(icon_file ~= nil, true, button_row[1].text)
+        icon_file:close()
+    end
+end)
+
 runTest("rename asks with the current name, then saves by id and reports it", function()
     local menu_dialog, callback_counts, settings_store = showMenu(MY_PROFILE)
     findMenuButton(menu_dialog, RENAME_INDEX).callback()

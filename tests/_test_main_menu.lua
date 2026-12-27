@@ -6,6 +6,15 @@ package.loaded["ffi/util"] = {
         return (template_text:gsub("%%(%d)", function(position) return tostring(values[tonumber(position)]) end))
     end,
 }
+package.loaded["util"] = {
+    splitToChars = function(text)
+        local characters = {}
+        for character in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+            table.insert(characters, character)
+        end
+        return characters
+    end,
+}
 package.loaded["ui/widget/menu"] = {
     getMenuText = function(item)
         if item.sub_item_table then
@@ -122,6 +131,12 @@ end)
 runTest("row shows the book's own choice", function()
     assertEqual(readRowText(CLASSIC, false), "Fleuron: Classic · this book")
     assertEqual(readRowText(nil, false), "Fleuron: Off · this book")
+end)
+
+runTest("a long name is cut, so the row still shows what the choice is for", function()
+    assertEqual(readRowText({ name = "Exactly twenty four char" }, true), "Fleuron: Exactly twenty four char · all books")
+    assertEqual(readRowText({ name = "Exactly twenty five chars" }, true), "Fleuron: Exactly twenty five cha… · all books")
+    assertEqual(readRowText({ name = string.rep("ş", 30) }, false), "Fleuron: " .. string.rep("ş", 23) .. "… · this book")
 end)
 
 print(passed_count .. " passed, " .. failed_count .. " failed")
